@@ -102,8 +102,12 @@ export interface ContractorHistoryItem {
 
 export interface ContractorAccount {
   id: string;
+  clientTxnId?: string;
   name: string;
   phone?: string;
+  notes?: string;
+  originalDate?: string;
+  createdAt?: string;
   outstanding: number;
   originalSaleAmount?: number;
   advanceReceived?: number;
@@ -14387,7 +14391,10 @@ function CreditRadarView({
     amount: number,
     followUpDate: string,
     receiptNo?: string,
-    mode?: "CREDIT_RECD" | "CREDIT_SALE" | "CUSTOMER_ADVANCE"
+    mode?: "CREDIT_RECD" | "CREDIT_SALE" | "CUSTOMER_ADVANCE",
+    advanceReceived?: number,
+    notes?: string,
+    clientTxnId?: string
   ) => void;
   isOwner?: boolean;
   onUpdateCustomer?: (updated: ContractorAccount) => void;
@@ -14406,6 +14413,7 @@ function CreditRadarView({
   const [contractorInput, setContractorInput] = useState("");
   const [amountInput, setAmountInput] = useState("");
   const [receiptInput, setReceiptInput] = useState("");
+  const [notesInput, setNotesInput] = useState("");
   const [dueDateInput, setDueDateInput] = useState(() => addSaudiDays(7));
   const [editingCustomer, setEditingCustomer] = useState<ContractorAccount | null>(null);
   const [editCustName, setEditCustName] = useState("");
@@ -14465,8 +14473,52 @@ function CreditRadarView({
     }
   };
 
-  const active = customers.find((c) => c.id === activeId) || customers[0];
-  const reminderAccounts = customers.filter(
+  const parseCreditDateMs = (raw?: string): number => {
+    const trimmed = String(raw || "").trim();
+    if (!trimmed) return 0;
+    const head = trimmed.split(" ")[0];
+    const iso = normalizeSessionDateToIso(head) || normalizeSessionDateToIso(trimmed);
+    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const ms = Date.parse(`${iso}T00:00:00Z`);
+      if (!Number.isNaN(ms)) return ms;
+    }
+    const fallback = Date.parse(trimmed);
+    return Number.isNaN(fallback) ? 0 : fallback;
+  };
+
+  const sortedCustomers = useMemo(() => {
+    return [...customers].sort((a, b) => {
+      const aDateMs = parseCreditDateMs(a.originalDate || a.history?.[0]?.date || a.createdAt);
+      const bDateMs = parseCreditDateMs(b.originalDate || b.history?.[0]?.date || b.createdAt);
+      if (aDateMs !== bDateMs) return bDateMs - aDateMs;
+      const aCreated = a.createdAt ? Date.parse(a.createdAt) : 0;
+      const bCreated = b.createdAt ? Date.parse(b.createdAt) : 0;
+      if (aCreated !== bCreated && !Number.isNaN(aCreated) && !Number.isNaN(bCreated)) {
+        return bCreated - aCreated;
+      }
+      return 0;
+    });
+  }, [customers]);
+
+  const partyTotalsMap = useMemo(() => {
+    const map = new Map<string, { count: number; totalDue: number }>();
+    for (const c of customers) {
+      const key = c.name.trim().toLowerCase();
+      if (!key) continue;
+      const prev = map.get(key) || { count: 0, totalDue: 0 };
+      map.set(key, {
+        count: prev.count + 1,
+        totalDue: r2(prev.totalDue + Number(c.outstanding || 0)),
+      });
+    }
+    return map;
+  }, [customers]);
+
+  const active = sortedCustomers.find((c) => c.id === activeId) || sortedCustomers[0];
+  const activePartySummary = active
+    ? partyTotalsMap.get(active.name.trim().toLowerCase()) || { count: 1, totalDue: active.outstanding }
+    : null;
+  const reminderAccounts = sortedCustomers.filter(
     (c) => Boolean(c.followUpDate || c.dueDate) && c.outstanding > 0
   );
 
@@ -14497,16 +14549,24 @@ function CreditRadarView({
     e.preventDefault();
     const val = parseFloat(amountInput);
     if (!contractorInput.trim() || Number.isNaN(val) || val <= 0) return;
+    const newTxnId =
+      typeof crypto !== "undefined"
+        ? crypto.randomUUID()
+        : `cr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     onIssueCredit(
       contractorInput.trim(),
       val,
       dueDateInput || addSaudiDays(7),
       receiptInput.trim() || `#${Math.floor(30080 + Math.random() * 19)}`,
-      "CREDIT_SALE"
+      "CREDIT_SALE",
+      0,
+      notesInput.trim() || undefined,
+      newTxnId
     );
     setContractorInput("");
     setAmountInput("");
     setReceiptInput("");
+    setNotesInput("");
   };
 
   return (
@@ -14677,8 +14737,17 @@ function CreditRadarView({
                 type="text"
                 value={receiptInput}
                 onChange={(e) => setReceiptInput(e.target.value)}
+                autoComplete="off"
                 placeholder="Invoice # (e.g. #30064)"
                 className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-medium text-sm outline-none"
+              />
+              <input
+                type="text"
+                value={notesInput}
+                onChange={(e) => setNotesInput(e.target.value)}
+                autoComplete="off"
+                placeholder="Description / Notes (optional)"
+                className="flex-[1.5] min-w-[160px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-medium text-sm outline-none"
               />
               <QuickFollowUpPicker
                 value={dueDateInput}
@@ -14792,16 +14861,18 @@ function CreditRadarView({
             <h2 className="font-display font-extrabold text-lg mb-4 text-jct-charcoal dark:text-jct-offwhite flex items-center justify-between">
               Pending Collections &amp; Follow-up Radar
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] px-2 py-1 rounded-md">
-                {customers.length} Accounts
+                {sortedCustomers.length} Bills
               </span>
             </h2>
-            {customers.map((c) => {
+            {sortedCustomers.map((c) => {
               const invBadge = c.latestInvoiceNo
                 ? c.latestInvoiceNo.startsWith("#")
                   ? c.latestInvoiceNo
                   : `#${c.latestInvoiceNo}`
                 : "#30064";
               const remDate = c.followUpDate || c.dueDate;
+              const billDateLabel = (c.originalDate || c.history?.[0]?.date || "").split(" ")[0];
+              const partySummary = partyTotalsMap.get(c.name.trim().toLowerCase());
               return (
                 <div
                   key={c.id}
@@ -14830,12 +14901,32 @@ function CreditRadarView({
                             ✓ Synced Today
                           </span>
                         )}
+                        {partySummary && partySummary.count > 1 && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">
+                            Party Total Due ({partySummary.count} bills): SAR {fmt(partySummary.totalDue)}
+                          </span>
+                        )}
                       </div>
+                      {c.notes && (
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">
+                          {c.notes}
+                        </p>
+                      )}
                       <div className="mt-1.5 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
                         <FollowUpStatusBadge followUpDate={remDate} />
+                        {billDateLabel && (
+                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#262626] text-slate-600 dark:text-slate-300 font-mono font-bold px-2 py-0.5 text-[10px]">
+                            📅 {billDateLabel}
+                          </span>
+                        )}
                         <span className="inline-flex items-center gap-1 rounded-md bg-jct-yellow text-jct-charcoal font-bold px-2.5 py-0.5 text-[11px]">
                           Inv {invBadge}
                         </span>
+                        {c.originalSaleAmount !== undefined && c.originalSaleAmount > 0 && (
+                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#262626] text-slate-600 dark:text-slate-300 font-mono font-semibold px-2 py-0.5 text-[10px]">
+                            Bill Amt: SAR {fmt(c.originalSaleAmount)}
+                          </span>
+                        )}
                         <QuickFollowUpPicker
                           value={remDate}
                           onChange={(nextDate) => {
@@ -15060,10 +15151,10 @@ function CreditRadarView({
                 </div>
               </div>
 
-              <div className="p-6 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl flex items-center justify-between">
+              <div className="p-6 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Total Outstanding Debt
+                    Bill Remaining Balance
                   </p>
                   <p
                     className={`font-display font-extrabold text-3xl ${
@@ -15074,6 +15165,12 @@ function CreditRadarView({
                   >
                     {fmt(active.outstanding)} <span className="text-sm text-slate-500 dark:text-slate-400">SAR</span>
                   </p>
+                  {activePartySummary && activePartySummary.count > 1 && (
+                    <p className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300">
+                      Combined Party Total Due ({activePartySummary.count} separate bills): SAR{" "}
+                      {fmt(activePartySummary.totalDue)}
+                    </p>
+                  )}
                 </div>
                 {active.status === "overdue" && (
                   <div className="h-14 w-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center dark:bg-rose-500/20 dark:text-rose-400">
@@ -23748,7 +23845,9 @@ export default function Page() {
     followUpDate: string,
     receiptNo?: string,
     mode: "CREDIT_RECD" | "CREDIT_SALE" | "CUSTOMER_ADVANCE" = "CREDIT_RECD",
-    advanceReceived: number = 0
+    advanceReceived: number = 0,
+    notes?: string,
+    clientTxnId?: string
   ) => {
     const cleanCust = customerName.trim();
     if (!cleanCust) return;
@@ -23762,84 +23861,81 @@ export default function Page() {
       ? `#${cleanDigits}`
       : receiptNo?.trim() || `#30064`;
 
-    setCreditCustomers((prev) => {
-      const idx = prev.findIndex(
-        (c) =>
-          c.name.toLowerCase().includes(cleanCust.toLowerCase()) ||
-          cleanCust.toLowerCase().includes(c.name.toLowerCase())
-      );
+    const resolvedTxnId =
+      clientTxnId ||
+      (typeof crypto !== "undefined"
+        ? crypto.randomUUID()
+        : `cr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+    const optimisticId = `cr-${resolvedTxnId}`;
+    const todayIso = saudiTodayIso();
+    const cleanNotes = notes?.trim() || undefined;
+
+    if (mode === "CREDIT_SALE") {
+      // ALWAYS create a brand-new independent bill row — never overwrite/merge by party name!
       const historyItem: ContractorHistoryItem = {
-        id:
-          formattedInvNo ||
-          (mode === "CREDIT_SALE"
-            ? `CR-SALE-${Date.now().toString().slice(-3)}`
-            : mode === "CUSTOMER_ADVANCE"
-            ? `ADV-${Date.now().toString().slice(-3)}`
-            : `RCP-${Date.now().toString().slice(-3)}`),
+        id: `${formattedInvNo}-${resolvedTxnId.slice(-6)}`,
         amount,
-        date: `${saudiTodayIso()} (🔔 Reminder: ${followUpDate} · Inv ${formattedInvNo})`,
+        date: `${todayIso} (🔔 Reminder: ${followUpDate} · Inv ${formattedInvNo})`,
         status: "paid_on_time",
       };
-
-      if (idx !== -1) {
-        const updated = [...prev];
-        const existing = updated[idx];
-        const nextOutstanding =
-          mode === "CREDIT_SALE"
-            ? r2(existing.outstanding + netCreditDue)
-            : Math.max(0, r2(existing.outstanding - amount));
-        const updatedAccount: ContractorAccount = {
-          ...existing,
-          outstanding: nextOutstanding,
-          originalSaleAmount:
-            mode === "CREDIT_SALE"
-              ? r2((existing.originalSaleAmount ?? existing.outstanding) + amount)
-              : existing.originalSaleAmount,
-          advanceReceived:
-            mode === "CREDIT_SALE" && cleanAdv > 0
-              ? r2((existing.advanceReceived ?? 0) + cleanAdv)
-              : existing.advanceReceived,
-          dueDate: followUpDate || existing.dueDate,
-          followUpDate: followUpDate || existing.followUpDate || existing.dueDate,
-          latestInvoiceNo: formattedInvNo || existing.latestInvoiceNo,
-          latestInvoiceAmount: amount,
-          status: "due_soon",
-          clearedInvoices:
-            mode === "CREDIT_RECD" || mode === "CUSTOMER_ADVANCE"
-              ? existing.clearedInvoices + 1
-              : existing.clearedInvoices,
-          history: [historyItem, ...existing.history],
-          syncedFromRegister: true,
-        };
-        updated.splice(idx, 1);
-        return [updatedAccount, ...updated];
-      }
-
-      const newContractor: ContractorAccount = {
-        id: `c-${Date.now().toString().slice(-4)}`,
+      const newBill: ContractorAccount = {
+        id: optimisticId,
+        clientTxnId: resolvedTxnId,
         name: cleanCust,
-        outstanding: mode === "CUSTOMER_ADVANCE" ? 0 : netCreditDue,
-        originalSaleAmount: mode === "CREDIT_SALE" ? amount : undefined,
-        advanceReceived: mode === "CREDIT_SALE" && cleanAdv > 0 ? cleanAdv : undefined,
+        notes: cleanNotes,
+        originalDate: todayIso,
+        createdAt: new Date().toISOString(),
+        outstanding: netCreditDue,
+        originalSaleAmount: amount,
+        advanceReceived: cleanAdv > 0 ? cleanAdv : undefined,
         dueDate: followUpDate || addSaudiDays(7),
         followUpDate: followUpDate || addSaudiDays(7),
         latestInvoiceNo: formattedInvNo,
         latestInvoiceAmount: amount,
-        status: "due_soon",
+        status: netCreditDue <= 0.01 ? "on_track" : "due_soon",
         riskLevel: "Low",
         avgPaymentTime: "Synced Today",
-        clearedInvoices: mode === "CREDIT_RECD" || mode === "CUSTOMER_ADVANCE" ? 1 : 0,
+        clearedInvoices: netCreditDue <= 0.01 ? 1 : 0,
         history: [historyItem],
         syncedFromRegister: true,
       };
-      return [newContractor, ...prev];
-    });
+      setCreditCustomers((prev) => deduplicateByIdOrClientTxnId([newBill, ...prev]));
+    } else {
+      // Collection / Advance deduction: apply FIFO across open bills for this party without deleting/overwriting unrelated bills
+      setCreditCustomers((prev) => {
+        let remainingToApply = amount;
+        const nextList = prev.map((c) => {
+          if (remainingToApply <= 0.01) return c;
+          const matchesParty = c.name.trim().toLowerCase() === cleanCust.toLowerCase();
+          if (!matchesParty || c.outstanding <= 0) return c;
+          const applied = Math.min(c.outstanding, remainingToApply);
+          remainingToApply = r2(remainingToApply - applied);
+          const nextOutstanding = Math.max(0, r2(c.outstanding - applied));
+          const historyItem: ContractorHistoryItem = {
+            id: `${formattedInvNo}-${resolvedTxnId.slice(-6)}`,
+            amount: applied,
+            date: `${todayIso} (${mode === "CUSTOMER_ADVANCE" ? "Advance Applied" : "Payment"} · Inv ${formattedInvNo})`,
+            status: "paid_on_time",
+          };
+          return {
+            ...c,
+            outstanding: nextOutstanding,
+            status: nextOutstanding <= 0.01 ? ("on_track" as const) : c.status,
+            clearedInvoices: nextOutstanding <= 0.01 ? c.clearedInvoices + 1 : c.clearedInvoices,
+            history: [historyItem, ...c.history],
+            syncedFromRegister: true,
+          };
+        });
+        return nextList;
+      });
+    }
 
     if (mode === "CREDIT_SALE" && amount > 0) {
       fetch("/api/credits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          clientTxnId: resolvedTxnId,
           branch: syncBranch,
           customerName: cleanCust,
           linkedInvoiceNum: formattedInvNo,
@@ -23849,12 +23945,22 @@ export default function Page() {
           advanceReceived: cleanAdv,
           remainingAmount: netCreditDue,
           followUpDate: followUpDate || addSaudiDays(14),
-          originalDate: saudiTodayIso(),
+          originalDate: todayIso,
+          notes: cleanNotes,
         }),
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (data?.record?.id) {
+            setCreditCustomers((prev) =>
+              deduplicateByIdOrClientTxnId(
+                prev.map((c) =>
+                  c.id === optimisticId || (c.clientTxnId && c.clientTxnId === resolvedTxnId)
+                    ? { ...c, id: String(data.record.id), clientTxnId: resolvedTxnId }
+                    : c
+                )
+              )
+            );
             setCreditsRefresh((n) => n + 1);
           }
         })
@@ -24147,8 +24253,12 @@ export default function Page() {
             const statusStr = String(rec.status || "CURRENT").toUpperCase();
             return {
               id: String(rec.id),
+              clientTxnId: rec.clientTxnId ? String(rec.clientTxnId) : undefined,
               name: String(rec.customerName || "Customer"),
               phone: rec.phone ? String(rec.phone) : undefined,
+              notes: rec.notes ? String(rec.notes) : undefined,
+              originalDate: rec.originalDate ? String(rec.originalDate) : undefined,
+              createdAt: rec.createdAt ? String(rec.createdAt) : undefined,
               outstanding: outBal,
               originalSaleAmount:
                 rec.originalSaleAmount !== undefined && rec.originalSaleAmount !== null
@@ -24996,7 +25106,9 @@ export default function Page() {
           addSaudiDays(14),
           invNo,
           "CREDIT_SALE",
-          advAmt
+          advAmt,
+          typeof payload.note === "string" ? payload.note : undefined,
+          clientTxnId
         );
       }
     } else if (type === "POS_SWIPE") {

@@ -112,7 +112,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Credit record not found" }, { status: 404 });
     }
 
-    // Create a new CreditRadar receivable (Idempotent via clientTxnId or 60s signature)
+    // Create a new CreditRadar receivable (Idempotent strictly via clientTxnId only — never merge by name)
     const rawBranch = body.branch;
     const branch = rawBranch && rawBranch !== "ALL" ? normalizeBranch(rawBranch) : null;
     const customerName = String(body.customerName || "").trim();
@@ -145,20 +145,6 @@ export async function POST(req: Request) {
       if (existingByTxn) {
         return NextResponse.json({ record: existingByTxn, deduplicated: true });
       }
-    }
-
-    const sixtySecondsAgo = new Date(Date.now() - 60_000);
-    const recentMatch = await prisma.creditRadar.findFirst({
-      where: {
-        branch,
-        customerName: { equals: customerName, mode: "insensitive" },
-        linkedInvoiceNum,
-        amount: originalSaleAmount,
-        createdAt: { gte: sixtySecondsAgo },
-      },
-    });
-    if (recentMatch) {
-      return NextResponse.json({ record: recentMatch, deduplicated: true });
     }
 
     const created = await prisma.creditRadar.create({
