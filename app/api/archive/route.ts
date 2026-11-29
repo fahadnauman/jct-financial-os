@@ -65,6 +65,14 @@ export async function GET(req: Request) {
       take: limit,
     });
 
+    // Always sort strictly by chronological business audit date (YYYY-MM-DD DESC), never lockedAt/createdAt
+    rows.sort((a, b) => {
+      const isoA = normalizeSessionDateToIso(a.date) || a.date || "";
+      const isoB = normalizeSessionDateToIso(b.date) || b.date || "";
+      if (isoA !== isoB) return isoB.localeCompare(isoA);
+      return new Date(b.lockedAt).getTime() - new Date(a.lockedAt).getTime();
+    });
+
     // Build set of already-closed (branch::isoDate) keys
     const closedKeys = new Set<string>();
     for (const r of rows) {

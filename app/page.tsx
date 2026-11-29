@@ -2261,6 +2261,7 @@ interface DailyRegisterViewProps {
   setActiveSessionDate?: React.Dispatch<React.SetStateAction<string>>;
   onClearActiveSession?: (finalStatus?: "CLEARED" | "COMPLETED") => void;
   syncStatus?: ActiveSessionSyncStatus;
+  onRetrySync?: () => void;
   remoteClearSignal?: number;
   autoDeductManualPos?: boolean;
   setAutoDeductManualPos?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -2485,7 +2486,13 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
 
 export const getTodaySessionDate = (): string => saudiSessionDate();
 
-function LiveSyncPill({ status }: { status?: ActiveSessionSyncStatus }) {
+function LiveSyncPill({
+  status,
+  onRetrySync,
+}: {
+  status?: ActiveSessionSyncStatus;
+  onRetrySync?: () => void;
+}) {
   if (!status) return null;
   const meta =
     status.state === "offline"
@@ -2498,6 +2505,22 @@ function LiveSyncPill({ status }: { status?: ActiveSessionSyncStatus }) {
   const syncedTime = status.lastSyncedAt
     ? saudiTime12(status.lastSyncedAt, true)
     : null;
+  if (status.state === "offline" && onRetrySync) {
+    return (
+      <button
+        type="button"
+        onClick={onRetrySync}
+        title="Connection interrupted. Click to retry Neon cloud sync immediately."
+        className={`inline-flex items-center gap-1.5 rounded-full border bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shadow-sm hover:bg-rose-500/10 transition cursor-pointer ${meta.cls}`}
+      >
+        <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
+        <span>{meta.text}</span>
+        <span className="ml-1 rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-600 dark:text-rose-300">
+          ↻ Retry Sync Now
+        </span>
+      </button>
+    );
+  }
   return (
     <span
       title="Active register is saved to the cloud and shared live across all devices for this branch."
@@ -3203,6 +3226,7 @@ function DailyRegisterView({
   setActiveSessionDate: propSetSessionDate,
   onClearActiveSession,
   syncStatus,
+  onRetrySync,
   remoteClearSignal = 0,
   autoDeductManualPos: propAutoDeductManualPos,
   setAutoDeductManualPos: propSetAutoDeductManualPos,
@@ -7191,12 +7215,26 @@ function DailyRegisterView({
   );
   const hasPreviousPendingAudit = openPendingDrafts.length > 0 || backendPendingDraftsCount > 0;
 
+  const activeSessionIso = normalizeSessionDateToIso(activeSessionDate) || activeSessionDate;
+  const sortedPriorCompletedDays = [...completedDaysLog]
+    .filter((d) => {
+      const iso = normalizeSessionDateToIso(d.date) || d.date;
+      if (!iso) return true;
+      return !activeSessionIso || iso < activeSessionIso;
+    })
+    .sort((a, b) => {
+      const isoA = normalizeSessionDateToIso(a.date) || a.date || "";
+      const isoB = normalizeSessionDateToIso(b.date) || b.date || "";
+      return isoB.localeCompare(isoA);
+    });
+  const priorCompletedDay = sortedPriorCompletedDays[0] || null;
+
   // Draft Collision Resolution: Never block the current day when previous day is PENDING_AUDIT.
   // Allow staff to initialize a fresh Active Session while the draft remains open in the backend for owners.
   const handleInitializeNewActiveSession = () => {
     const carryOverFloat =
-      completedDaysLog[0]?.nextDayOpeningBalance ??
-      completedDaysLog[0]?.closingBalance ??
+      priorCompletedDay?.nextDayOpeningBalance ??
+      priorCompletedDay?.closingBalance ??
       openingBalance;
     setOpeningBalance(carryOverFloat);
     setErpInvoices([]);
@@ -7209,10 +7247,13 @@ function DailyRegisterView({
     );
   };
 
-  const prevDayReceivedAmount = completedDaysLog[0]
-    ? r2((completedDaysLog[0].totalCashSales || 0) + (completedDaysLog[0].totalBankSwipe || 0))
+  const prevDayReceivedAmount = priorCompletedDay
+    ? r2((priorCompletedDay.totalCashSales || 0) + (priorCompletedDay.totalBankSwipe || 0))
     : 0;
-  const yesterdayClosingBalance = completedDaysLog[0]?.closingBalance ?? openingBalance;
+  const yesterdayClosingBalance =
+    priorCompletedDay?.nextDayOpeningBalance ??
+    priorCompletedDay?.closingBalance ??
+    openingBalance;
 
   // 12:00 AM Automatic Daily Reset: resets active hub day at midnight without manual purge
   useEffect(() => {
@@ -7227,10 +7268,10 @@ function DailyRegisterView({
         setPreLoggedEntries([]);
         setWizardStep(1);
         setTrackingMode("hub");
-        if (completedDaysLog.length > 0 && completedDaysLog[0].nextDayOpeningBalance !== undefined) {
-          setOpeningBalance(completedDaysLog[0].nextDayOpeningBalance);
-        } else if (completedDaysLog.length > 0) {
-          setOpeningBalance(completedDaysLog[0].closingBalance);
+        if (priorCompletedDay && priorCompletedDay.nextDayOpeningBalance !== undefined) {
+          setOpeningBalance(priorCompletedDay.nextDayOpeningBalance);
+        } else if (priorCompletedDay) {
+          setOpeningBalance(priorCompletedDay.closingBalance);
         } else {
           setOpeningBalance(openingBaselineCash);
         }
@@ -7241,7 +7282,7 @@ function DailyRegisterView({
     checkMidnightReset();
     const timer = setInterval(checkMidnightReset, 15000);
     return () => clearInterval(timer);
-  }, [completedDaysLog, setErpInvoices, setPreLoggedBankInvoices, setPreLoggedEntries, setWizardStep, setTrackingMode, setOpeningBalance, openingBaselineCash]);
+  }, [priorCompletedDay, setErpInvoices, setPreLoggedBankInvoices, setPreLoggedEntries, setWizardStep, setTrackingMode, setOpeningBalance, openingBaselineCash]);
 
   // Classic Digital Data Sheet Derived Column Totals & Live Actions
   const dsCashSaleTotal = r2(sheetRows.reduce((s, r) => s + numCell(r.amtCashSale), 0));
@@ -7601,7 +7642,7 @@ function DailyRegisterView({
                 </span>
               </button>
 
-              <LiveSyncPill status={syncStatus} />
+              <LiveSyncPill status={syncStatus} onRetrySync={onRetrySync} />
               {hasActiveSessionData && (
                 <button
                   type="button"
@@ -7686,7 +7727,9 @@ function DailyRegisterView({
                 SAR {fmt(prevDayReceivedAmount)}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
-                Yesterday&apos;s verified total inflows ({completedDaysLog[0]?.date || "No prior shift"})
+                {priorCompletedDay
+                  ? `Yesterday's verified closing from ${priorCompletedDay.date}`
+                  : "Yesterday's verified total inflows (No prior shift)"}
               </span>
             </div>
 
@@ -7703,7 +7746,9 @@ function DailyRegisterView({
                 SAR {fmt(yesterdayClosingBalance)}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
-                {completedDaysLog[0] ? "Yesterday's closing cash drawer balance" : "Opening cash baseline (Settings → Initial Setup)"}
+                {priorCompletedDay
+                  ? `Yesterday's verified closing from ${priorCompletedDay.date}`
+                  : "Opening cash baseline (Settings → Initial Setup)"}
               </span>
               <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 block tabular-nums">
                 Opening Bank Balance: SAR {fmt(openingBaselineBank)}
@@ -8509,7 +8554,7 @@ function DailyRegisterView({
               </button>
 
               <div className="flex flex-wrap items-center gap-2">
-                <LiveSyncPill status={syncStatus} />
+                <LiveSyncPill status={syncStatus} onRetrySync={onRetrySync} />
                 <button
                   type="button"
                   onClick={() => setShowClearConfirm(true)}
@@ -19441,6 +19486,7 @@ function AuditLibraryView({
   };
 
   // Merge local completedDaysLog drafts if not already in DB records (strictly branch-scoped for Staff)
+  // Always sort strictly by chronological Business Audit Date (YYYY-MM-DD DESC), never lockedAt/createdAt
   const mergedRecords: ArchiveRecord[] = [
     ...records,
     ...completedDaysLog
@@ -19468,7 +19514,12 @@ function AuditLibraryView({
         varianceAmount: d.varianceAmount,
         varianceType: d.varianceType,
       })),
-  ];
+  ].sort((a, b) => {
+    const isoA = normalizeSessionDateToIso(a.date) || a.date || "";
+    const isoB = normalizeSessionDateToIso(b.date) || b.date || "";
+    if (isoA !== isoB) return isoB.localeCompare(isoA);
+    return new Date(b.lockedAt).getTime() - new Date(a.lockedAt).getTime();
+  });
 
   const isRecordPendingDraft = (r: ArchiveRecord) =>
     r.auditStatus === "PENDING_AUDIT" || r.status === "PENDING_AUDIT";
@@ -24314,38 +24365,117 @@ export default function Page() {
   }, [syncBranch, creditsRefresh]);
 
   useEffect(() => {
+    if (!profile) return;
     let ignore = false;
-    Promise.all([
-      fetch(`/api/archive?branch=${syncBranch}`).then((r) => r.json()).catch(() => ({ records: [] })),
-      fetch(`/api/settings?branch=${syncBranch}`, { cache: "no-store" }).then((r) => r.json()).catch(() => null),
-    ]).then(([archive, settings]) => {
-      if (ignore) return;
-      const rawCash = Number(settings?.settings?.openingCashBalance) || 0;
-      const rawBank = Number(settings?.settings?.openingBankBalance) || 0;
-      const manualCash = Number(settings?.settings?.manualCashDeposits) || 0;
-      const manualBank = Number(settings?.settings?.manualBankDeposits) || 0;
-      const baseCash = r2(rawCash + manualCash);
-      const baseBank = r2(rawBank + manualBank);
-      setOpeningBaseline({ cash: baseCash, bank: baseBank });
-      const recs = Array.isArray(archive?.records) ? archive.records : [];
-      if (recs.length === 0) {
-        if (typeof window !== "undefined") {
-          window.localStorage.removeItem("jct_next_day_opening_balance");
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
+
+    const hydrateBranchBaselineAndHistory = async () => {
+      try {
+        const [archiveRes, settingsRes] = await Promise.all([
+          fetch(`/api/archive?branch=${encodeURIComponent(syncBranch)}`, { cache: "no-store" }),
+          fetch(`/api/settings?branch=${encodeURIComponent(syncBranch)}`, { cache: "no-store" }),
+        ]);
+        if (!archiveRes.ok) {
+          throw new Error(`Archive HTTP ${archiveRes.status}`);
         }
-        setOpeningBalance(baseCash);
-      } else {
-        const latest = recs[0];
-        const carryFloat =
-          latest.nextDayOpeningCash !== null && latest.nextDayOpeningCash !== undefined
-            ? Number(latest.nextDayOpeningCash)
-            : Number(latest.closingCash) || 0;
-        setOpeningBalance(r2(carryFloat + manualCash));
+        const [archive, settings] = await Promise.all([
+          archiveRes.json(),
+          settingsRes.ok ? settingsRes.json().catch(() => null) : Promise.resolve(null),
+        ]);
+        if (ignore) return;
+
+        const rawCash = Number(settings?.settings?.openingCashBalance) || 0;
+        const rawBank = Number(settings?.settings?.openingBankBalance) || 0;
+        const manualCash = Number(settings?.settings?.manualCashDeposits) || 0;
+        const manualBank = Number(settings?.settings?.manualBankDeposits) || 0;
+        const baseCash = r2(rawCash + manualCash);
+        const baseBank = r2(rawBank + manualBank);
+        setOpeningBaseline({ cash: baseCash, bank: baseBank });
+
+        const recs: ArchiveRecord[] = Array.isArray(archive?.records) ? archive.records : [];
+        // Strictly sort by chronological business audit date (YYYY-MM-DD DESC), never lockedAt/createdAt
+        const sortedRecs = [...recs].sort((a, b) => {
+          const isoA = normalizeSessionDateToIso(a.date) || a.date || "";
+          const isoB = normalizeSessionDateToIso(b.date) || b.date || "";
+          if (isoA !== isoB) return isoB.localeCompare(isoA);
+          return new Date(b.lockedAt || 0).getTime() - new Date(a.lockedAt || 0).getTime();
+        });
+
+        const mappedCompleted: CompletedDaySummary[] = sortedRecs.map((r) => ({
+          date: r.date,
+          branch: r.branch,
+          totalCashSales: Number(r.inflows) || 0,
+          totalBankSwipe: Number(r.bankSwipes) || 0,
+          totalPosFees: Number(r.posFees) || 0,
+          totalExpenses: Number(r.outflows) || 0,
+          closingBalance: Number(r.closingCash) || 0,
+          status:
+            r.status === "PENDING_AUDIT"
+              ? "PENDING_AUDIT"
+              : r.status === "AUDITED"
+              ? "AUDITED"
+              : "LOCKED",
+          auditStatus: r.auditStatus === "PENDING_AUDIT" ? "PENDING_AUDIT" : "LOCKED",
+          hasDiscrepancy: Boolean(r.hasDiscrepancy),
+          varianceAmount: r.varianceAmount ?? null,
+          varianceType:
+            r.varianceType === "EXCESS" || r.varianceType === "SHORTAGE"
+              ? r.varianceType
+              : null,
+          takeHomeAmount: r.takeHomeAmount ?? undefined,
+          nextDayOpeningBalance: r.nextDayOpeningCash ?? undefined,
+        }));
+        setCompletedDaysLog(mappedCompleted);
+
+        const activeIso = normalizeSessionDateToIso(activeSessionDate) || activeSessionDate;
+        const priorDay = sortedRecs.find((r) => {
+          const iso = normalizeSessionDateToIso(r.date) || r.date;
+          if (!iso) return true;
+          return !activeIso || iso < activeIso;
+        });
+
+        if (!priorDay) {
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("jct_next_day_opening_balance");
+          }
+          setOpeningBalance(baseCash);
+        } else {
+          const carryFloat =
+            priorDay.nextDayOpeningCash !== null && priorDay.nextDayOpeningCash !== undefined
+              ? Number(priorDay.nextDayOpeningCash)
+              : Number(priorDay.closingCash) || 0;
+          setOpeningBalance(r2(carryFloat + manualCash));
+        }
+        attempt = 0;
+      } catch (err) {
+        console.error("[BranchHydration] Failed to hydrate archive/settings for", syncBranch, err);
+        if (!ignore) {
+          const delay = Math.min(12000, 2000 * Math.pow(2, attempt));
+          attempt = Math.min(attempt + 1, 3);
+          retryTimer = setTimeout(() => {
+            if (!ignore) void hydrateBranchBaselineAndHistory();
+          }, delay);
+        }
       }
-    });
+    };
+
+    void hydrateBranchBaselineAndHistory();
+
+    const handleOnlineOrVisible = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      void hydrateBranchBaselineAndHistory();
+    };
+    window.addEventListener("online", handleOnlineOrVisible);
+    document.addEventListener("visibilitychange", handleOnlineOrVisible);
+
     return () => {
       ignore = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      window.removeEventListener("online", handleOnlineOrVisible);
+      document.removeEventListener("visibilitychange", handleOnlineOrVisible);
     };
-  }, [syncBranch, settingsRefresh]);
+  }, [profile?.id, syncBranch, settingsRefresh, activeSessionDate]);
   const pocketSyncedRef = useRef<Set<string>>(new Set());
   const [remoteClearSignal, setRemoteClearSignal] = useState(0);
   const [resumingDraftInfo, setResumingDraftInfo] = useState<{
@@ -24468,7 +24598,7 @@ export default function Page() {
     return recovered.length > 0 ? [...rawErp, ...recovered] : rawErp;
   };
 
-  const { syncStatus, clearRemoteSession } = useActiveSessionSync<
+  const { syncStatus, clearRemoteSession, retrySyncNow } = useActiveSessionSync<
     ErpInvoiceItem,
     PreLoggedBankInvoice,
     PreLoggedEntry
@@ -25401,6 +25531,7 @@ export default function Page() {
                 setActiveSessionDate={setActiveSessionDate}
                 onClearActiveSession={handleClearActiveSession}
                 syncStatus={syncStatus}
+                onRetrySync={retrySyncNow}
                 remoteClearSignal={remoteClearSignal}
                 autoDeductManualPos={autoDeductManualPos}
                 setAutoDeductManualPos={setAutoDeductManualPos}

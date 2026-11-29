@@ -128,6 +128,8 @@ export function useActiveSessionSync<I, B, E>({
   const hydratedRef = useRef(false);
   const dirtyRef = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retryAttemptRef = useRef<number>(0);
   const inFlightPollRef = useRef(false);
   const snapshotRef = useRef(snapshot);
   const onRemoteRef = useRef(onRemoteSnapshot);
@@ -173,6 +175,11 @@ export function useActiveSessionSync<I, B, E>({
         lastSerializedRef.current = serialized;
         dirtyRef.current = serializeSnapshot(snapshotRef.current) !== serialized;
       }
+      retryAttemptRef.current = 0;
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
       setStatus((s) => ({
         ...s,
         state: "synced",
@@ -180,7 +187,7 @@ export function useActiveSessionSync<I, B, E>({
         remoteStatus: data.session?.status ?? s.remoteStatus,
       }));
     } catch (err) {
-      console.warn("Active session save failed (will retry):", err);
+      console.error("[ActiveSessionSync] Save failed (will retry):", branchRef.current, err);
       dirtyRef.current = true;
       setStatus((s) => ({ ...s, state: "offline" }));
     }
@@ -196,6 +203,11 @@ export function useActiveSessionSync<I, B, E>({
         status: session?.status ?? "DRAFT",
         isEmpty: isSnapshotEmpty(remoteSnap),
       });
+    }
+    retryAttemptRef.current = 0;
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
     }
     setStatus((s) => ({
       ...s,
@@ -247,17 +259,40 @@ export function useActiveSessionSync<I, B, E>({
         if (session && session.revision > revisionRef.current) {
           applyRemote(session);
         } else {
-          setStatus((s) => (s.state === "offline" || s.state === "connecting" ? { ...s, state: "synced" } : s));
+          retryAttemptRef.current = 0;
+          setStatus((s) =>
+            s.state === "offline" || s.state === "connecting"
+              ? { ...s, state: "synced", lastSyncedAt: s.lastSyncedAt || new Date().toISOString() }
+              : s
+          );
         }
       } catch (err) {
-        console.warn("Active session poll failed:", err);
+        console.error("[ActiveSessionSync] Poll failed for branch:", branchRef.current, err);
         setStatus((s) => ({ ...s, state: "offline" }));
+        if (!retryTimerRef.current && enabled) {
+          const delay = Math.min(12000, 1500 * Math.pow(2, retryAttemptRef.current));
+          retryAttemptRef.current = Math.min(retryAttemptRef.current + 1, 4);
+          retryTimerRef.current = setTimeout(() => {
+            retryTimerRef.current = null;
+            void poll(!hydratedRef.current);
+          }, delay);
+        }
       } finally {
         inFlightPollRef.current = false;
       }
     },
-    [applyRemote, pushSnapshot]
+    [applyRemote, pushSnapshot, enabled]
   );
+
+  const retrySyncNow = useCallback(() => {
+    retryAttemptRef.current = 0;
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    setStatus((s) => ({ ...s, state: "connecting" }));
+    void poll(!hydratedRef.current);
+  }, [poll]);
 
   // Hydrate + start polling (re-hydrate whenever branch or reportDate changes)
   useEffect(() => {
@@ -283,20 +318,30 @@ export function useActiveSessionSync<I, B, E>({
 
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-      if (isUserTyping()) return;
-      void poll(false);
+      if (hydratedRef.current && isUserTyping()) return;
+      void poll(!hydratedRef.current);
     }, pollMs);
 
     const handleFocus = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-      void poll(false);
+      void poll(!hydratedRef.current);
+    };
+    const handleOnline = () => {
+      retryAttemptRef.current = 0;
+      void poll(!hydratedRef.current);
     };
     window.addEventListener("focus", handleFocus);
+    window.addEventListener("online", handleOnline);
     document.addEventListener("visibilitychange", handleFocus);
 
     return () => {
       clearInterval(interval);
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
       window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("online", handleOnline);
       document.removeEventListener("visibilitychange", handleFocus);
     };
   }, [enabled, branch, reportDate, pollMs, poll]);
@@ -375,5 +420,5 @@ export function useActiveSessionSync<I, B, E>({
     }
   }, []);
 
-  return { syncStatus: status, clearRemoteSession };
+  return { syncStatus: status, clearRemoteSession, retrySyncNow };
 }
