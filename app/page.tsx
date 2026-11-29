@@ -18610,6 +18610,18 @@ function AuditLibraryView({
   const [billModeInput, setBillModeInput] = useState<string>("CASH");
   const [billBankInput, setBillBankInput] = useState<"SNB" | "AL_RAJHI" | "SAB">("SNB");
   const [billNetInput, setBillNetInput] = useState<"mada" | "visa" | "mastercard">("mada");
+  const snapshotBaselineRef = useRef<{
+    closingCash: number;
+    inflows: number;
+    bankSwipes: number;
+    outflows: number;
+    modes: {
+      cashFromErp: number;
+      cashFromManualInflows: number;
+      cashOutflows: number;
+      nonCashTotal: number;
+    };
+  } | null>(null);
 
   const handleSaveInlineTakeHome = async (rec: ArchiveRecord) => {
     const newTakeHome = Math.max(0, r2(parseFloat(inlineEditTakeHomeVal) || 0));
@@ -18761,9 +18773,7 @@ function AuditLibraryView({
     }
 
     setEditInflowItems(updated);
-    const newInflow = r2(updated.reduce((s, i) => s + (Number(i.amount) || 0), 0));
-    setEditInflows(newInflow);
-    setEditClosingCash(r2(editOpeningCash + newInflow - editOutflows));
+    recomputeSnapshotTotals(editErpInvoices, updated, editExpenses);
     setInflowModalOpen(false);
   };
 
@@ -18815,9 +18825,7 @@ function AuditLibraryView({
     }
 
     setEditExpenses(updated);
-    const newOutflow = r2(updated.reduce((s, e) => s + (Number(e.amount) || 0), 0));
-    setEditOutflows(newOutflow);
-    setEditClosingCash(r2(editOpeningCash + editInflows - newOutflow));
+    recomputeSnapshotTotals(editErpInvoices, editInflowItems, updated);
     setExpenseModalOpen(false);
   };
 
@@ -18897,63 +18905,101 @@ function AuditLibraryView({
     setEditInflowItems(pInflows);
     setEditSwipes(pSwipes);
     setEditErpInvoices(pErp);
+    snapshotBaselineRef.current = {
+      closingCash: Number(record.closingCash) || 0,
+      inflows: Number(record.inflows) || 0,
+      bankSwipes: Number(record.bankSwipes) || 0,
+      outflows: Number(record.outflows) || 0,
+      modes: summarizeSnapshotModes(pErp, pInflows, pExpenses, record.branch),
+    };
   };
 
-  const recomputeSnapshotTotals = (
-    nextErp: ErpInvoiceItem[],
-    nextInflows: ParsedInflowItem[],
-    nextExpenses: ParsedExpenseItem[]
-  ) => {
-    const isJctHq = selectedRecord && normalizeBranch(selectedRecord.branch) === "JCT_HARDWARE_JOTUN";
+  function summarizeSnapshotModes(
+    erpList: ErpInvoiceItem[],
+    inflowList: ParsedInflowItem[],
+    expenseList: ParsedExpenseItem[],
+    branchName?: string
+  ) {
+    const isCashMode = (raw?: string | null) => {
+      const pm = (raw || "CASH").trim().toUpperCase();
+      return pm === "CASH" || pm === "CASH - CASH" || pm === "";
+    };
+    const isJctHq = branchName ? normalizeBranch(branchName) === "JCT_HARDWARE_JOTUN" : false;
     const isManualPosInv = (inv: ErpInvoiceItem) =>
       Boolean(inv.isManualPos) ||
       ((inv.paymentMode === "POS_SWIPE" || inv.paymentMode === "CARD") &&
         (Boolean(inv.isManual) || (inv.invoiceNo || "").toUpperCase().startsWith("POS-")));
 
     const rawUploadedCash = r2(
-      nextErp.reduce(
+      erpList.reduce(
         (s, inv) => (!inv.isReturned && !inv.isManual && !isManualPosInv(inv) ? s + calcInvoiceCashPortion(inv) : s),
         0
       )
     );
     const manualCash = r2(
-      nextErp.reduce(
+      erpList.reduce(
         (s, inv) => (!inv.isReturned && inv.isManual && !isManualPosInv(inv) ? s + calcInvoiceCashPortion(inv) : s),
         0
       )
     );
     const manualPosTot = r2(
-      nextErp.reduce((s, inv) => (!inv.isReturned && isManualPosInv(inv) ? s + (Number(inv.amount) || 0) : s), 0)
+      erpList.reduce((s, inv) => (!inv.isReturned && isManualPosInv(inv) ? s + (Number(inv.amount) || 0) : s), 0)
     );
-    const hasUploaded = nextErp.some((inv) => !inv.isReturned && !isManualPosInv(inv));
-    const netCashSales =
+    const hasUploaded = erpList.some((inv) => !inv.isReturned && !isManualPosInv(inv));
+    const cashFromErp =
       isJctHq && hasUploaded && manualPosTot > 0
         ? r2(Math.max(0, rawUploadedCash - manualPosTot) + manualCash)
         : r2(rawUploadedCash + manualCash);
 
-    const cashReceipts = r2(
-      nextInflows.reduce((s, i) => {
-        const pm = (i.paymentMode || "CASH").toUpperCase();
-        if (pm === "CARD" || pm === "POS_SWIPE" || pm === "BANK_TRANSFER" || pm === "BANK" || pm === "CREDIT_SALE") {
-          return s;
-        }
+    const cashFromManualInflows = r2(
+      inflowList.reduce((s, i) => {
+        const t = String((i as { type?: string }).type || "").toUpperCase();
+        if (t === "CREDIT_SALE" || t === "SPLIT_SALE") return s;
+        if (!isCashMode(i.paymentMode)) return s;
         return s + (Number(i.amount) || 0);
       }, 0)
     );
-    const posBreakdown = calcSessionPosBreakdown(nextErp, [], nextInflows as any);
     const cashOutflows = r2(
-      nextExpenses.reduce((s, e) => {
-        const pm = (e.paymentMode || "CASH").toUpperCase();
-        if (pm !== "CASH") return s;
+      expenseList.reduce((s, e) => {
+        if (!isCashMode(e.paymentMode)) return s;
         return s + (Number(e.amount) || 0);
       }, 0)
     );
-    const totInflows = r2(netCashSales + cashReceipts);
-    const totBank = r2(posBreakdown.totalNonCashAmount);
-    setEditInflows(totInflows);
-    setEditBankSwipes(totBank);
-    setEditOutflows(cashOutflows);
-    setEditClosingCash(r2(editOpeningCash + totInflows - cashOutflows));
+    const posBreakdown = calcSessionPosBreakdown(erpList, [], inflowList as any);
+    return {
+      cashFromErp,
+      cashFromManualInflows,
+      cashOutflows,
+      nonCashTotal: r2(posBreakdown.totalNonCashAmount),
+    };
+  }
+
+  const recomputeSnapshotTotals = (
+    nextErp: ErpInvoiceItem[],
+    nextInflows: ParsedInflowItem[],
+    nextExpenses: ParsedExpenseItem[]
+  ) => {
+    const cur = summarizeSnapshotModes(nextErp, nextInflows, nextExpenses, selectedRecord?.branch);
+    const base = snapshotBaselineRef.current;
+    if (base) {
+      const deltaCashIn = r2(
+        (cur.cashFromErp - base.modes.cashFromErp) +
+          (cur.cashFromManualInflows - base.modes.cashFromManualInflows)
+      );
+      const deltaCashOut = r2(cur.cashOutflows - base.modes.cashOutflows);
+      const deltaNonCash = r2(cur.nonCashTotal - base.modes.nonCashTotal);
+
+      setEditInflows(r2(base.inflows + deltaCashIn));
+      setEditBankSwipes(r2(base.bankSwipes + deltaNonCash));
+      setEditOutflows(r2(base.outflows + deltaCashOut));
+      setEditClosingCash(r2(base.closingCash + deltaCashIn - deltaCashOut));
+    } else {
+      const totInflows = r2(cur.cashFromErp + cur.cashFromManualInflows);
+      setEditInflows(totInflows);
+      setEditBankSwipes(cur.nonCashTotal);
+      setEditOutflows(cur.cashOutflows);
+      setEditClosingCash(r2(editOpeningCash + totInflows - cur.cashOutflows));
+    }
   };
 
   const handleSaveReDate = async (e: React.FormEvent) => {
@@ -19049,18 +19095,14 @@ function AuditLibraryView({
     if (!isOwner) return;
     const updated = editExpenses.filter((e) => e.id !== id);
     setEditExpenses(updated);
-    const newOutflow = r2(updated.reduce((s, e) => s + (Number(e.amount) || 0), 0));
-    setEditOutflows(newOutflow);
-    setEditClosingCash(r2(editOpeningCash + editInflows - newOutflow));
+    recomputeSnapshotTotals(editErpInvoices, editInflowItems, updated);
   };
 
   const handleDeleteInflowItem = (id: string) => {
     if (!isOwner) return;
     const updated = editInflowItems.filter((i) => i.id !== id);
     setEditInflowItems(updated);
-    const newInflow = r2(updated.reduce((s, i) => s + (Number(i.amount) || 0), 0));
-    setEditInflows(newInflow);
-    setEditClosingCash(r2(editOpeningCash + newInflow - editOutflows));
+    recomputeSnapshotTotals(editErpInvoices, updated, editExpenses);
   };
 
   const handleDeleteArchiveRecord = async (id: string) => {
@@ -19607,7 +19649,7 @@ function AuditLibraryView({
             <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300">
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-offwhite">Recorded Cash Sales</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-offwhite">Recorded Manual Inflows (Cash / Bank / Card)</span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">({editInflowItems.length} items)</span>
                 </div>
                 {isOwner && (
