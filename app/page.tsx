@@ -2590,8 +2590,8 @@ function HandoverModalComponent({
 
   return (
     <ModalPortal isOpen={isOpen}>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md transition-opacity duration-200 p-4 sm:p-6 overflow-y-auto text-jct-charcoal dark:text-jct-offwhite">
-        <div className="w-full max-w-xl bg-white dark:bg-[#111111] border border-slate-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden animate-modal-scale-in my-auto">
+      <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-slate-950/75 backdrop-blur-md transition-opacity duration-200 p-4 sm:p-6 overflow-y-auto text-jct-charcoal dark:text-jct-offwhite">
+        <div className="w-full max-w-xl max-h-[88dvh] overflow-y-auto bg-white dark:bg-[#111111] border border-slate-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative animate-modal-scale-in my-auto">
         
         {/* ── STEP 1: PHYSICAL CASH VERIFICATION ── */}
         {drawerCloseStep === 1 && (
@@ -20105,7 +20105,7 @@ function AuditLibraryView({
         {/* Owner-Only Modal: Add or Edit Sales Invoice / POS Bill in Audit Snapshot */}
         {addBillOpen && isOwner && (
           <ModalPortal isOpen={addBillOpen}>
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/80 p-4 overflow-y-auto backdrop-blur-sm">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -20219,7 +20219,7 @@ function AuditLibraryView({
         {/* Owner-Only Modal: Change Audit Date */}
         {reDateRecord && isOwner && (
           <ModalPortal isOpen={Boolean(reDateRecord)}>
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/80 p-4 overflow-y-auto backdrop-blur-sm">
               <form onSubmit={handleSaveReDate} className="w-full max-w-md bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-amber-500/50 shadow-2xl space-y-4 text-jct-charcoal dark:text-white">
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
                   <h3 className="text-sm font-black uppercase tracking-wider">📅 Change Audit Date (Owner Only)</h3>

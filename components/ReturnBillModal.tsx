@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Search, RotateCcw, AlertTriangle, X, Check, FileText } from "lucide-react";
 import type { InvoiceSearchResult } from "../app/api/invoices/search/route";
 
@@ -175,9 +176,11 @@ export function ReturnBillModal({
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-2xl rounded-2xl border border-rose-500/40 bg-white dark:bg-[#0A0A0A] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+  if (!isOpen || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/75 p-4 overflow-y-auto backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-2xl rounded-2xl border border-rose-500/40 bg-white dark:bg-[#0A0A0A] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] px-6 py-4 bg-rose-500/10">
           <div className="flex items-center gap-2.5">
@@ -327,6 +330,7 @@ export function ReturnBillModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

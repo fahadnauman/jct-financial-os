@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CreditCard, X, Zap, RotateCcw, Check, Clock } from "lucide-react";
 
 export type RapidPosTerminal = "SAB" | "AL_RAJHI" | "SNB" | "BANK_TRANSFER";
@@ -241,9 +242,11 @@ export function RapidPosModal({
     }
   };
 
-  return (
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md transition-opacity duration-200"
+      className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-slate-950/75 p-4 overflow-y-auto backdrop-blur-md transition-opacity duration-200"
       role="dialog"
       aria-modal="true"
       aria-label="Rapid Manual POS Entry"
@@ -515,6 +518,7 @@ export function RapidPosModal({
           </div>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 }
