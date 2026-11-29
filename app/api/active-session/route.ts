@@ -40,6 +40,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const rawBranch = searchParams.get("branch") || req.headers.get("x-branch-id");
   const dateParam = searchParams.get("date")?.trim() || null;
+  const sinceParam = searchParams.get("since")?.trim() || null;
   try {
     if (rawBranch === "ALL") {
       const rows = await prisma.activeRegisterSession.findMany({
@@ -57,6 +58,44 @@ export async function GET(req: Request) {
       new Set([dateParam, isoDate, displayDate].filter((d): d is string => Boolean(d)))
     );
     const candidateKeys = candidateDates.map((d) => makeSessionKey(branch, d));
+
+    // Bandwidth optimization: when ?since=<ISO> is provided, run a tiny select:{updatedAt:true}
+    // check first so unchanged polls return ~50 bytes instead of 200+ KB of dataJson.
+    if (sinceParam) {
+      const metaRows =
+        candidateDates.length > 0
+          ? await prisma.activeRegisterSession.findMany({
+              where: {
+                branch,
+                OR: [
+                  { sessionKey: { in: candidateKeys } },
+                  { reportDate: { in: candidateDates } },
+                ],
+              },
+              select: { updatedAt: true },
+              orderBy: { updatedAt: "desc" },
+              take: 1,
+            })
+          : await prisma.activeRegisterSession.findMany({
+              where: { branch },
+              select: { updatedAt: true },
+              orderBy: { updatedAt: "desc" },
+              take: 1,
+            });
+      const latestUpdatedAt = metaRows[0]?.updatedAt ?? null;
+      if (!latestUpdatedAt && sinceParam === "NONE") {
+        return NextResponse.json(
+          { unchanged: true, updatedAt: null },
+          { headers: { "Cache-Control": "no-store" } }
+        );
+      }
+      if (latestUpdatedAt && latestUpdatedAt.toISOString() === sinceParam) {
+        return NextResponse.json(
+          { unchanged: true, updatedAt: latestUpdatedAt.toISOString() },
+          { headers: { "Cache-Control": "no-store" } }
+        );
+      }
+    }
 
     let row = null;
     if (candidateDates.length > 0) {

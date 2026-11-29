@@ -50,20 +50,65 @@ export async function GET(req: Request) {
   const branch = rawBranch && rawBranch !== "ALL" ? normalizeBranch(rawBranch) : rawBranch;
   const limitParam = searchParams.get("limit") || searchParams.get("take");
   const limit = Math.min(Math.max(1, Number(limitParam) || 500), 2000);
+  const idParam = searchParams.get("id")?.trim() || null;
+  const includeDetails = searchParams.get("includeDetails") === "true";
+  const skipDrafts = searchParams.get("skipDrafts") === "true";
 
   try {
+    // On-demand single-record full snapshot fetch (for "Open Audit Snapshot")
+    if (idParam) {
+      const record = await prisma.dailyRegisterLock.findUnique({
+        where: { id: idParam },
+      });
+      return NextResponse.json({ record: record || null });
+    }
+
     // Idempotent non-destructive auto-backfill for any past records with missing/zero ownerTakeHomeAmount
     await backfillHistoricalReceivingAmounts(branch).catch((err) => {
       console.warn("backfillHistoricalReceivingAmounts warning:", err);
     });
 
-    const rows = await prisma.dailyRegisterLock.findMany({
-      where: {
-        ...(branch && branch !== "ALL" ? { branch } : {}),
-      },
-      orderBy: { lockedAt: "desc" },
-      take: limit,
-    });
+    const summarySelect = {
+      id: true,
+      branch: true,
+      date: true,
+      closingCash: true,
+      openingCash: true,
+      takeHomeAmount: true,
+      ownerTakeHomeAmount: true,
+      nextDayOpeningCash: true,
+      remainingFloatForTomorrow: true,
+      inflows: true,
+      bankSwipes: true,
+      outflows: true,
+      posFees: true,
+      madaFees: true,
+      ccFees: true,
+      lockedAt: true,
+      lockedBy: true,
+      status: true,
+      auditStatus: true,
+      hasDiscrepancy: true,
+      varianceAmount: true,
+      varianceType: true,
+    } as const;
+
+    const rows = includeDetails
+      ? await prisma.dailyRegisterLock.findMany({
+          where: {
+            ...(branch && branch !== "ALL" ? { branch } : {}),
+          },
+          orderBy: { lockedAt: "desc" },
+          take: limit,
+        })
+      : await prisma.dailyRegisterLock.findMany({
+          where: {
+            ...(branch && branch !== "ALL" ? { branch } : {}),
+          },
+          select: summarySelect,
+          orderBy: { lockedAt: "desc" },
+          take: limit,
+        });
 
     // Always sort strictly by chronological business audit date (YYYY-MM-DD DESC), never lockedAt/createdAt
     rows.sort((a, b) => {
@@ -72,6 +117,10 @@ export async function GET(req: Request) {
       if (isoA !== isoB) return isoB.localeCompare(isoA);
       return new Date(b.lockedAt).getTime() - new Date(a.lockedAt).getTime();
     });
+
+    if (skipDrafts) {
+      return NextResponse.json({ records: rows, unclosedDrafts: [] });
+    }
 
     // Build set of already-closed (branch::isoDate) keys
     const closedKeys = new Set<string>();

@@ -376,9 +376,26 @@ const INITIAL_SUPPLIER_BILLS: SupplierBillItem[] = [];
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
+let lastGlobalUserActivityMs = typeof Date !== "undefined" ? Date.now() : 0;
+if (typeof window !== "undefined") {
+  const bumpUserActivity = () => {
+    lastGlobalUserActivityMs = Date.now();
+  };
+  window.addEventListener("pointerdown", bumpUserActivity, { passive: true });
+  window.addEventListener("keydown", bumpUserActivity, { passive: true });
+  window.addEventListener("touchstart", bumpUserActivity, { passive: true });
+  window.addEventListener("focus", bumpUserActivity, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") bumpUserActivity();
+  });
+}
+
 function shouldPauseBackgroundPolling(): boolean {
   if (typeof document === "undefined") return false;
-  if (document.visibilityState === "hidden") return true;
+  if (document.hidden || document.visibilityState === "hidden") return true;
+  if (lastGlobalUserActivityMs > 0 && Date.now() - lastGlobalUserActivityMs > 180_000) {
+    return true;
+  }
   const active = document.activeElement as HTMLElement | null;
   if (
     active &&
@@ -19191,7 +19208,7 @@ function AuditLibraryView({
     };
   }, [isOwner, selectedBranchFilter, staffBranchId]);
 
-  const handleOpenSnapshot = (record: ArchiveRecord) => {
+  const applySnapshotRecordDetails = (record: ArchiveRecord) => {
     setSelectedRecord(record);
     setEditOpeningCash(record.openingCash || 0);
     setEditInflows(record.inflows || 0);
@@ -19230,6 +19247,24 @@ function AuditLibraryView({
       outflows: Number(record.outflows) || 0,
       modes: summarizeSnapshotModes(pErp, pInflows, pExpenses, record.branch),
     };
+  };
+
+  const handleOpenSnapshot = (record: ArchiveRecord) => {
+    applySnapshotRecordDetails(record);
+    if (!record.dataJson && record.id && !String(record.id).startsWith("local-rec-")) {
+      fetch(`/api/archive?id=${encodeURIComponent(record.id)}&includeDetails=true`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.record) {
+            const fullRec = data.record as ArchiveRecord;
+            setRecords((prev) => prev.map((r) => (r.id === fullRec.id ? { ...r, dataJson: fullRec.dataJson } : r)));
+            applySnapshotRecordDetails(fullRec);
+          }
+        })
+        .catch((err) => {
+          console.error("[AuditSnapshot] Failed to fetch full snapshot details:", err);
+        });
+    }
   };
 
   function summarizeSnapshotModes(
@@ -24193,16 +24228,18 @@ export default function Page() {
     const interval = window.setInterval(() => {
       if (shouldPauseBackgroundPolling()) return;
       loadAdvances();
-    }, 15000);
+    }, 30000);
     const onFocusAdvances = () => {
-      if (shouldPauseBackgroundPolling()) return;
+      if (document.visibilityState === "hidden") return;
       loadAdvances();
     };
     window.addEventListener("focus", onFocusAdvances);
+    document.addEventListener("visibilitychange", onFocusAdvances);
     return () => {
       ignore = true;
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocusAdvances);
+      document.removeEventListener("visibilitychange", onFocusAdvances);
     };
   }, [syncBranch, advancesRefresh]);
 
@@ -24279,16 +24316,18 @@ export default function Page() {
     const interval = window.setInterval(() => {
       if (shouldPauseBackgroundPolling()) return;
       loadSuppliers();
-    }, 15000);
+    }, 30000);
     const onFocusSuppliers = () => {
-      if (shouldPauseBackgroundPolling()) return;
+      if (document.visibilityState === "hidden") return;
       loadSuppliers();
     };
     window.addEventListener("focus", onFocusSuppliers);
+    document.addEventListener("visibilitychange", onFocusSuppliers);
     return () => {
       ignore = true;
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocusSuppliers);
+      document.removeEventListener("visibilitychange", onFocusSuppliers);
     };
   }, [syncBranch, suppliersRefresh]);
 
@@ -24353,16 +24392,18 @@ export default function Page() {
     const interval = window.setInterval(() => {
       if (shouldPauseBackgroundPolling()) return;
       loadCredits();
-    }, 15000);
+    }, 30000);
     const onFocusCredits = () => {
-      if (shouldPauseBackgroundPolling()) return;
+      if (document.visibilityState === "hidden") return;
       loadCredits();
     };
     window.addEventListener("focus", onFocusCredits);
+    document.addEventListener("visibilitychange", onFocusCredits);
     return () => {
       ignore = true;
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocusCredits);
+      document.removeEventListener("visibilitychange", onFocusCredits);
     };
   }, [syncBranch, creditsRefresh]);
 
@@ -24374,7 +24415,7 @@ export default function Page() {
 
     const hydrateBranchBaselineAndHistory = async () => {
       try {
-        const archiveUrl = `/api/archive?branch=${encodeURIComponent(syncBranch)}`;
+        const archiveUrl = `/api/archive?branch=${encodeURIComponent(syncBranch)}&skipDrafts=true`;
         const settingsUrl = `/api/settings?branch=${encodeURIComponent(syncBranch)}`;
         const [archiveRes, settingsRes] = await Promise.all([
           fetch(archiveUrl, { cache: "no-store" }),
@@ -24637,7 +24678,7 @@ export default function Page() {
 
       // If active session for this date is empty (e.g. yesterday's register was already locked/archived),
       // recover non-destructively from ArchiveRecord (DailyRegisterLock) for that date.
-      fetch(`/api/archive?branch=${encodeURIComponent(syncBranch)}`, { cache: "no-store" })
+      fetch(`/api/archive?branch=${encodeURIComponent(syncBranch)}&includeDetails=true&skipDrafts=true`, { cache: "no-store" })
         .then((r) => r.json())
         .then((data) => {
           const recs = Array.isArray(data?.records) ? data.records : [];

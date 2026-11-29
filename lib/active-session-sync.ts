@@ -113,7 +113,7 @@ export function useActiveSessionSync<I, B, E>({
   enabled,
   snapshot,
   onRemoteSnapshot,
-  pollMs = 4000,
+  pollMs = 25000,
   debounceMs = 700,
 }: UseActiveSessionSyncOptions<I, B, E>) {
   const [status, setStatus] = useState<ActiveSessionSyncStatus>({
@@ -125,6 +125,8 @@ export function useActiveSessionSync<I, B, E>({
 
   const clientIdRef = useRef<string>("");
   const revisionRef = useRef<number>(0);
+  const lastKnownUpdatedAtRef = useRef<string | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
   const lastSerializedRef = useRef<string>(EMPTY_SERIALIZED);
   const hydratedRef = useRef(false);
   const dirtyRef = useRef(false);
@@ -162,7 +164,11 @@ export function useActiveSessionSync<I, B, E>({
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as { session: RemoteSession | null; merged?: boolean };
-      if (data.session) revisionRef.current = data.session.revision;
+      if (data.session) {
+        revisionRef.current = data.session.revision;
+        lastKnownUpdatedAtRef.current = data.session.updatedAt;
+      }
+      lastActivityRef.current = Date.now();
       if (data.merged && data.session) {
         const mergedSnap = parseRemote<I, B, E>(data.session);
         const mergedSer = serializeSnapshot(mergedSnap);
@@ -195,7 +201,12 @@ export function useActiveSessionSync<I, B, E>({
   }, []);
 
   const applyRemote = useCallback((session: RemoteSession | null) => {
-    if (session) revisionRef.current = Math.max(revisionRef.current, session.revision);
+    if (session) {
+      revisionRef.current = Math.max(revisionRef.current, session.revision);
+      lastKnownUpdatedAtRef.current = session.updatedAt;
+    } else {
+      lastKnownUpdatedAtRef.current = "NONE";
+    }
     const remoteSnap = parseRemote<I, B, E>(session);
     const remoteSerialized = serializeSnapshot(remoteSnap);
     lastSerializedRef.current = remoteSerialized;
@@ -231,9 +242,13 @@ export function useActiveSessionSync<I, B, E>({
           }
           return;
         }
+        const sincePart =
+          !isHydration && lastKnownUpdatedAtRef.current
+            ? `&since=${encodeURIComponent(lastKnownUpdatedAtRef.current)}`
+            : "";
         const url = `/api/active-session?branch=${encodeURIComponent(branchRef.current)}&date=${encodeURIComponent(
           reportDateRef.current
-        )}`;
+        )}${sincePart}`;
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
@@ -241,8 +256,22 @@ export function useActiveSessionSync<I, B, E>({
           const isQuota = errText.includes("quota") || errText.includes("53000");
           throw Object.assign(new Error(`HTTP ${res.status}`), { isQuota, errText });
         }
-        const data = (await res.json()) as { session: RemoteSession | null };
-        const session = data.session;
+        const data = (await res.json()) as {
+          session?: RemoteSession | null;
+          unchanged?: boolean;
+          updatedAt?: string | null;
+        };
+        if (data.unchanged) {
+          retryAttemptRef.current = 0;
+          setStatus((s) => ({
+            ...s,
+            state: "synced",
+            errorReason: null,
+            lastSyncedAt: new Date().toISOString(),
+          }));
+          return;
+        }
+        const session = data.session ?? null;
 
         if (isHydration) {
           hydratedRef.current = true;
@@ -312,6 +341,8 @@ export function useActiveSessionSync<I, B, E>({
     reportDateRef.current = reportDate;
     hydratedRef.current = false;
     revisionRef.current = 0;
+    lastKnownUpdatedAtRef.current = null;
+    lastActivityRef.current = Date.now();
     dirtyRef.current = false;
     lastSerializedRef.current = EMPTY_SERIALIZED;
     if (saveTimerRef.current) {
@@ -326,17 +357,28 @@ export function useActiveSessionSync<I, B, E>({
       return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
     };
 
+    const markActive = () => {
+      lastActivityRef.current = Date.now();
+    };
+    window.addEventListener("pointerdown", markActive, { passive: true });
+    window.addEventListener("keydown", markActive, { passive: true });
+    window.addEventListener("touchstart", markActive, { passive: true });
+
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      // Pause background polling after >3 minutes of inactivity so Neon scales to zero
+      if (Date.now() - lastActivityRef.current > 180_000) return;
       if (hydratedRef.current && isUserTyping()) return;
       void poll(!hydratedRef.current);
     }, pollMs);
 
     const handleFocus = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      lastActivityRef.current = Date.now();
       void poll(!hydratedRef.current);
     };
     const handleOnline = () => {
+      lastActivityRef.current = Date.now();
       retryAttemptRef.current = 0;
       void poll(!hydratedRef.current);
     };
@@ -350,6 +392,9 @@ export function useActiveSessionSync<I, B, E>({
         clearTimeout(retryTimerRef.current);
         retryTimerRef.current = null;
       }
+      window.removeEventListener("pointerdown", markActive);
+      window.removeEventListener("keydown", markActive);
+      window.removeEventListener("touchstart", markActive);
       window.removeEventListener("focus", handleFocus);
       window.removeEventListener("online", handleOnline);
       document.removeEventListener("visibilitychange", handleFocus);
