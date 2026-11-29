@@ -15243,6 +15243,82 @@ function SupplierHubView({
   const [settleBillAmt, setSettleBillAmt] = useState("");
   const [settleBillMode, setSettleBillMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
   const [allowOverpayOverride, setAllowOverpayOverride] = useState(false);
+  const [supplierSearchQuery, setSupplierSearchQuery] = useState("");
+  const [supplierStatusFilter, setSupplierStatusFilter] = useState<"ALL" | "CREDIT" | "PAID" | "OPEN_DUE">("ALL");
+  const [supplierDateSortOrder, setSupplierDateSortOrder] = useState<"DESC" | "ASC">("DESC");
+
+  const parseBillDateMs = (raw?: string): number => {
+    const trimmed = String(raw || "").trim();
+    if (!trimmed) return 0;
+    const ddmmyyyy = trimmed.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (ddmmyyyy) {
+      const parsed = Date.parse(`${ddmmyyyy[3]}-${ddmmyyyy[2]}-${ddmmyyyy[1]}T00:00:00Z`);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+    const iso = normalizeSessionDateToIso(trimmed);
+    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const parsed = Date.parse(`${iso}T00:00:00Z`);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    const fallback = Date.parse(trimmed);
+    return Number.isNaN(fallback) ? 0 : fallback;
+  };
+
+  const filteredSortedBills = useMemo(() => {
+    const q = supplierSearchQuery.trim().toLowerCase();
+    const filtered = supplierBills.filter((bill) => {
+      const modeUpper = String(bill.paymentMode || "").toUpperCase();
+      const isCredit = bill.category === "Credit Purchase" || modeUpper === "CREDIT";
+      const isOpenDue = isCredit && Number(bill.amount || 0) > 0;
+      const isPaid =
+        bill.category === "Cash Purchase" ||
+        (!isCredit && bill.category !== "Return") ||
+        Number(bill.amount || 0) <= 0;
+
+      if (supplierStatusFilter === "CREDIT" && !isCredit) return false;
+      if (supplierStatusFilter === "PAID" && !isPaid) return false;
+      if (supplierStatusFilter === "OPEN_DUE" && !isOpenDue) return false;
+
+      if (!q) return true;
+      const searchable = [
+        bill.supplierName,
+        bill.supplierInvoiceNum,
+        bill.createdAt,
+        normalizeSessionDateToIso(bill.createdAt || ""),
+        bill.dueDate,
+        normalizeSessionDateToIso(bill.dueDate || ""),
+        String(bill.amount ?? ""),
+        Number(bill.amount || 0).toFixed(2),
+        bill.category,
+        bill.paymentMode,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return searchable.includes(q);
+    });
+
+    return [...filtered].sort((a, b) => {
+      const aPrimary = parseBillDateMs(a.createdAt || a.dueDate);
+      const bPrimary = parseBillDateMs(b.createdAt || b.dueDate);
+      if (aPrimary !== bPrimary) {
+        return supplierDateSortOrder === "DESC" ? bPrimary - aPrimary : aPrimary - bPrimary;
+      }
+      const aRaw = String(a.createdAt || "");
+      const bRaw = String(b.createdAt || "");
+      if (aRaw !== bRaw) {
+        return supplierDateSortOrder === "DESC" ? bRaw.localeCompare(aRaw) : aRaw.localeCompare(bRaw);
+      }
+      return supplierDateSortOrder === "DESC"
+        ? String(b.id || "").localeCompare(String(a.id || ""))
+        : String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  }, [supplierBills, supplierSearchQuery, supplierStatusFilter, supplierDateSortOrder]);
+
+  const filteredBillsTotalSar = useMemo(
+    () => filteredSortedBills.reduce((acc, b) => acc + Number(b.amount || 0), 0),
+    [filteredSortedBills]
+  );
 
   const supplierAdvances = advances.filter(
     (a) => a.direction === "SUPPLIER_ADVANCE_OUT" && a.remainingBalance > 0
@@ -15493,6 +15569,60 @@ function SupplierHubView({
         </span>
       </div>
 
+      {/* Live Search & Filter Bar (Synced across Purchase History & Brand Payables) */}
+      <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[240px]">
+          <input
+            type="text"
+            value={supplierSearchQuery}
+            onChange={(e) => setSupplierSearchQuery(e.target.value)}
+            autoComplete="off"
+            placeholder="🔍 Search supplier, invoice no, date, or amount..."
+            className="w-full px-3.5 py-2 pr-9 rounded-lg border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#111111] text-sm text-jct-charcoal dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-jct-turquoise"
+          />
+          {supplierSearchQuery && (
+            <button
+              type="button"
+              onClick={() => setSupplierSearchQuery("")}
+              title="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-jct-charcoal dark:hover:text-white px-1"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "ALL", label: "All" },
+              { key: "CREDIT", label: "Credit Purchase" },
+              { key: "PAID", label: "Cash / Paid" },
+              { key: "OPEN_DUE", label: "Open Balance Due" },
+            ] as const
+          ).map((pill) => (
+            <button
+              key={pill.key}
+              type="button"
+              onClick={() => setSupplierStatusFilter(pill.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                supplierStatusFilter === pill.key
+                  ? "bg-jct-turquoise text-jct-charcoal border-jct-turquoise shadow-sm"
+                  : "bg-slate-50 dark:bg-[#111111] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#262626] hover:border-jct-turquoise/60"
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 font-mono">
+            Showing {filteredSortedBills.length} of {supplierBills.length} bills • Total: SAR {fmt(filteredBillsTotalSar)}
+          </span>
+        </div>
+      </div>
+
       {/* Edit Bill Modal */}
       {editingBill && (
         <ModalPortal isOpen={Boolean(editingBill)}>
@@ -15642,9 +15772,25 @@ function SupplierHubView({
                 <InfoTooltip text="Centralized repository of all supplier invoices and attached PDF bills across all branches." />
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setSupplierDateSortOrder((prev) => (prev === "DESC" ? "ASC" : "DESC"))
+                }
+                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-white hover:border-jct-turquoise transition-all"
+              >
+                <span>
+                  {supplierDateSortOrder === "DESC"
+                    ? "📅 Date: Newest First"
+                    : "📅 Date: Oldest First"}
+                </span>
+              </button>
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300">
-                Total Records: {supplierBills.length}
+                Total Records: {filteredSortedBills.length}
+                {filteredSortedBills.length !== supplierBills.length
+                  ? ` / ${supplierBills.length}`
+                  : ""}
               </span>
             </div>
           </div>
@@ -15662,14 +15808,16 @@ function SupplierHubView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
-                {supplierBills.length === 0 ? (
+                {filteredSortedBills.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                      No supplier purchases logged yet.
+                      {supplierBills.length === 0
+                        ? "No supplier purchases logged yet."
+                        : "No supplier bills match your current search or filter."}
                     </td>
                   </tr>
                 ) : (
-                  supplierBills.map((bill) => {
+                  filteredSortedBills.map((bill) => {
                     const hasPdf = Boolean(bill.billPdfUrl);
                     const invNum = bill.supplierInvoiceNum || "—";
                     return (
@@ -15965,16 +16113,42 @@ function SupplierHubView({
 
           {/* Active Supplier Credit Purchases & Payment Due Dates Table */}
           <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="font-display font-extrabold text-base text-jct-charcoal dark:text-jct-offwhite">
-                Active Supplier Credit Purchases &amp; Payment Due Dates ({supplierBills.length})
+                Active Supplier Credit Purchases &amp; Payment Due Dates ({filteredSortedBills.length}
+                {filteredSortedBills.length !== supplierBills.length
+                  ? ` of ${supplierBills.length}`
+                  : ""}
+                )
               </h3>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                Includes bills logged in Daily Register Step 4
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSupplierDateSortOrder((prev) => (prev === "DESC" ? "ASC" : "DESC"))
+                  }
+                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-white hover:border-jct-turquoise transition-all"
+                >
+                  <span>
+                    {supplierDateSortOrder === "DESC"
+                      ? "📅 Date: Newest First"
+                      : "📅 Date: Oldest First"}
+                  </span>
+                </button>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  Includes bills logged in Daily Register Step 4
+                </span>
+              </div>
             </div>
             <div className="divide-y divide-slate-200 dark:divide-[#1F1F1F]">
-              {supplierBills.map((bill) => {
+              {filteredSortedBills.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400">
+                  {supplierBills.length === 0
+                    ? "No supplier purchases logged yet."
+                    : "No supplier bills match your current search or filter."}
+                </div>
+              ) : (
+                filteredSortedBills.map((bill) => {
                 const pmBadge = formatPaymentModeBadge(bill.paymentMode);
                 return (
                   <div
@@ -16198,7 +16372,7 @@ function SupplierHubView({
                     })()}
                   </div>
                 );
-              })}
+              }))}
             </div>
           </div>
         </div>
