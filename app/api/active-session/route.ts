@@ -94,8 +94,20 @@ export async function GET(req: Request) {
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const quotaExceeded = errMsg.includes("53000") || errMsg.toLowerCase().includes("exceeded the quota");
     console.error("GET /api/active-session error:", err);
-    return NextResponse.json({ session: null, sessions: [], error: "Failed to load active session" }, { status: 500 });
+    return NextResponse.json(
+      {
+        session: null,
+        sessions: [],
+        error: quotaExceeded
+          ? "Neon PostgreSQL quota exceeded (Code 53000). Upgrade or reset Neon project limits."
+          : "Failed to load active session",
+        quotaExceeded,
+      },
+      { status: quotaExceeded ? 503 : 500 }
+    );
   }
 }
 

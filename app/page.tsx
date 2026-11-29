@@ -2496,7 +2496,9 @@ function LiveSyncPill({
   if (!status) return null;
   const meta =
     status.state === "offline"
-      ? { dot: "bg-rose-500", text: "Offline · Retrying", cls: "border-rose-500/40 text-rose-600 dark:text-rose-400" }
+      ? status.errorReason === "NEON_QUOTA_EXCEEDED"
+        ? { dot: "bg-amber-500", text: "DB Quota Exceeded", cls: "border-amber-500/50 text-amber-600 dark:text-amber-400" }
+        : { dot: "bg-rose-500", text: "Offline · Retrying", cls: "border-rose-500/40 text-rose-600 dark:text-rose-400" }
       : status.state === "saving"
       ? { dot: "bg-jct-yellow animate-pulse", text: "Syncing…", cls: "border-jct-yellow/50 text-amber-700 dark:text-jct-yellow" }
       : status.state === "connecting"
@@ -24372,12 +24374,20 @@ export default function Page() {
 
     const hydrateBranchBaselineAndHistory = async () => {
       try {
+        const archiveUrl = `/api/archive?branch=${encodeURIComponent(syncBranch)}`;
+        const settingsUrl = `/api/settings?branch=${encodeURIComponent(syncBranch)}`;
         const [archiveRes, settingsRes] = await Promise.all([
-          fetch(`/api/archive?branch=${encodeURIComponent(syncBranch)}`, { cache: "no-store" }),
-          fetch(`/api/settings?branch=${encodeURIComponent(syncBranch)}`, { cache: "no-store" }),
+          fetch(archiveUrl, { cache: "no-store" }),
+          fetch(settingsUrl, { cache: "no-store" }),
         ]);
         if (!archiveRes.ok) {
+          const errText = await archiveRes.text().catch(() => "");
+          console.error("[Sync Error]", archiveUrl, archiveRes.status, errText);
           throw new Error(`Archive HTTP ${archiveRes.status}`);
+        }
+        if (!settingsRes.ok) {
+          const errText = await settingsRes.text().catch(() => "");
+          console.error("[Sync Error]", settingsUrl, settingsRes.status, errText);
         }
         const [archive, settings] = await Promise.all([
           archiveRes.json(),

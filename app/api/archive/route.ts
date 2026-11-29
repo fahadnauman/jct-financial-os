@@ -82,14 +82,19 @@ export async function GET(req: Request) {
 
     // Surface unclosed / in-progress past ActiveRegisterSession drafts (excluding today)
     const todayIso = saudiTodayIso();
-    const activeSessions = await prisma.activeRegisterSession.findMany({
-      where: {
-        ...(branch && branch !== "ALL" ? { branch } : {}),
-        status: { in: ["IN_PROGRESS", "DRAFT"] },
-        dataJson: { not: null },
-      },
-      orderBy: { updatedAt: "desc" },
-    });
+    let activeSessions: Awaited<ReturnType<typeof prisma.activeRegisterSession.findMany>> = [];
+    try {
+      activeSessions = await prisma.activeRegisterSession.findMany({
+        where: {
+          ...(branch && branch !== "ALL" ? { branch } : {}),
+          status: { in: ["IN_PROGRESS", "DRAFT"] },
+          dataJson: { not: null },
+        },
+        orderBy: { updatedAt: "desc" },
+      });
+    } catch (draftErr) {
+      console.error("GET /api/archive activeSessions warning:", draftErr);
+    }
 
     const groupedDrafts = new Map<
       string,
@@ -175,12 +180,17 @@ export async function GET(req: Request) {
 
     const unclosedDrafts: UnclosedDraftDTO[] = [];
     for (const draft of groupedDrafts.values()) {
-      const creditRows = await prisma.creditRadar.findMany({
-        where: {
-          branch: draft.branch,
-          originalDate: { in: [draft.isoDate, draft.displayDate] },
-        },
-      });
+      let creditRows: Awaited<ReturnType<typeof prisma.creditRadar.findMany>> = [];
+      try {
+        creditRows = await prisma.creditRadar.findMany({
+          where: {
+            branch: draft.branch,
+            originalDate: { in: [draft.isoDate, draft.displayDate] },
+          },
+        });
+      } catch (crErr) {
+        console.error("GET /api/archive creditRadar warning:", crErr);
+      }
       const totalSales = draft.erpInvoices.reduce(
         (sum, inv) => (inv.isReturned ? sum : sum + (Number(inv.amount) || 0)),
         0
@@ -215,8 +225,20 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ records: rows, unclosedDrafts });
   } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const quotaExceeded = errMsg.includes("53000") || errMsg.toLowerCase().includes("exceeded the quota");
     console.error("GET /api/archive error:", err);
-    return NextResponse.json({ records: [], unclosedDrafts: [] });
+    return NextResponse.json(
+      {
+        records: [],
+        unclosedDrafts: [],
+        error: quotaExceeded
+          ? "Neon PostgreSQL quota exceeded (Code 53000). Upgrade or reset Neon project limits."
+          : errMsg,
+        quotaExceeded,
+      },
+      { status: quotaExceeded ? 503 : 200 }
+    );
   }
 }
 

@@ -27,6 +27,7 @@ export interface ActiveSessionSyncStatus {
   lastSyncedAt: string | null;
   lastRemoteUpdateAt: string | null;
   remoteStatus: string | null;
+  errorReason?: string | null;
 }
 
 interface RemoteSession {
@@ -230,13 +231,16 @@ export function useActiveSessionSync<I, B, E>({
           }
           return;
         }
-        const res = await fetch(
-          `/api/active-session?branch=${encodeURIComponent(branchRef.current)}&date=${encodeURIComponent(
-            reportDateRef.current
-          )}`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const url = `/api/active-session?branch=${encodeURIComponent(branchRef.current)}&date=${encodeURIComponent(
+          reportDateRef.current
+        )}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          console.error("[Sync Error]", url, res.status, errText);
+          const isQuota = errText.includes("quota") || errText.includes("53000");
+          throw Object.assign(new Error(`HTTP ${res.status}`), { isQuota, errText });
+        }
         const data = (await res.json()) as { session: RemoteSession | null };
         const session = data.session;
 
@@ -267,10 +271,16 @@ export function useActiveSessionSync<I, B, E>({
           );
         }
       } catch (err) {
+        const isQuota = Boolean((err as { isQuota?: boolean })?.isQuota);
         console.error("[ActiveSessionSync] Poll failed for branch:", branchRef.current, err);
-        setStatus((s) => ({ ...s, state: "offline" }));
+        setStatus((s) => ({
+          ...s,
+          state: "offline",
+          errorReason: isQuota ? "NEON_QUOTA_EXCEEDED" : null,
+        }));
         if (!retryTimerRef.current && enabled) {
-          const delay = Math.min(12000, 1500 * Math.pow(2, retryAttemptRef.current));
+          const baseDelay = isQuota ? 30000 : 1500;
+          const delay = Math.min(60000, baseDelay * Math.pow(2, retryAttemptRef.current));
           retryAttemptRef.current = Math.min(retryAttemptRef.current + 1, 4);
           retryTimerRef.current = setTimeout(() => {
             retryTimerRef.current = null;
