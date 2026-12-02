@@ -18,6 +18,7 @@ import {
   addSaudiDays,
   daysDiffFromSaudiToday,
   normalizeSessionDateToIso,
+  isoToSessionDisplayDate,
 } from "../lib/saudi-time";
 import SettingsView from "./settings-view";
 import MonthlyAuditsView from "./monthly-audits-view";
@@ -3417,11 +3418,28 @@ function DailyRegisterView({
   const [hubSplitCardInput, setHubSplitCardInput] = useState("1000");
   const [hubSplitMethod, setHubSplitMethod] = useState<"POS_SWIPE" | "BANK_TRANSFER">("POS_SWIPE");
   const defaultBranchBank: "SAB" | "SNB" =
-    branchId === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB";
+    branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB";
   const [hubSplitTerminal, setHubSplitTerminal] = useState<PosTerminalBank>(defaultBranchBank);
 
   // Wizard State
   const [csvLoadedBanner, setCsvLoadedBanner] = useState(false);
+  const lockedSalesSummaryDate = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const inv of erpInvoices) {
+      const d = (inv.pdfDocumentDate || "").trim();
+      if (!d) continue;
+      counts.set(d, (counts.get(d) || 0) + 1);
+    }
+    let best = "";
+    let bestCount = 0;
+    for (const [d, c] of counts.entries()) {
+      if (c > bestCount) {
+        best = d;
+        bestCount = c;
+      }
+    }
+    return best || null;
+  }, [erpInvoices]);
   const [openingBalanceOriginal, setOpeningBalanceOriginal] = useState<number | undefined>(undefined);
   const [editingOpening, setEditingOpening] = useState(false);
   const [openingEditInput, setOpeningEditInput] = useState(String(openingBalance));
@@ -3465,7 +3483,8 @@ function DailyRegisterView({
   const [step4Terminal, setStep4Terminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
 
   useEffect(() => {
-    const bank: "SAB" | "SNB" = branchId === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB";
+    const bank: "SAB" | "SNB" =
+      branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB";
     setHubSplitTerminal(bank);
     setStep3Terminal(bank);
     setStep3SplitTerminal(bank);
@@ -4276,16 +4295,45 @@ function DailyRegisterView({
         return;
       }
 
-      if (extractedReportDate) {
-        // Architectural Rule: Decouple Session Date from Uploaded PDF Dates
-        // Do NOT overwrite activeSessionDate with the PDF's internal report date.
-        // Active register always runs on live Saudi Today (Asia/Riyadh AST) or user's manually chosen date.
-        // Store the PDF's original document date purely as reference metadata on the invoice rows.
+      let resolvedReportDate = extractedReportDate;
+      if (!resolvedReportDate) {
+        const origCounts = new Map<string, number>();
+        for (const inv of extracted) {
+          const d = (inv.originalDate || "").trim();
+          if (!d) continue;
+          origCounts.set(d, (origCounts.get(d) || 0) + 1);
+        }
+        let maxCnt = 0;
+        for (const [d, cnt] of origCounts.entries()) {
+          if (cnt > maxCnt) {
+            resolvedReportDate = d;
+            maxCnt = cnt;
+          }
+        }
+      }
+
+      if (resolvedReportDate) {
+        const isoDoc = normalizeSessionDateToIso(resolvedReportDate);
+        const lockedDisplayDate = isoDoc ? isoToSessionDisplayDate(isoDoc) : resolvedReportDate;
         extracted = extracted.map((inv) => ({
           ...inv,
-          pdfDocumentDate: extractedReportDate,
-          originalDate: inv.originalDate || extractedReportDate,
+          pdfDocumentDate: lockedDisplayDate,
+          originalDate: inv.originalDate || lockedDisplayDate,
         }));
+        if (lockedDisplayDate && lockedDisplayDate !== activeSessionDate) {
+          setActiveSessionDate(lockedDisplayDate);
+        }
+      }
+
+      if (branchId === "DAMMAM_JOTUN") {
+        extracted = extracted.map((inv) => {
+          const modeUpper = String(inv.paymentMode || "").toUpperCase();
+          const hasExplicitBank = Boolean(inv.posTerminalDevice || inv.terminal || inv.posTerminal);
+          if ((modeUpper === "POS_SWIPE" || modeUpper === "CARD" || modeUpper === "BANK_TRANSFER") && !hasExplicitBank) {
+            return { ...inv, posTerminal: "SNB", posTerminalDevice: "SNB", terminal: "SNB" };
+          }
+          return inv;
+        });
       }
 
       const matched = applyPreLoggedMatchesToImported(extracted);
@@ -7085,7 +7133,7 @@ function DailyRegisterView({
           ? options.actualPhysicalCash
           : calculatedClosingBalance;
 
-      const effectiveReportDate = activeSessionDate;
+      const effectiveReportDate = lockedSalesSummaryDate || activeSessionDate;
       const newSummary: CompletedDaySummary = {
         date: auditStatus === "PENDING_AUDIT" ? `${effectiveReportDate} (Draft)` : effectiveReportDate,
         branch: "Jubail - Main Branch",
@@ -8648,6 +8696,11 @@ function DailyRegisterView({
               <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">
                 Upload your daily ERP sales report in <strong>PDF</strong> or <strong>Excel</strong> format to automatically populate the active register.
               </p>
+              {lockedSalesSummaryDate && (
+                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  <span>📅 Audit Date Locked to Sales Summary: {lockedSalesSummaryDate}</span>
+                </div>
+              )}
 
               <label
                 onDragOver={(e) => {
@@ -8734,7 +8787,11 @@ function DailyRegisterView({
                     <InfoTooltip text="Inspect imported invoices, edit tender breakdowns, override line-items, and toggle POS merchant fee estimates." />
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-jct-turquoise/40 bg-jct-turquoise/10 px-2.5 py-1 text-xs font-mono font-bold text-jct-charcoal dark:text-jct-turquoise">
                       <CalendarDays size={13} />
-                      <span>Report Date: {activeSessionDate}</span>
+                      <span>
+                        {lockedSalesSummaryDate
+                          ? `📅 Audit Date Locked to Sales Summary: ${lockedSalesSummaryDate}`
+                          : `Report Date: ${activeSessionDate}`}
+                      </span>
                     </span>
                   </div>
                   {/* Optional Toggle Switch: Estimate POS Merchant Fees (MDR) + JCT HQ Cash-to-Card Reclassification */}
@@ -11388,6 +11445,11 @@ function DailyRegisterView({
                 {/* 1. Consolidated Settlement & Merchant Fee Header Strip */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
                     <div className="flex flex-wrap items-center gap-3">
+                      {lockedSalesSummaryDate && (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                          <span>📅 Audit Date Locked to Sales Summary: {lockedSalesSummaryDate}</span>
+                        </span>
+                      )}
                       <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         Audit Settlement Mode:
                       </span>
@@ -14424,7 +14486,9 @@ function DailyRegisterView({
         onUndoLast={handleUndoRapidPosEntry}
         branchLabel={getBranchBadgeInfo(branchId).name}
         sessionDate={activeSessionDate}
-        defaultTerminal={branchId === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB"}
+        defaultTerminal={
+          branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB"
+        }
       />
       <SalesReturnModal
         isOpen={isReturnBillModalOpen}
@@ -18908,11 +18972,13 @@ function AuditLibraryView({
   profile,
   onReopenPendingDraft,
   onResumeUnclosedSession,
+  onArchiveUpdated,
   completedDaysLog = [],
 }: {
   profile: UserProfile | null;
   onReopenPendingDraft?: (record: ArchiveRecord) => void;
   onResumeUnclosedSession?: (draft: UnclosedDraftRecord) => void;
+  onArchiveUpdated?: () => void;
   completedDaysLog?: CompletedDaySummary[];
 }) {
   const isOwner = Boolean(profile?.isOwner);
@@ -18921,6 +18987,7 @@ function AuditLibraryView({
   const [records, setRecords] = useState<ArchiveRecord[]>([]);
   const [unclosedDrafts, setUnclosedDrafts] = useState<UnclosedDraftRecord[]>([]);
   const [draftDeleteToast, setDraftDeleteToast] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>(
     isOwner ? "ALL" : staffBranchId
@@ -19210,6 +19277,7 @@ function AuditLibraryView({
 
   const applySnapshotRecordDetails = (record: ArchiveRecord) => {
     setSelectedRecord(record);
+    setSaveError(null);
     setEditOpeningCash(record.openingCash || 0);
     setEditInflows(record.inflows || 0);
     setEditBankSwipes(record.bankSwipes || 0);
@@ -19381,6 +19449,7 @@ function AuditLibraryView({
         }
         setReDateRecord(null);
         setSaveToast(`Audit re-dated to ${data.record.date} cleanly.`);
+        onArchiveUpdated?.();
         await loadArchiveRecords();
       } else {
         alert(data?.error || "Failed to update audit date.");
@@ -19483,6 +19552,7 @@ function AuditLibraryView({
   const handleSaveHistoricalAudit = async () => {
     if (!isOwner || !selectedRecord) return;
     setSaving(true);
+    setSaveError(null);
     try {
       const res = await fetch("/api/archive", {
         method: "PUT",
@@ -19493,6 +19563,8 @@ function AuditLibraryView({
         },
         body: JSON.stringify({
           id: selectedRecord.id,
+          branch: selectedRecord.branch,
+          date: selectedRecord.date,
           isOwner: true,
           closingCash: editClosingCash,
           openingCash: editOpeningCash,
@@ -19508,15 +19580,28 @@ function AuditLibraryView({
           }),
         }),
       });
-      const data = await res.json();
-      if (data.record) {
-        setSaveToast(`Historical audit for ${selectedRecord.date} updated & re-locked in Neon.`);
-        setRecords((prev) => prev.map((r) => (r.id === selectedRecord.id ? { ...r, ...data.record } : r)));
-        setSelectedRecord((prev) => (prev ? { ...prev, ...data.record } : null));
-        setTimeout(() => setSaveToast(null), 4000);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.record) {
+        const errMsg = data?.error || `Failed to save historical audit (HTTP ${res.status}).`;
+        setSaveError(errMsg);
+        console.error("[AuditLibrary] Save failed:", res.status, data);
+        return;
       }
+      const savedRec = data.record as ArchiveRecord;
+      setRecords((prev) =>
+        prev.map((r) => (r.id === selectedRecord.id || r.id === savedRec.id ? { ...r, ...savedRec } : r))
+      );
+      setDraftDeleteToast(`✓ Saved & Updated Historical Audit (${savedRec.date})`);
+      setTimeout(() => setDraftDeleteToast(null), 5000);
+      setSaveToast(`✓ Saved & Updated Historical Audit (${savedRec.date})`);
+      setTimeout(() => setSaveToast(null), 5000);
+      setSelectedRecord(null);
+      onArchiveUpdated?.();
+      void loadArchiveRecords();
     } catch (e) {
-      console.error("Save failed", e);
+      const msg = e instanceof Error ? e.message : "Network error while saving historical audit.";
+      setSaveError(msg);
+      console.error("[AuditLibrary] Save exception:", e);
     } finally {
       setSaving(false);
     }
@@ -19844,7 +19929,12 @@ function AuditLibraryView({
                     setBillCustInput("");
                     setBillAmtInput("");
                     setBillModeInput("CASH");
-                    setBillBankInput(normalizeBranch(selectedRecord.branch) === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB");
+                    setBillBankInput(
+                      normalizeBranch(selectedRecord.branch) === "JCT_HARDWARE_JOTUN" ||
+                        normalizeBranch(selectedRecord.branch) === "DAMMAM_JOTUN"
+                        ? "SNB"
+                        : "SAB"
+                    );
                     setBillNetInput("mada");
                     setAddBillOpen(true);
                   }}
@@ -20314,6 +20404,13 @@ function AuditLibraryView({
           })()}
         </div>
 
+        {saveError && (
+          <div className="rounded-xl border border-rose-500/50 bg-rose-500/15 px-4 py-3 text-xs font-bold text-rose-600 dark:text-rose-300 flex items-center justify-between gap-3 print:hidden">
+            <span>⚠️ {saveError}</span>
+            <button type="button" onClick={() => setSaveError(null)} className="text-rose-500 hover:text-rose-300 font-black">✕</button>
+          </div>
+        )}
+
         {/* 5. Sticky Bottom Action Bar */}
         <div className="sticky bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -20339,8 +20436,12 @@ function AuditLibraryView({
                 disabled={saving}
                 className="flex items-center justify-center gap-2.5 bg-jct-turquoise text-jct-charcoal font-bold hover:brightness-95 transition-all shadow-sm rounded-lg text-sm px-8 py-3.5 whitespace-nowrap disabled:opacity-50"
               >
-                <Edit3 size={16} className="text-jct-charcoal" />
-                <span>{saving ? "Saving..." : "💾 Update & Save Historical Audit"}</span>
+                {saving ? (
+                  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-jct-charcoal border-t-transparent" />
+                ) : (
+                  <Edit3 size={16} className="text-jct-charcoal" />
+                )}
+                <span>{saving ? "Saving Audit..." : "💾 Update & Save Historical Audit"}</span>
               </button>
             ) : (
               <button
@@ -25221,7 +25322,7 @@ export default function Page() {
     const receiptUrl = typeof payload.receiptUrl === "string" ? payload.receiptUrl : undefined;
 
     const defaultTerminalForBranch: "SAB" | "SNB" =
-      syncBranch === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB";
+      syncBranch === "JCT_HARDWARE_JOTUN" || syncBranch === "DAMMAM_JOTUN" ? "SNB" : "SAB";
 
     if (type === "SALES_BILL") {
       const invNo = invoiceNo || `W#MANUAL-${Date.now().toString().slice(-4)}`;
@@ -25652,6 +25753,7 @@ export default function Page() {
               <AuditLibraryView
                 profile={profile}
                 completedDaysLog={completedDaysLog}
+                onArchiveUpdated={() => setSettingsRefresh((n) => n + 1)}
                 onResumeUnclosedSession={(draft) => {
                   if (profile?.isOwner) {
                     const branchOpt = OWNER_BRANCH_OPTIONS.find(

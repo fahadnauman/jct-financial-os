@@ -161,7 +161,7 @@ export function ExpressQuickLogView({
   const [salesCustomer, setSalesCustomer] = useState("");
   const [salesPaymentMode, setSalesPaymentMode] = useState<"CASH" | "CARD" | "SPLIT" | "CREDIT_SALE">("CASH");
   const [salesTerminal, setSalesTerminal] = useState(() =>
-    branchId === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB"
+    branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB"
   );
   const [salesNetwork, setSalesNetwork] = useState("mada");
   const [salesAdvanceAmount, setSalesAdvanceAmount] = useState("");
@@ -169,13 +169,14 @@ export function ExpressQuickLogView({
 
   // POS Swipe specific
   const [posTerminal, setPosTerminal] = useState(() =>
-    branchId === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB"
+    branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB"
   );
   const [posNetwork, setPosNetwork] = useState("mada");
   const [posSlipNo, setPosSlipNo] = useState("");
 
   useEffect(() => {
-    const defaultBank = branchId === "JCT_HARDWARE_JOTUN" ? "SNB" : "SAB";
+    const defaultBank =
+      branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB";
     setPosTerminal(defaultBank);
     setSalesTerminal(defaultBank);
   }, [branchId]);

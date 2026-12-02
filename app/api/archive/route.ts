@@ -448,9 +448,15 @@ export async function POST(req: Request) {
       }
     }
 
-    // Upsert lock record
+    const closeIso = normalizeSessionDateToIso(String(date));
+    const closeDisplay = closeIso ? isoToSessionDisplayDate(closeIso) : String(date);
+    const candidateCloseDates = Array.from(
+      new Set([String(date), closeIso, closeDisplay].filter((d): d is string => Boolean(d)))
+    );
+
+    // Upsert lock record strictly scoped by (branch, normalizedReportDate)
     const existing = await prisma.dailyRegisterLock.findFirst({
-      where: { branch, date },
+      where: { branch, date: { in: candidateCloseDates } },
     });
 
     let saved;
@@ -458,6 +464,7 @@ export async function POST(req: Request) {
       saved = await prisma.dailyRegisterLock.update({
         where: { id: existing.id },
         data: {
+          date: closeDisplay,
           closingCash: Number(closingCash),
           openingCash: Number(openingCash),
           takeHomeAmount: takeHomeAmount !== null ? Number(takeHomeAmount) : null,
@@ -484,7 +491,7 @@ export async function POST(req: Request) {
       saved = await prisma.dailyRegisterLock.create({
         data: {
           branch: String(branch),
-          date: String(date),
+          date: closeDisplay,
           closingCash: Number(closingCash),
           openingCash: Number(openingCash),
           takeHomeAmount: takeHomeAmount !== null ? Number(takeHomeAmount) : null,
@@ -508,11 +515,6 @@ export async function POST(req: Request) {
       });
     }
 
-    const closeIso = normalizeSessionDateToIso(String(date));
-    const closeDisplay = closeIso ? isoToSessionDisplayDate(closeIso) : String(date);
-    const candidateCloseDates = Array.from(
-      new Set([String(date), closeIso, closeDisplay].filter((d): d is string => Boolean(d)))
-    );
     await prisma.activeRegisterSession
       .updateMany({
         where: {
@@ -546,6 +548,8 @@ export async function PUT(req: Request) {
 
     const {
       id,
+      branch: rawTargetBranch,
+      date: rawTargetDate,
       newDate,
       replaceTargetDraft = true,
       closingCash,
@@ -568,13 +572,28 @@ export async function PUT(req: Request) {
       remainingFloatForTomorrow,
     } = body;
 
-    if (!id) {
+    if (!id && !(rawTargetBranch && rawTargetDate)) {
       return NextResponse.json({ error: "Record ID required" }, { status: 400 });
     }
 
-    const existingRec = await prisma.dailyRegisterLock.findUnique({
-      where: { id: String(id) },
-    });
+    let existingRec =
+      id && !String(id).startsWith("local-rec-")
+        ? await prisma.dailyRegisterLock.findUnique({
+            where: { id: String(id) },
+          })
+        : null;
+    if (!existingRec && rawTargetBranch && rawTargetDate) {
+      const targetBranch = normalizeBranch(String(rawTargetBranch));
+      const isoTarget = normalizeSessionDateToIso(String(rawTargetDate));
+      const dispTarget = isoTarget ? isoToSessionDisplayDate(isoTarget) : String(rawTargetDate);
+      const candidates = Array.from(
+        new Set([String(rawTargetDate), isoTarget, dispTarget].filter((d): d is string => Boolean(d)))
+      );
+      existingRec = await prisma.dailyRegisterLock.findFirst({
+        where: { branch: targetBranch, date: { in: candidates } },
+        orderBy: { lockedAt: "desc" },
+      });
+    }
     if (!existingRec) {
       return NextResponse.json({ error: "Archive record not found" }, { status: 404 });
     }
