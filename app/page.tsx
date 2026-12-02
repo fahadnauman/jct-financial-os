@@ -2281,6 +2281,18 @@ interface DailyRegisterViewProps {
   setAutoDeductManualPos?: React.Dispatch<React.SetStateAction<boolean>>;
   resumingDraftInfo?: { branch: string; isoDate: string; displayDate: string } | null;
   onReturnToToday?: () => void;
+  historicalEditTarget?: HistoricalEditTarget | null;
+  onCancelHistoricalEdit?: () => void;
+  onCompleteHistoricalEdit?: (editedDate: string) => void;
+}
+
+export interface HistoricalEditTarget {
+  id: string;
+  branch: string;
+  branchLabel: string;
+  date: string;
+  takeHomeAmount?: number;
+  nextDayOpeningCash?: number;
 }
 
 export interface CascadingPaymentSelectorProps {
@@ -3248,6 +3260,9 @@ function DailyRegisterView({
   setAutoDeductManualPos: propSetAutoDeductManualPos,
   resumingDraftInfo = null,
   onReturnToToday,
+  historicalEditTarget = null,
+  onCancelHistoricalEdit,
+  onCompleteHistoricalEdit,
 }: DailyRegisterViewProps) {
   const [localAutoDeductManualPos, setLocalAutoDeductManualPos] = useState<boolean>(true);
   const autoDeductManualPos = propAutoDeductManualPos ?? localAutoDeductManualPos;
@@ -7129,8 +7144,85 @@ function DailyRegisterView({
         ? options.actualPhysicalCash
         : calculatedClosingBalance;
 
-    const effectiveReportDate = lockedSalesSummaryDate || activeSessionDate;
+    const effectiveReportDate = historicalEditTarget?.date || lockedSalesSummaryDate || activeSessionDate;
     const targetIso = normalizeSessionDateToIso(effectiveReportDate) || effectiveReportDate;
+
+    // Historical Edit Mode: save directly via PUT /api/archive (bypasses duplicate-date modal & re-chains carryover)
+    if (historicalEditTarget) {
+      setIsSavingDrawerLock(true);
+      try {
+        syncCommissionExpenses();
+        const res = await fetch("/api/archive", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-is-owner": String(isOwner),
+            "x-user-role": isOwner ? "OWNER" : "STAFF",
+            "x-branch-id": historicalEditTarget.branch,
+          },
+          body: JSON.stringify({
+            id: historicalEditTarget.id,
+            branch: historicalEditTarget.branch,
+            date: historicalEditTarget.date,
+            isOwner: Boolean(isOwner),
+            allowStaffHistoricalEdit: true,
+            closingCash: finalClosingCash,
+            openingCash: openingBalance,
+            takeHomeAmount,
+            ownerTakeHomeAmount: takeHomeAmount,
+            nextDayOpeningCash: nextDayOpening,
+            remainingFloatForTomorrow: nextDayOpening,
+            inflows: totalCashInSalesAndReceipts,
+            bankSwipes: activeBankSettlementTotal,
+            outflows: totalPreLoggedExpenses,
+            posFees: totalPosFees,
+            madaFees: totalMadaFees,
+            ccFees: totalCcFees,
+            status: auditStatus === "PENDING_AUDIT" ? "PENDING_AUDIT" : "AUDITED",
+            auditStatus: auditStatus === "PENDING_AUDIT" ? "PENDING_AUDIT" : "LOCKED",
+            hasDiscrepancy,
+            varianceAmount,
+            varianceType,
+            dataJson: JSON.stringify({
+              reportDate: historicalEditTarget.date,
+              takeHomeAmount,
+              nextDayOpeningCash: nextDayOpening,
+              auditStatus,
+              hasDiscrepancy,
+              varianceAmount,
+              varianceType,
+              systemCalculatedClosingCash: calculatedClosingBalance,
+              actualPhysicalCash: finalClosingCash,
+              expenses: expenseEntries,
+              inflows: cashInflowEntries,
+              bankSwipes: bankSwipeInvoices,
+              erpInvoices: activeErpList,
+              preLoggedBankInvoices,
+              preLoggedEntries,
+            }),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.record) {
+          alert(data?.error || `Failed to update historical audit (HTTP ${res.status}).`);
+          return;
+        }
+        resetLocalSessionUi();
+        setShowHandover(false);
+        setTrackingMode("hub");
+        setWizardStep(1);
+        onCompleteHistoricalEdit?.(historicalEditTarget.date);
+        setJustCompletedToast(
+          `✓ Updated Audit for ${historicalEditTarget.date} & Re-Chained Subsequent Balances`
+        );
+      } catch (err) {
+        console.error("Error updating historical audit in Track Sale:", err);
+        alert("Network error while saving updated historical audit. Please retry.");
+      } finally {
+        setIsSavingDrawerLock(false);
+      }
+      return;
+    }
 
     // Duplicate / Overwrite Protection Shield (Client Pre-Check)
     if (!options?.confirmOverwrite && auditStatus !== "PENDING_AUDIT") {
@@ -7608,6 +7700,38 @@ function DailyRegisterView({
 
   return (
     <div className="relative flex-1 min-w-0 w-full max-w-full mx-auto flex flex-col gap-6 bg-slate-50 dark:bg-transparent text-jct-charcoal dark:text-jct-offwhite select-none">
+      {/* Historical Audit Edit Mode Banner (All 5 Steps Unlocked) */}
+      {historicalEditTarget && (
+        <div className="relative z-30 max-w-7xl w-full mx-auto px-6 pt-5 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-amber-400/60 bg-amber-500/15 px-5 py-3 text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-200 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <span>✏️</span>
+              <span>
+                EDITING HISTORICAL AUDIT: <strong>{historicalEditTarget.branchLabel}</strong> •{" "}
+                <strong>{historicalEditTarget.date}</strong> — All 5 Steps Unlocked (Changes Save Directly to{" "}
+                {historicalEditTarget.date})
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {onCancelHistoricalEdit && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetLocalSessionUi();
+                    setTrackingMode("hub");
+                    setWizardStep(1);
+                    onCancelHistoricalEdit();
+                  }}
+                  className="rounded-lg bg-white dark:bg-[#090d0c] border border-amber-400/50 px-3 py-1.5 text-xs font-black text-jct-charcoal dark:text-white hover:brightness-95 transition"
+                >
+                  ✕ Cancel Historical Edit
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Resuming Unclosed Past Register Banner */}
       {resumingDraftInfo && (
         <div className="relative z-30 max-w-7xl w-full mx-auto px-6 pt-5 print:hidden">
@@ -13479,7 +13603,11 @@ function DailyRegisterView({
                 className="flex items-center justify-center gap-2.5 bg-jct-turquoise text-jct-charcoal font-bold hover:brightness-95 transition-all shadow-sm rounded-lg text-sm px-6 py-3 whitespace-nowrap w-full sm:w-auto"
               >
                 <Lock size={18} className="text-jct-charcoal" />
-                <span>🔒 Final Audit and Close Sale</span>
+                <span>
+                  {historicalEditTarget
+                    ? `💾 Save Updated Audit (${historicalEditTarget.date})`
+                    : "🔒 Final Audit and Close Sale"}
+                </span>
               </button>
             </div>
           </div>
@@ -19084,6 +19212,7 @@ function AuditLibraryView({
   const [records, setRecords] = useState<ArchiveRecord[]>([]);
   const [unclosedDrafts, setUnclosedDrafts] = useState<UnclosedDraftRecord[]>([]);
   const [draftDeleteToast, setDraftDeleteToast] = useState<string | null>(null);
+  const [reopeningId, setReopeningId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>(
@@ -19412,6 +19541,30 @@ function AuditLibraryView({
       outflows: Number(record.outflows) || 0,
       modes: summarizeSnapshotModes(pErp, pInflows, pExpenses, record.branch),
     };
+  };
+
+  const handleReopenAuditInTrackSale = async (record: ArchiveRecord) => {
+    if (!onReopenPendingDraft) return;
+    if (record.dataJson || !record.id || String(record.id).startsWith("local-rec-")) {
+      setSelectedRecord(null);
+      onReopenPendingDraft(record);
+      return;
+    }
+    setReopeningId(record.id);
+    try {
+      const res = await fetch(`/api/archive?id=${encodeURIComponent(record.id)}&includeDetails=true`, {
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      const fullRec = (data?.record as ArchiveRecord | undefined) || record;
+      setSelectedRecord(null);
+      onReopenPendingDraft(fullRec);
+    } catch (err) {
+      console.error("[AuditLibrary] Failed to reopen audit:", err);
+      alert("Failed to load full audit details from Neon. Please retry.");
+    } finally {
+      setReopeningId(null);
+    }
   };
 
   const handleOpenSnapshot = (record: ArchiveRecord) => {
@@ -20517,7 +20670,27 @@ function AuditLibraryView({
             </span>
           </div>
 
-          <div className="flex items-center justify-end gap-3 print:hidden">
+          <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
+            {onReopenPendingDraft && (
+              <button
+                type="button"
+                disabled={reopeningId === selectedRecord.id}
+                onClick={() => void handleReopenAuditInTrackSale(selectedRecord)}
+                className="flex items-center justify-center gap-2 bg-[#18d4ce] text-[#041413] px-4 py-2.5 rounded-lg font-extrabold hover:brightness-95 transition-all text-xs sm:text-sm shadow-sm disabled:opacity-50"
+              >
+                {reopeningId === selectedRecord.id ? (
+                  <>
+                    <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#041413] border-t-transparent" />
+                    <span>Reopening Audit...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>✏️ Reopen &amp; Edit in Track Sale</span>
+                    <ArrowRight size={14} />
+                  </>
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.print()}
@@ -21358,14 +21531,28 @@ function AuditLibraryView({
                     className="flex flex-wrap items-center justify-end gap-2 print:hidden"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {isPending && onReopenPendingDraft && (
+                    {onReopenPendingDraft && (
                       <button
                         type="button"
-                        onClick={() => onReopenPendingDraft(r)}
-                        className="inline-flex items-center gap-2 bg-jct-yellow text-jct-charcoal font-black hover:brightness-95 transition-all shadow-sm rounded-lg text-xs px-4 py-2.5 whitespace-nowrap"
+                        disabled={reopeningId === r.id}
+                        onClick={() => void handleReopenAuditInTrackSale(r)}
+                        className={`inline-flex items-center gap-2 font-black hover:brightness-95 transition-all shadow-sm rounded-lg text-xs px-4 py-2.5 whitespace-nowrap disabled:opacity-50 ${
+                          isPending
+                            ? "bg-jct-yellow text-jct-charcoal"
+                            : "bg-[#18d4ce] text-[#041413]"
+                        }`}
                       >
-                        <span>📝 Reopen in Daily Hub</span>
-                        <ArrowRight size={13} />
+                        {reopeningId === r.id ? (
+                          <>
+                            <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                            <span>Reopening Audit...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>✏️ Reopen &amp; Edit in Track Sale</span>
+                            <ArrowRight size={13} />
+                          </>
+                        )}
                       </button>
                     )}
                     <button
@@ -24683,17 +24870,19 @@ export default function Page() {
           return !activeIso || iso < activeIso;
         });
 
-        if (!priorDay) {
-          if (typeof window !== "undefined") {
-            window.localStorage.removeItem("jct_next_day_opening_balance");
+        if (!historicalEditTarget) {
+          if (!priorDay) {
+            if (typeof window !== "undefined") {
+              window.localStorage.removeItem("jct_next_day_opening_balance");
+            }
+            setOpeningBalance(baseCash);
+          } else {
+            const carryFloat =
+              priorDay.nextDayOpeningCash !== null && priorDay.nextDayOpeningCash !== undefined
+                ? Number(priorDay.nextDayOpeningCash)
+                : Number(priorDay.closingCash) || 0;
+            setOpeningBalance(r2(carryFloat + manualCash));
           }
-          setOpeningBalance(baseCash);
-        } else {
-          const carryFloat =
-            priorDay.nextDayOpeningCash !== null && priorDay.nextDayOpeningCash !== undefined
-              ? Number(priorDay.nextDayOpeningCash)
-              : Number(priorDay.closingCash) || 0;
-          setOpeningBalance(r2(carryFloat + manualCash));
         }
         attempt = 0;
       } catch (err) {
@@ -24731,6 +24920,7 @@ export default function Page() {
     isoDate: string;
     displayDate: string;
   } | null>(null);
+  const [historicalEditTarget, setHistoricalEditTarget] = useState<HistoricalEditTarget | null>(null);
   const hydrateManualPosTwins = (
     rawErp: ErpInvoiceItem[],
     rawBank: PreLoggedBankInvoice[],
@@ -24853,7 +25043,7 @@ export default function Page() {
   >({
     branch: syncBranch,
     reportDate: activeSessionDate,
-    enabled: Boolean(profile),
+    enabled: Boolean(profile) && !historicalEditTarget,
     snapshot: {
       erpInvoices,
       preLoggedBankInvoices,
@@ -25743,7 +25933,7 @@ export default function Page() {
         {/* Layout Wrapper */}
         <div className="flex flex-1 min-w-0 overflow-hidden relative print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0">
           {/* Center Canvas */}
-          <main className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto flex flex-col relative z-10 bg-slate-50 dark:bg-black print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
+          <main className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto flex flex-col relative z-10 bg-slate-50 dark:bg-transparent print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
             {profile.isOwner && safeTab === "register" && trackingMode === "hub" && (
               <div className="shrink-0 px-4 pt-4 sm:px-6 print:hidden">
                 <BranchAuditRadar />
@@ -25788,6 +25978,19 @@ export default function Page() {
                 onReturnToToday={() => {
                   setResumingDraftInfo(null);
                   setActiveSessionDate(saudiSessionDate());
+                }}
+                historicalEditTarget={historicalEditTarget}
+                onCancelHistoricalEdit={() => {
+                  setHistoricalEditTarget(null);
+                  resetLocalSessionState();
+                  setActiveSessionDate(saudiSessionDate());
+                  setSettingsRefresh((n) => n + 1);
+                }}
+                onCompleteHistoricalEdit={() => {
+                  setHistoricalEditTarget(null);
+                  resetLocalSessionState();
+                  setActiveSessionDate(saudiSessionDate());
+                  setSettingsRefresh((n) => n + 1);
                 }}
               />
             ) : safeTab === "quick-log" ? (
@@ -25887,21 +26090,39 @@ export default function Page() {
                   setTab("register");
                 }}
                 onReopenPendingDraft={(record) => {
-                  setOpeningBalance(record.openingCash || 0);
-                  if (record.date) {
-                    setActiveSessionDate(record.date.replace(/\s*\(Draft\)$/i, "").trim());
+                  const targetBranch = normalizeBranch(record.branch);
+                  if (profile?.isOwner) {
+                    const branchOpt = OWNER_BRANCH_OPTIONS.find(
+                      (b) => normalizeBranch(b) === targetBranch
+                    );
+                    if (branchOpt && branchOpt !== ownerBranch) {
+                      setOwnerBranch(branchOpt);
+                    }
                   }
+                  const cleanDate = record.date
+                    ? record.date.replace(/\s*\(Draft\)$/i, "").trim()
+                    : activeSessionDate;
+                  setOpeningBalance(Number(record.openingCash) || 0);
+                  setActiveSessionDate(cleanDate);
+                  let nextErp: ErpInvoiceItem[] = [];
+                  let nextBank: PreLoggedBankInvoice[] = [];
+                  let nextEntries: PreLoggedEntry[] = [];
+
                   if (record.dataJson) {
                     try {
                       const parsed = JSON.parse(record.dataJson);
                       if (Array.isArray(parsed.erpInvoices)) {
-                        setErpInvoices(parsed.erpInvoices);
+                        nextErp = (parsed.erpInvoices as ErpInvoiceItem[]).map((inv) => ({
+                          ...inv,
+                          pdfDocumentDate: inv.pdfDocumentDate || cleanDate,
+                          originalDate: inv.originalDate || cleanDate,
+                        }));
                       }
                       if (Array.isArray(parsed.preLoggedBankInvoices)) {
-                        setPreLoggedBankInvoices(parsed.preLoggedBankInvoices);
+                        nextBank = parsed.preLoggedBankInvoices as PreLoggedBankInvoice[];
                       }
                       if (Array.isArray(parsed.preLoggedEntries)) {
-                        setPreLoggedEntries(parsed.preLoggedEntries);
+                        nextEntries = parsed.preLoggedEntries as PreLoggedEntry[];
                       } else {
                         const restoredEntries: PreLoggedEntry[] = [];
                         if (Array.isArray(parsed.expenses)) {
@@ -25910,6 +26131,7 @@ export default function Page() {
                               id: e.id || `draft-exp-${i}`,
                               type: "EXPENSE",
                               expenseCategory: (e.expenseCategory as StrictExpenseCategory) || "Cash Purchase",
+                              paymentMode: (e.paymentMode as UniversalPaymentMode) || "CASH",
                               title: e.title || "Expense",
                               amount: Number(e.amount) || 0,
                               time: e.time || "12:00",
@@ -25921,6 +26143,7 @@ export default function Page() {
                             restoredEntries.push({
                               id: inf.id || `draft-inf-${i}`,
                               type: "CREDIT_RECD",
+                              paymentMode: (inf.paymentMode as UniversalPaymentMode) || "CASH",
                               title: inf.title || "Inflow",
                               customerName: inf.customer,
                               amount: Number(inf.amount) || 0,
@@ -25928,15 +26151,30 @@ export default function Page() {
                             });
                           });
                         }
-                        if (restoredEntries.length > 0) {
-                          setPreLoggedEntries(restoredEntries);
-                        }
+                        nextEntries = restoredEntries;
                       }
                     } catch (err) {
-                      console.error("Failed to parse draft dataJson on reopen:", err);
+                      console.error("Failed to parse audit dataJson on reopen:", err);
                     }
                   }
-                  setTrackingMode("hub");
+
+                  const hydratedErp = deduplicateInvoices(hydrateManualPosTwins(nextErp, nextBank, nextEntries));
+                  setErpInvoices(hydratedErp);
+                  setPreLoggedBankInvoices(
+                    filterRedundantBankInvoices(deduplicateByIdOrClientTxnId(nextBank), hydratedErp)
+                  );
+                  setPreLoggedEntries(deduplicatePreLoggedEntries(nextEntries));
+
+                  setHistoricalEditTarget({
+                    id: record.id,
+                    branch: targetBranch,
+                    branchLabel: getBranchBadgeInfo(targetBranch).name,
+                    date: cleanDate,
+                    takeHomeAmount: (record.ownerTakeHomeAmount ?? record.takeHomeAmount) ?? undefined,
+                    nextDayOpeningCash: (record.remainingFloatForTomorrow ?? record.nextDayOpeningCash) ?? undefined,
+                  });
+                  setTrackingMode("wizard");
+                  setWizardStep(2);
                   setTab("register");
                 }}
               />

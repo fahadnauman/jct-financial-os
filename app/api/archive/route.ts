@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
-import { checkIsOwner, normalizeBranch, normalizePaymentMode } from "../../../lib/auth-audit";
+import { checkIsOwner, checkStaffBranchAccess, normalizeBranch, normalizePaymentMode } from "../../../lib/auth-audit";
 import { backfillHistoricalReceivingAmounts } from "../../../lib/backfill-receiving";
 import {
   isoToSessionDisplayDate,
@@ -629,7 +629,9 @@ export async function PUT(req: Request) {
   try {
     const body = await req.json();
 
-    if (!checkIsOwner(req, body)) {
+    const isOwnerReq = checkIsOwner(req, body);
+    const allowStaffHistorical = body.allowStaffHistoricalEdit === true && !body.newDate;
+    if (!isOwnerReq && !allowStaffHistorical) {
       return NextResponse.json(
         { error: "Owner authorization required to modify locked archive records" },
         { status: 403 }
@@ -686,6 +688,12 @@ export async function PUT(req: Request) {
     }
     if (!existingRec) {
       return NextResponse.json({ error: "Archive record not found" }, { status: 404 });
+    }
+    if (!isOwnerReq) {
+      const branchErr = checkStaffBranchAccess(req, existingRec.branch);
+      if (branchErr) {
+        return NextResponse.json({ error: branchErr }, { status: 403 });
+      }
     }
 
     let resolvedNewDisplayDate: string | undefined;
