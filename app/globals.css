@@ -26,18 +26,18 @@
   color-scheme: light;
 }
 
-/* ---------- Dark Mode: True Black + Custom JCT Turquoise / Yellow Palette ---------- */
+/* ---------- Dark Mode: Black-Blue-Turquoise-Green 3D Aurora Palette ---------- */
 .dark {
-  --bg: #000000;
-  --card: #0A0A0A;
-  --card-solid: #0A0A0A;
-  --raised: #111111;
-  --line: #1F1F1F;
+  --bg: #02080a;
+  --card: rgba(4, 18, 22, 0.82);
+  --card-solid: #041216;
+  --raised: #062026;
+  --line: rgba(20, 184, 166, 0.2);
   --line-strong: #2DE2E6;
   --fg: #F8F9FA;
   --muted: #94a3b8;
   --accent: #2DE2E6;
-  --accent-fg: #000000;
+  --accent-fg: #02080a;
   --accent-soft: rgba(45, 226, 230, 0.18);
   --pos: #2DE2E6;
   --pos-soft: rgba(45, 226, 230, 0.14);
@@ -79,6 +79,16 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark body {
+  background-color: #02080a;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(6, 95, 92, 0.35), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(16, 185, 129, 0.22), transparent 65%),
+    radial-gradient(ellipse 90% 55% at 50% 95%, rgba(14, 116, 144, 0.28), transparent 70%),
+    linear-gradient(135deg, #02080a 0%, #04151a 38%, #062426 72%, #053834 100%);
+  background-attachment: fixed;
 }
 
 /* High-contrast tabular figures for all money, mono, and display numbers */
@@ -216,8 +226,9 @@ input[type="number"] { -moz-appearance: textfield; }
     size: A4 portrait;
     margin: 10mm;
   }
-  body, html {
+  body, html, .dark body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
     overflow: visible !important;
     height: auto !important;

@@ -538,7 +538,7 @@ function Sidebar({ tab, setTab, allowedTabs }: { tab: TabId; setTab: (t: TabId) 
     { id: "settings" as TabId, label: "Settings", icon: SettingsIcon },
   ].filter((n) => allowedTabs.includes(n.id));
   return (
-    <aside className="hidden w-64 shrink-0 flex-col overflow-hidden bg-white dark:bg-[#0A0A0A] border-r border-slate-200 dark:border-[#1F1F1F] p-5 text-jct-charcoal dark:text-jct-offwhite lg:flex relative z-40 print:hidden">
+    <aside className="hidden w-[272px] shrink-0 flex-col overflow-hidden bg-white dark:bg-[#041216]/85 dark:backdrop-blur-xl border-r border-slate-200 dark:border-teal-500/20 p-5 text-jct-charcoal dark:text-jct-offwhite lg:flex relative z-40 print:hidden">
       <div className="relative flex items-center px-1 pb-7 pt-1">
         <BrandLogo variant="header" />
       </div>
@@ -619,7 +619,7 @@ function MobileSidebarDrawer({
       />
 
       {/* Slide-over Drawer Panel */}
-      <div className="relative z-10 w-72 sm:w-80 max-w-[85vw] h-full flex flex-col bg-white dark:bg-[#0A0A0A] border-r border-slate-200 dark:border-[#1F1F1F] p-5 text-jct-charcoal dark:text-jct-offwhite shadow-2xl animate-fadeIn">
+      <div className="relative z-10 w-72 sm:w-80 max-w-[85vw] h-full flex flex-col bg-white dark:bg-[#041216]/95 dark:backdrop-blur-xl border-r border-slate-200 dark:border-teal-500/20 p-5 text-jct-charcoal dark:text-jct-offwhite shadow-2xl animate-fadeIn">
         <div className="flex items-center justify-between pb-6 pt-1">
           <BrandLogo variant="header" />
           <button
@@ -7607,7 +7607,7 @@ function DailyRegisterView({
   };
 
   return (
-    <div className="relative flex-1 min-w-0 w-full max-w-full mx-auto flex flex-col gap-6 bg-slate-50 dark:bg-black text-jct-charcoal dark:text-jct-offwhite select-none">
+    <div className="relative flex-1 min-w-0 w-full max-w-full mx-auto flex flex-col gap-6 bg-slate-50 dark:bg-transparent text-jct-charcoal dark:text-jct-offwhite select-none">
       {/* Resuming Unclosed Past Register Banner */}
       {resumingDraftInfo && (
         <div className="relative z-30 max-w-7xl w-full mx-auto px-6 pt-5 print:hidden">
@@ -23572,12 +23572,22 @@ function ProfileGate({ onSelect }: { onSelect: (p: UserProfile) => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-[#070e24] px-6 py-10 text-white select-none">
+    <div
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-[#02080a] px-6 py-10 text-white select-none"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 80% 50% at 15% 15%, rgba(6,95,92,0.42), transparent 65%), radial-gradient(ellipse 70% 50% at 85% 25%, rgba(16,185,129,0.28), transparent 65%), radial-gradient(ellipse 90% 55% at 50% 90%, rgba(14,116,144,0.34), transparent 70%), linear-gradient(135deg, #02080a 0%, #04151a 40%, #062426 75%, #053834 100%)",
+      }}
+    >
+      <div
+        className="pointer-events-none fixed inset-0 opacity-30 mix-blend-screen bg-cover bg-center"
+        style={{ backgroundImage: "url('/aurora-bg.jpg')" }}
+      />
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center">
         <BrandLogo variant="login" />
 
         {selectedForPin ? (
-          <div className="mt-8 w-full max-w-sm rounded-3xl border border-white/15 bg-[#0B1633] p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center animate-modal-scale-in">
+          <div className="mt-8 w-full max-w-sm rounded-3xl border border-teal-400/25 bg-[#041216]/85 backdrop-blur-xl p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center animate-modal-scale-in">
             <div
               className={`flex h-16 w-16 items-center justify-center rounded-2xl border ${
                 selectedForPin.isOwner
@@ -25638,9 +25648,13 @@ export default function Page() {
         allowedTabs={allowedTabs}
       />
 
-      <div className="flex flex-1 min-w-0 w-full flex-col overflow-hidden bg-slate-50 dark:bg-black print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
+      <div className="relative flex flex-1 min-w-0 w-full flex-col overflow-hidden bg-slate-50 dark:bg-transparent print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
+        <div
+          className="pointer-events-none fixed inset-0 hidden dark:block opacity-30 bg-cover bg-center print:hidden"
+          style={{ backgroundImage: "url('/aurora-bg.jpg')" }}
+        />
         {/* Top Header */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#070e24]/85 backdrop-blur-xl px-4 sm:px-6 py-3 sm:py-4 z-20 shadow-sm print:hidden">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-teal-500/20 bg-white/90 dark:bg-[#041216]/80 backdrop-blur-xl px-4 sm:px-6 py-3 sm:py-4 z-20 shadow-sm print:hidden">
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               type="button"

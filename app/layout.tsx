@@ -26,14 +26,14 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/jct-emblem.png",
-    apple: "/jct-emblem.png",
-    shortcut: "/favicon.ico",
+    icon: "/jct-3d-logo.png",
+    shortcut: "/jct-3d-logo.png",
+    apple: "/jct-3d-logo.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070e24",
+  themeColor: "#02080a",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/pwa-icon/180" />
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className={`${jakarta.variable} font-sans min-h-full bg-slate-50 dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite selection:bg-jct-turquoise selection:text-jct-charcoal`}>
+      <body className={`${jakarta.variable} font-sans min-h-full bg-slate-50 dark:bg-[#02080a] text-jct-charcoal dark:text-jct-offwhite selection:bg-jct-turquoise selection:text-jct-charcoal`}>
         <Providers>{children}</Providers>
       </body>
     </html>

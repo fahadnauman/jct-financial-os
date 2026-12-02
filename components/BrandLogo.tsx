@@ -15,17 +15,17 @@ export function BrandLogo({
 }) {
   if (variant === "login") {
     return (
-      <div
-        className={`flex flex-col items-center justify-center rounded-2xl border border-amber-400/20 bg-[#0B1120]/95 px-6 py-4 shadow-[0_0_40px_rgba(245,158,11,0.12)] ${className}`}
-      >
-        <img
-          src="/jct-logo.png"
-          alt="JCT Operating Service — A Symbol of Quality"
-          className="h-24 sm:h-28 w-auto object-contain drop-shadow-[0_4px_18px_rgba(255,204,0,0.18)]"
-        />
-        <span className="mt-2 text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300/90">
-          Jubail Corporate Trading · Financial OS
-        </span>
+      <div className={`flex flex-col items-center justify-center text-center ${className}`}>
+        <div className="relative flex items-center justify-center rounded-3xl border border-teal-400/25 bg-[#041216]/65 px-8 py-5 backdrop-blur-xl shadow-[0_18px_50px_rgba(6,182,212,0.22),0_0_32px_rgba(16,185,129,0.18)]">
+          <img
+            src="/jct-3d-logo.png"
+            alt="JCT Operating Service — A Symbol of Quality"
+            className="h-24 sm:h-28 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)]"
+          />
+        </div>
+        <p className="mt-3 text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-300/95">
+          JCT OPERATING SERVICE • A SYMBOL OF QUALITY
+        </p>
       </div>
     );
   }
@@ -34,9 +34,9 @@ export function BrandLogo({
     return (
       <div className={`flex items-center gap-4 ${className}`}>
         <img
-          src="/jct-logo.png"
+          src="/jct-3d-logo.png"
           alt="JCT Operating Service — A Symbol of Quality"
-          className="h-16 w-auto object-contain rounded-lg border border-slate-300 bg-[#0B1120] p-1.5"
+          className="h-16 w-auto object-contain rounded-lg bg-[#041216] p-1.5 border border-slate-300"
         />
         <div className="leading-tight">
           <p className="text-base font-black tracking-tight text-black uppercase">
@@ -56,18 +56,18 @@ export function BrandLogo({
   if (variant === "compact") {
     return (
       <div
-        className={`inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-[#0B1120] px-2.5 py-1.5 shadow-sm ${className}`}
+        className={`inline-flex items-center gap-2 rounded-xl border border-emerald-400/25 bg-[#041216]/85 backdrop-blur-md px-2.5 py-1.5 shadow-[0_0_16px_rgba(16,185,129,0.2)] ${className}`}
       >
         <img
-          src="/jct-emblem.png"
+          src="/jct-3d-logo.png"
           alt="JCT"
-          className="h-6 w-6 rounded-md object-cover border border-amber-400/40 shrink-0"
+          className="h-6 w-8 object-contain shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
         />
         <div className="leading-none">
-          <span className="block font-display text-[11px] font-extrabold tracking-tight text-white">
-            [OS] JCT
+          <span className="block font-display text-[11px] font-extrabold tracking-tight text-white whitespace-nowrap">
+            JCT OPERATING SERVICE
           </span>
-          <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-amber-300">
+          <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-amber-300 whitespace-nowrap">
             A Symbol of Quality
           </span>
         </div>
@@ -75,21 +75,21 @@ export function BrandLogo({
     );
   }
 
-  // Default: "header" variant
+  // Default: "header" variant — full "JCT OPERATING SERVICE" title with zero truncation
   return (
-    <div className={`flex items-center gap-2.5 min-w-0 ${className}`}>
-      <div className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl border border-amber-400/40 bg-[#0B1120] shadow-sm">
+    <div className={`flex items-center gap-2.5 shrink-0 ${className}`}>
+      <div className="relative flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-400/25 bg-[#041216]/90 p-1 shadow-[0_0_18px_rgba(16,185,129,0.25)]">
         <img
-          src="/jct-emblem.png"
+          src="/jct-3d-logo.png"
           alt="JCT Operating Service"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
         />
       </div>
-      <div className="leading-tight min-w-0">
-        <p className="font-display text-sm sm:text-[15px] font-extrabold tracking-tight text-jct-charcoal dark:text-white truncate">
+      <div className="leading-tight shrink-0">
+        <p className="font-display text-xs sm:text-[13.5px] font-extrabold tracking-tight text-jct-charcoal dark:text-white whitespace-nowrap">
           JCT OPERATING SERVICE
         </p>
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400 truncate">
+        <p className="text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400 whitespace-nowrap">
           {subtitle || "A SYMBOL OF QUALITY"}
         </p>
       </div>
