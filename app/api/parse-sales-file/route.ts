@@ -281,7 +281,7 @@ const buildInvoiceItem = (
  * Extracts the official business date from the JCT Sales Summary PDF "Duration" line
  * (e.g. "Duration : 01-November-2026 To 01-November-2026" -> "01-November-2026").
  */
-export const extractJctReportDate = (rawText: string): string | null => {
+const extractJctReportDate = (rawText: string): string | null => {
   if (!rawText || !rawText.trim()) return null;
 
   const flat = rawText
@@ -336,7 +336,7 @@ export const extractJctReportDate = (rawText: string): string | null => {
  *  | 45.28
  *  | W#JB033431
  */
-export const parseJctPdfTextToInvoices = (rawText: string): ParsedErpInvoiceItem[] => {
+const parseJctPdfTextToInvoices = (rawText: string): ParsedErpInvoiceItem[] => {
   if (!rawText || !rawText.trim()) return [];
 
   // 1. Normalize the fragmented text:

@@ -126,7 +126,8 @@ export function useActiveSessionSync<I, B, E>({
   const clientIdRef = useRef<string>("");
   const revisionRef = useRef<number>(0);
   const lastKnownUpdatedAtRef = useRef<string | null>(null);
-  const lastActivityRef = useRef<number>(Date.now());
+  const lastActivityRef = useRef<number>(0);
+  const pollRef = useRef<((isHydration?: boolean) => Promise<void>) | null>(null);
   const lastSerializedRef = useRef<string>(EMPTY_SERIALIZED);
   const hydratedRef = useRef(false);
   const dirtyRef = useRef(false);
@@ -313,7 +314,7 @@ export function useActiveSessionSync<I, B, E>({
           retryAttemptRef.current = Math.min(retryAttemptRef.current + 1, 4);
           retryTimerRef.current = setTimeout(() => {
             retryTimerRef.current = null;
-            void poll(!hydratedRef.current);
+            void pollRef.current?.(!hydratedRef.current);
           }, delay);
         }
       } finally {
@@ -331,6 +332,13 @@ export function useActiveSessionSync<I, B, E>({
     }
     setStatus((s) => ({ ...s, state: "connecting" }));
     void poll(!hydratedRef.current);
+  }, [poll]);
+
+  useEffect(() => {
+    pollRef.current = poll;
+    if (lastActivityRef.current === 0) {
+      lastActivityRef.current = Date.now();
+    }
   }, [poll]);
 
   // Hydrate + start polling (re-hydrate whenever branch or reportDate changes)

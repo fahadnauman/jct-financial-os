@@ -938,6 +938,7 @@ export interface HandoverLockOptions {
   varianceAmount?: number | null;
   varianceType?: "EXCESS" | "SHORTAGE" | null;
   actualPhysicalCash?: number | null;
+  confirmOverwrite?: boolean;
 }
 
 export interface ErpSeedItem {
@@ -3447,6 +3448,15 @@ function DailyRegisterView({
   // Intelligent Drawer Closing & Cash Handover Sequence
   const [showHandover, setShowHandover] = useState(false);
   const [isSavingDrawerLock, setIsSavingDrawerLock] = useState(false);
+  const [overwriteConfirmState, setOverwriteConfirmState] = useState<{
+    date: string;
+    branchLabel: string;
+    existingTotal: number;
+    existingClosing: number;
+    takeHomeAmount: number;
+    nextDayOpening: number;
+    options?: HandoverLockOptions;
+  } | null>(null);
   const [expandedTopicBlocks, setExpandedTopicBlocks] = useState<Record<string, boolean>>({});
   const [showTotalSalesBreakdown, setShowTotalSalesBreakdown] = useState(false);
 
@@ -4968,7 +4978,7 @@ function DailyRegisterView({
         supplierName: isPurchase ? supplierClean : undefined,
         dueDate: isCreditPurchase || isSupplierAdvance ? hubDueDate : undefined,
         followUpDate: isCreditPurchase || isSupplierAdvance ? hubDueDate : undefined,
-        hasBill: hubBillType === "WITH_BILL" && Boolean(hubBillPdfUrl),
+        hasBill: hubBillType === "WITH_BILL",
         billFileName: hubBillFileName || undefined,
         billPdfUrl: hubBillPdfUrl || undefined,
         receiptUrl: hubBillPdfUrl || undefined,
@@ -5569,11 +5579,6 @@ function DailyRegisterView({
       return;
     }
 
-    if (step4BillType === "WITH_BILL" && !step4BillPdfUrl) {
-      alert("Please upload a receipt photo or PDF when 'With Bill' is selected.");
-      return;
-    }
-
     const isUnifiedPurchase = step4Category === "Purchase";
     const isCreditPurchase =
       step4Category === "Credit Purchase" ||
@@ -5642,7 +5647,7 @@ function DailyRegisterView({
       supplierName: isSupplierPurchase ? cleanSupplier : undefined,
       dueDate: isCreditPurchase ? step4DueDate : undefined,
       supplierInvoiceNum: step4SupplierInvoiceNum.trim() || undefined,
-      hasBill: step4BillType === "WITH_BILL" && Boolean(step4BillPdfUrl),
+      hasBill: step4BillType === "WITH_BILL",
       billFileName: step4PdfFileName || undefined,
       billPdfUrl: step4BillPdfUrl || undefined,
       receiptUrl: step4BillPdfUrl || undefined,
@@ -5698,7 +5703,7 @@ function DailyRegisterView({
               : "BANK_TRANSFER",
           paymentMode: effectiveStep4Mode,
           supplierInvoiceNum: step4SupplierInvoiceNum.trim() || undefined,
-          hasBill: step4BillType === "WITH_BILL" && Boolean(step4BillPdfUrl),
+          hasBill: step4BillType === "WITH_BILL",
           billFileName: step4PdfFileName || undefined,
           billPdfUrl: step4BillPdfUrl || undefined,
           receiptUrl: step4BillPdfUrl || undefined,
@@ -5787,7 +5792,7 @@ function DailyRegisterView({
           recipientName: step4Note.trim() || null,
           paymentSource: effectiveStep4Mode === "CASH" ? "DRAWER_CASH" : "BANK_TRANSFER",
           paymentMode: effectiveStep4Mode,
-          hasBill: step4BillType === "WITH_BILL" && Boolean(step4BillPdfUrl),
+          hasBill: step4BillType === "WITH_BILL",
           billFileName: step4PdfFileName || undefined,
           billPdfUrl: step4BillPdfUrl || undefined,
           receiptUrl: step4BillPdfUrl || undefined,
@@ -7114,29 +7119,52 @@ function DailyRegisterView({
   const nonDoubleCountedBankPosTotal = r2(bankSwipeGrossTotal);
   const totalGrossSales = r2(cashSalesTotal + nonDoubleCountedBankPosTotal + totalCreditSalesAll);
 
-  // Intelligent Drawer Closing: Lock or Save Pending Audit Draft with Discrepancy & Float Sync
+  // Intelligent Drawer Closing: Lock or Save Pending Audit Draft with Discrepancy, Overwrite Shield & Float Sync
   const handleConfirmLockWithFloat = async (
     takeHomeAmount: number,
     nextDayOpening: number,
     options?: HandoverLockOptions
   ) => {
+    const auditStatus = options?.auditStatus || "LOCKED";
+    const hasDiscrepancy = Boolean(options?.hasDiscrepancy);
+    const varianceAmount = options?.varianceAmount ?? null;
+    const varianceType = options?.varianceType ?? null;
+    const finalClosingCash =
+      options?.actualPhysicalCash !== undefined && options?.actualPhysicalCash !== null
+        ? options.actualPhysicalCash
+        : calculatedClosingBalance;
+
+    const effectiveReportDate = lockedSalesSummaryDate || activeSessionDate;
+    const targetIso = normalizeSessionDateToIso(effectiveReportDate) || effectiveReportDate;
+
+    // Duplicate / Overwrite Protection Shield (Client Pre-Check)
+    if (!options?.confirmOverwrite && auditStatus !== "PENDING_AUDIT") {
+      const existingLocked = completedDaysLog.find((d) => {
+        const dIso = normalizeSessionDateToIso(d.date) || d.date;
+        const isLockedRec = d.status === "LOCKED" || d.status === "AUDITED";
+        return isLockedRec && dIso === targetIso;
+      });
+      if (existingLocked) {
+        setOverwriteConfirmState({
+          date: existingLocked.date,
+          branchLabel: getBranchBadgeInfo(branchId).name,
+          existingTotal: r2((existingLocked.totalCashSales || 0) + (existingLocked.totalBankSwipe || 0)),
+          existingClosing: Number(existingLocked.closingBalance) || 0,
+          takeHomeAmount,
+          nextDayOpening,
+          options,
+        });
+        return;
+      }
+    }
+
     setIsSavingDrawerLock(true);
     try {
       syncCommissionExpenses();
 
-      const auditStatus = options?.auditStatus || "LOCKED";
-      const hasDiscrepancy = Boolean(options?.hasDiscrepancy);
-      const varianceAmount = options?.varianceAmount ?? null;
-      const varianceType = options?.varianceType ?? null;
-      const finalClosingCash =
-        options?.actualPhysicalCash !== undefined && options?.actualPhysicalCash !== null
-          ? options.actualPhysicalCash
-          : calculatedClosingBalance;
-
-      const effectiveReportDate = lockedSalesSummaryDate || activeSessionDate;
       const newSummary: CompletedDaySummary = {
         date: auditStatus === "PENDING_AUDIT" ? `${effectiveReportDate} (Draft)` : effectiveReportDate,
-        branch: "Jubail - Main Branch",
+        branch: getBranchBadgeInfo(branchId).name,
         totalCashSales: cashSalesTotal,
         totalBankSwipe: activeBankSettlementTotal,
         totalPosFees: bankSettlementMode === "NET" || trackPosFees ? totalPosFees : 0,
@@ -7151,43 +7179,6 @@ function DailyRegisterView({
         nextDayOpeningBalance: nextDayOpening,
       };
 
-      // Draft Collision Resolution: Keep any PENDING_AUDIT draft open in the log while allowing a new Active Session
-      setCompletedDaysLog((prev) => [
-        newSummary,
-        ...prev.filter((d) => {
-          if (auditStatus === "LOCKED" && (d.status === "PENDING_AUDIT" || d.auditStatus === "PENDING_AUDIT")) {
-            return true; // Do not overwrite open pending drafts when locking a new active session
-          }
-          return d.date !== newSummary.date;
-        }),
-      ]);
-
-      // Save calculated Next Day Opening Balance to localStorage so midnight reset & next day load automatically imports it
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("jct_next_day_opening_balance", String(nextDayOpening));
-        window.localStorage.setItem("jct_last_take_home_amount", String(takeHomeAmount));
-      }
-
-      // Update active openingBalance state so today's next cycle/reset receives exact float
-      setOpeningBalance(nextDayOpening);
-
-      if (auditStatus === "PENDING_AUDIT") {
-        setJustCompletedToast(
-          `📝 Saved as Pending Audit (Draft) — Discrepancy: ${varianceType === "EXCESS" ? "Excess +" : "Shortage -"}SAR ${fmt(varianceAmount || 0)} · Reopen anytime in Audit Library`
-        );
-      } else if (hasDiscrepancy) {
-        setJustCompletedToast(
-          `🔒 Force-Closed with Discrepancy (${varianceType === "EXCESS" ? "Excess +" : "Shortage -"}SAR ${fmt(varianceAmount || 0)}) · Tomorrow's Float: SAR ${fmt(nextDayOpening)}`
-        );
-      } else {
-        setJustCompletedToast(
-          `Register Locked — Cash Drop: SAR ${fmt(takeHomeAmount)} | Tomorrow's Opening Float: SAR ${fmt(nextDayOpening)}`
-        );
-      }
-
-      // Auto-synced invoice commissions are already reflected in net invoice cash/bank totals
-      // and persisted inside ArchiveRecord dataJson; do not post a second DRAWER_CASH outflow.
-
       // Persist lock or pending draft record to Neon PostgreSQL
       const archiveRes = await fetch("/api/archive", {
         method: "POST",
@@ -7200,6 +7191,7 @@ function DailyRegisterView({
           branch: branchId || "JCT_HARDWARE_JOTUN",
           branchId: branchId || "JCT_HARDWARE_JOTUN",
           date: effectiveReportDate,
+          confirmOverwrite: Boolean(options?.confirmOverwrite),
           closingCash: finalClosingCash,
           openingCash: openingBalance,
           takeHomeAmount,
@@ -7238,12 +7230,67 @@ function DailyRegisterView({
         }),
       });
 
-      // Close the shared live session on every device once the audit is safely stored
-      if (archiveRes.ok) {
-        resetLocalSessionUi();
-        if (onClearActiveSession) {
-          onClearActiveSession("COMPLETED");
+      if (archiveRes.status === 409) {
+        const conflict = await archiveRes.json().catch(() => ({}));
+        if (conflict?.error === "AUDIT_ALREADY_EXISTS" && conflict?.existingRecord) {
+          const ex = conflict.existingRecord;
+          setOverwriteConfirmState({
+            date: String(ex.date || effectiveReportDate),
+            branchLabel: getBranchBadgeInfo(ex.branch || branchId).name,
+            existingTotal: r2((Number(ex.inflows) || 0) + (Number(ex.bankSwipes) || 0)),
+            existingClosing: Number(ex.closingCash) || 0,
+            takeHomeAmount,
+            nextDayOpening,
+            options,
+          });
+          return;
         }
+      }
+
+      if (!archiveRes.ok) {
+        const errBody = await archiveRes.json().catch(() => ({}));
+        alert(errBody?.error || `Failed to save audit (HTTP ${archiveRes.status}). Please retry.`);
+        return;
+      }
+
+      // Draft Collision Resolution: Keep any PENDING_AUDIT draft open in the log while allowing a new Active Session
+      setCompletedDaysLog((prev) => [
+        newSummary,
+        ...prev.filter((d) => {
+          if (auditStatus === "LOCKED" && (d.status === "PENDING_AUDIT" || d.auditStatus === "PENDING_AUDIT")) {
+            return true; // Do not overwrite open pending drafts when locking a new active session
+          }
+          return d.date !== newSummary.date;
+        }),
+      ]);
+
+      // Save calculated Next Day Opening Balance to localStorage so midnight reset & next day load automatically imports it
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("jct_next_day_opening_balance", String(nextDayOpening));
+        window.localStorage.setItem("jct_last_take_home_amount", String(takeHomeAmount));
+      }
+
+      // Update active openingBalance state so today's next cycle/reset receives exact float
+      setOpeningBalance(nextDayOpening);
+
+      if (auditStatus === "PENDING_AUDIT") {
+        setJustCompletedToast(
+          `📝 Saved as Pending Audit (Draft) — Discrepancy: ${varianceType === "EXCESS" ? "Excess +" : "Shortage -"}SAR ${fmt(varianceAmount || 0)} · Reopen anytime in Audit Library`
+        );
+      } else if (hasDiscrepancy) {
+        setJustCompletedToast(
+          `🔒 Force-Closed with Discrepancy (${varianceType === "EXCESS" ? "Excess +" : "Shortage -"}SAR ${fmt(varianceAmount || 0)}) · Tomorrow's Float: SAR ${fmt(nextDayOpening)}`
+        );
+      } else {
+        setJustCompletedToast(
+          `Register Locked (${effectiveReportDate}) — Cash Drop: SAR ${fmt(takeHomeAmount)} | Tomorrow's Opening Float: SAR ${fmt(nextDayOpening)}`
+        );
+      }
+
+      // Close the shared live session on every device once the audit is safely stored
+      resetLocalSessionUi();
+      if (onClearActiveSession) {
+        onClearActiveSession("COMPLETED");
       }
 
       setShowHandover(false);
@@ -7251,9 +7298,7 @@ function DailyRegisterView({
       setWizardStep(1);
     } catch (err) {
       console.error("Error saving archive lock to Neon", err);
-      setShowHandover(false);
-      setTrackingMode("hub");
-      setWizardStep(1);
+      alert("Network error while saving audit to Neon. Your draft is preserved—please retry.");
     } finally {
       setIsSavingDrawerLock(false);
     }
@@ -7262,7 +7307,10 @@ function DailyRegisterView({
   const [backendPendingDraftsCount, setBackendPendingDraftsCount] = useState<number>(0);
 
   useEffect(() => {
-    const query = branchId && branchId !== "ALL" ? `?branch=${branchId}` : "";
+    const query =
+      branchId && branchId !== "ALL"
+        ? `?branch=${encodeURIComponent(branchId)}&skipDrafts=true`
+        : "?skipDrafts=true";
     fetch(`/api/archive${query}`)
       .then((res) => res.json())
       .then((data) => {
@@ -11137,7 +11185,7 @@ function DailyRegisterView({
                     ) : (
                       <div className="space-y-2">
                         <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
-                          Upload Receipt / Bill (Image or PDF) *
+                          Upload Receipt / Bill (Image or PDF — Optional)
                         </label>
                         <div className="flex flex-wrap items-center gap-2">
                           <label className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-dashed border-jct-turquoise/60 hover:border-jct-turquoise bg-jct-turquoise/10 text-jct-turquoise text-xs font-bold cursor-pointer transition">
@@ -14426,6 +14474,58 @@ function DailyRegisterView({
         </div>
       )}
 
+      {/* Overwrite Protection Shield Modal */}
+      {overwriteConfirmState && (
+        <ModalPortal isOpen={Boolean(overwriteConfirmState)}>
+          <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-md rounded-2xl border border-amber-500/50 bg-white dark:bg-[#0A0A0A] p-6 shadow-2xl text-jct-charcoal dark:text-jct-offwhite space-y-4">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-500 text-lg font-black">
+                  ⚠️
+                </span>
+                <div>
+                  <h3 className="font-display text-base font-extrabold text-jct-charcoal dark:text-white">
+                    Audit Already Exists for {overwriteConfirmState.date}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                    Branch: <strong>{overwriteConfirmState.branchLabel}</strong> · Existing Total:
+                    <strong> SAR {fmt(overwriteConfirmState.existingTotal)}</strong> · Existing Closing Cash:
+                    <strong> SAR {fmt(overwriteConfirmState.existingClosing)}</strong>.
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-amber-600 dark:text-amber-300">
+                    Do you want to OVERWRITE this saved audit date or CANCEL?
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setOverwriteConfirmState(null)}
+                  className="rounded-lg border border-slate-300 dark:border-[#262626] px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#141414]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingDrawerLock}
+                  onClick={() => {
+                    const st = overwriteConfirmState;
+                    setOverwriteConfirmState(null);
+                    void handleConfirmLockWithFloat(st.takeHomeAmount, st.nextDayOpening, {
+                      ...(st.options || {}),
+                      confirmOverwrite: true,
+                    });
+                  }}
+                  className="rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 text-xs font-black shadow-sm disabled:opacity-50"
+                >
+                  Overwrite Audit
+                </button>
+              </div>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
+
       {/* Bill / Receipt Preview Modal */}
       {previewBillUrl && (
         <ModalPortal isOpen={Boolean(previewBillUrl)}>
@@ -17051,7 +17151,7 @@ function FinancialPulseView({
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/archive?branch=ALL")
+    fetch("/api/archive?branch=ALL&skipDrafts=true")
       .then((r) => r.json())
       .then((data) => {
         if (!ignore && Array.isArray(data.records)) {
@@ -17666,7 +17766,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/archive?branch=ALL")
+    fetch("/api/archive?branch=ALL&skipDrafts=true")
       .then((r) => r.json())
       .then((data) => {
         if (!ignore && Array.isArray(data.records)) {
@@ -18035,7 +18135,7 @@ function NaumanAiView({
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/archive?branch=ALL")
+    fetch("/api/archive?branch=ALL&skipDrafts=true")
       .then((r) => r.json())
       .then((data) => {
         if (!ignore && Array.isArray(data.records)) {
@@ -23674,7 +23774,7 @@ function BranchAuditRadar() {
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/archive?branch=ALL")
+    fetch("/api/archive?branch=ALL&skipDrafts=true")
       .then((r) => r.json())
       .then((data) => {
         if (!ignore && Array.isArray(data.records)) {

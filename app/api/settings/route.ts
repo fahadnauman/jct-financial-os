@@ -18,7 +18,7 @@ export interface CapitalDepositDTO {
   createdAt: string;
 }
 
-export const DEFAULT_PROFILE_PINS: Record<string, string> = {
+const DEFAULT_PROFILE_PINS: Record<string, string> = {
   OWNER: "2026",
   BONGSI: "2026",
   JCT_HARDWARE_JOTUN: "1111",

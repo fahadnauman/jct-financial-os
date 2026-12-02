@@ -11,6 +11,70 @@ import { deduplicateInvoices } from "../../../lib/deduplicate-records";
 
 export const dynamic = "force-dynamic";
 
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/**
+ * Chronologically re-chains openingCash / closingCash for all archive records
+ * strictly AFTER `fromIsoDate` on `branch` whenever a backlogged day is saved or re-dated.
+ * Sales, swipes, and outflows on subsequent days are never modified.
+ */
+async function rechainSubsequentArchives(branch: string, fromIsoDate: string | null) {
+  if (!branch || !fromIsoDate) return;
+  const allLocks = await prisma.dailyRegisterLock.findMany({
+    where: { branch },
+    select: {
+      id: true,
+      date: true,
+      openingCash: true,
+      closingCash: true,
+      takeHomeAmount: true,
+      ownerTakeHomeAmount: true,
+      nextDayOpeningCash: true,
+      remainingFloatForTomorrow: true,
+    },
+  });
+  const sorted = allLocks
+    .map((r) => ({ ...r, iso: normalizeSessionDateToIso(r.date) || r.date || "" }))
+    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.iso))
+    .sort((a, b) => a.iso.localeCompare(b.iso));
+
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1];
+    const cur = sorted[i];
+    if (cur.iso <= fromIsoDate) continue;
+    const expectedOpening = Number(prev.nextDayOpeningCash ?? prev.closingCash ?? 0);
+    const oldOpening = Number(cur.openingCash) || 0;
+    const diff = round2(expectedOpening - oldOpening);
+    if (Math.abs(diff) <= 0.01) continue;
+
+    const nextClosing = round2((Number(cur.closingCash) || 0) + diff);
+    const takeHome = cur.ownerTakeHomeAmount ?? cur.takeHomeAmount;
+    const nextNextDay =
+      takeHome !== null && takeHome !== undefined
+        ? round2(Math.max(0, nextClosing - Number(takeHome)))
+        : cur.nextDayOpeningCash !== null && cur.nextDayOpeningCash !== undefined
+        ? round2((Number(cur.nextDayOpeningCash) || 0) + diff)
+        : null;
+
+    await prisma.dailyRegisterLock.update({
+      where: { id: cur.id },
+      data: {
+        openingCash: expectedOpening,
+        closingCash: nextClosing,
+        ...(nextNextDay !== null
+          ? { nextDayOpeningCash: nextNextDay, remainingFloatForTomorrow: nextNextDay }
+          : {}),
+      },
+    });
+    cur.openingCash = expectedOpening;
+    cur.closingCash = nextClosing;
+    if (nextNextDay !== null) {
+      cur.nextDayOpeningCash = nextNextDay;
+      cur.remainingFloatForTomorrow = nextNextDay;
+    }
+  }
+}
+
 export interface UnclosedDraftDTO {
   id: string;
   sessionKey: string;
@@ -459,6 +523,28 @@ export async function POST(req: Request) {
       where: { branch, date: { in: candidateCloseDates } },
     });
 
+    if (
+      existing &&
+      (existing.status === "LOCKED" || existing.status === "AUDITED") &&
+      body.confirmOverwrite !== true
+    ) {
+      return NextResponse.json(
+        {
+          error: "AUDIT_ALREADY_EXISTS",
+          existingRecord: {
+            id: existing.id,
+            date: existing.date,
+            branch: existing.branch,
+            closingCash: existing.closingCash,
+            inflows: existing.inflows,
+            bankSwipes: existing.bankSwipes,
+            status: existing.status,
+          },
+        },
+        { status: 409 }
+      );
+    }
+
     let saved;
     if (existing) {
       saved = await prisma.dailyRegisterLock.update({
@@ -527,6 +613,10 @@ export async function POST(req: Request) {
         data: { status: "COMPLETED" },
       })
       .catch(() => {});
+
+    await rechainSubsequentArchives(branch, closeIso).catch((err) => {
+      console.warn("rechainSubsequentArchives warning:", err);
+    });
 
     return NextResponse.json({ record: saved }, { status: 200 });
   } catch (err) {
@@ -787,6 +877,11 @@ export async function PUT(req: Request) {
         },
       })
       .catch(() => {});
+
+    const updatedIso = normalizeSessionDateToIso(updated.date) || updated.date;
+    await rechainSubsequentArchives(updated.branch, updatedIso).catch((err) => {
+      console.warn("rechainSubsequentArchives PUT warning:", err);
+    });
 
     return NextResponse.json({ record: updated });
   } catch (err) {

@@ -1703,7 +1703,7 @@ export function ExpressQuickLogView({
                 </label>
                 <label className="cursor-pointer text-[11px] font-bold text-jct-turquoise hover:underline flex items-center gap-1">
                   <Upload size={12} />
-                  <span>{uploadingFile ? "Uploading..." : billPdfUrl ? "✓ Bill Attached" : "Attach Bill/Photo"}</span>
+                  <span>{uploadingFile ? "Uploading..." : billPdfUrl ? "✓ Bill Attached" : "Attach Bill/Photo (Optional)"}</span>
                   <input type="file" accept="image/*,application/pdf" onChange={handleFileUpload} className="hidden" />
                 </label>
               </div>
