@@ -206,9 +206,10 @@ export function RapidPosModal({
         NETWORK_OPTIONS.find((n) => n.id === cardNetwork)?.label || cardNetwork;
       setToastMsg(`✓ Logged SAR ${fmt(val)} to ${terminalLabel} (${networkLabel})`);
 
-      // Reset ONLY amount and slipNo, preserve terminal and cardNetwork!
+      // Reset amount and slipNo, and reset terminal to branch default ("SNB" for Dammam, "SAB" otherwise)
       setAmount("");
       setSlipNo("");
+      setTerminal(defaultTerminalRef.current);
 
       // Keep recent slips list pinned at top and re-focus Amount input without scrolling viewport
       setTimeout(() => {

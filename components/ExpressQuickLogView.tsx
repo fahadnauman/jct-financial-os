@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { PartyDropdownSelector, type PartyItem } from "./PartyDropdownSelector";
 import { saudiTodayIso, saudiParts, addSaudiDays, saudiTime12 } from "../lib/saudi-time";
+import { getDefaultBankForBranch } from "../lib/auth-audit";
 import type { BranchId, PocketTransaction, PocketType } from "../lib/pocket-bridge";
 
 export type QuickLogType = "EXPENSE" | "PURCHASE" | "SALES_BILL" | "POS_SWIPE" | "CREDIT_SUPPLIER" | "SALES_RETURN";
@@ -160,23 +161,18 @@ export function ExpressQuickLogView({
   const [salesSeqNo, setSalesSeqNo] = useState("");
   const [salesCustomer, setSalesCustomer] = useState("");
   const [salesPaymentMode, setSalesPaymentMode] = useState<"CASH" | "CARD" | "SPLIT" | "CREDIT_SALE">("CASH");
-  const [salesTerminal, setSalesTerminal] = useState(() =>
-    branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB"
-  );
+  const [salesTerminal, setSalesTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
   const [salesNetwork, setSalesNetwork] = useState("mada");
   const [salesAdvanceAmount, setSalesAdvanceAmount] = useState("");
   const [salesAdvanceMode, setSalesAdvanceMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
 
   // POS Swipe specific
-  const [posTerminal, setPosTerminal] = useState(() =>
-    branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB"
-  );
+  const [posTerminal, setPosTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
   const [posNetwork, setPosNetwork] = useState("mada");
   const [posSlipNo, setPosSlipNo] = useState("");
 
   useEffect(() => {
-    const defaultBank =
-      branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB";
+    const defaultBank = getDefaultBankForBranch(branchId);
     setPosTerminal(defaultBank);
     setSalesTerminal(defaultBank);
   }, [branchId]);

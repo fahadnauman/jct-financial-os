@@ -156,3 +156,11 @@ export function normalizeBranch(
   if (VALID_BRANCHES.includes(trimmed as ValidBranch)) return trimmed as ValidBranch;
   return fallback;
 }
+
+/**
+ * Default Bank / POS terminal per branch:
+ * Exclusively "SNB" for DAMMAM_JOTUN; "SAB" for JCT_HARDWARE_JOTUN, HEMPEL, and SIGMA.
+ */
+export function getDefaultBankForBranch(branch?: string | null): "SNB" | "SAB" {
+  return normalizeBranch(branch) === "DAMMAM_JOTUN" ? "SNB" : "SAB";
+}

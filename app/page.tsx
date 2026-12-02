@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { POCKET_CUSTOMERS_KEY, pocketTag, usePocketTransactions, type BranchId, type PocketTransaction } from "../lib/pocket-bridge";
-import { normalizeBranch } from "../lib/auth-audit";
+import { normalizeBranch, getDefaultBankForBranch } from "../lib/auth-audit";
 import {
   saudiTodayIso,
   saudiMonthIso,
@@ -3428,8 +3428,7 @@ function DailyRegisterView({
   const [hubSplitCashInput, setHubSplitCashInput] = useState("1000");
   const [hubSplitCardInput, setHubSplitCardInput] = useState("1000");
   const [hubSplitMethod, setHubSplitMethod] = useState<"POS_SWIPE" | "BANK_TRANSFER">("POS_SWIPE");
-  const defaultBranchBank: "SAB" | "SNB" =
-    branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB";
+  const defaultBranchBank: "SAB" | "SNB" = getDefaultBankForBranch(branchId);
   const [hubSplitTerminal, setHubSplitTerminal] = useState<PosTerminalBank>(defaultBranchBank);
 
   // Wizard State
@@ -3503,12 +3502,13 @@ function DailyRegisterView({
   const [step4Terminal, setStep4Terminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
 
   useEffect(() => {
-    const bank: "SAB" | "SNB" =
-      branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB";
+    const bank: "SAB" | "SNB" = getDefaultBankForBranch(branchId);
     setHubSplitTerminal(bank);
     setStep3Terminal(bank);
     setStep3SplitTerminal(bank);
     setStep4Terminal(bank);
+    setMissingInflowTerminal(bank);
+    setMissingExpenseTerminal(bank);
   }, [branchId]);
   const [step4Network, setStep4Network] = useState<"mada" | "visa">("mada");
   const [step4SupplierName, setStep4SupplierName] = useState("");
@@ -5902,7 +5902,9 @@ function DailyRegisterView({
     setEditModalPaymentMode(entry.paymentMode || "CASH");
     setEditModalCategory(entry.expenseCategory || "Food");
     setEditModalTerminal(
-      entry.terminal && entry.terminal !== "BANK_TRANSFER" ? entry.terminal : "SAB"
+      entry.terminal && entry.terminal !== "BANK_TRANSFER"
+        ? entry.terminal
+        : getDefaultBankForBranch(branchId)
     );
     setEditModalNetwork(
       entry.network === "visa" || entry.network === "mastercard" || entry.paymentMode === "VISA"
@@ -6775,6 +6777,7 @@ function DailyRegisterView({
   };
 
   const handleAddManualErpInvoice = () => {
+    const defBank = getDefaultBankForBranch(branchId);
     const internalId =
       typeof crypto !== "undefined" && crypto.randomUUID
         ? crypto.randomUUID()
@@ -6792,13 +6795,13 @@ function DailyRegisterView({
       isConfirmed: false,
       isEdited: false,
       paymentMode: "CASH",
-      posTerminal: "SAB",
+      posTerminal: defBank,
       bankPaymentMode: "CASH",
       isSplit: false,
       splitCashAmount: 0,
       splitBankAmount: 0,
       splitBankMethod: "POS_SWIPE",
-      splitPosTerminal: "SAB",
+      splitPosTerminal: defBank,
       autoMatched: false,
       time: nowHHMM(),
     };
@@ -14711,9 +14714,7 @@ function DailyRegisterView({
         onUndoLast={handleUndoRapidPosEntry}
         branchLabel={getBranchBadgeInfo(branchId).name}
         sessionDate={activeSessionDate}
-        defaultTerminal={
-          branchId === "JCT_HARDWARE_JOTUN" || branchId === "DAMMAM_JOTUN" ? "SNB" : "SAB"
-        }
+        defaultTerminal={getDefaultBankForBranch(branchId)}
       />
       <SalesReturnModal
         isOpen={isReturnBillModalOpen}
@@ -20179,12 +20180,7 @@ function AuditLibraryView({
                     setBillCustInput("");
                     setBillAmtInput("");
                     setBillModeInput("CASH");
-                    setBillBankInput(
-                      normalizeBranch(selectedRecord.branch) === "JCT_HARDWARE_JOTUN" ||
-                        normalizeBranch(selectedRecord.branch) === "DAMMAM_JOTUN"
-                        ? "SNB"
-                        : "SAB"
-                    );
+                    setBillBankInput(getDefaultBankForBranch(selectedRecord.branch));
                     setBillNetInput("mada");
                     setAddBillOpen(true);
                   }}
@@ -25607,8 +25603,7 @@ export default function Page() {
     const roundOffAmount = Number(payload.roundOffAmount) || 0;
     const receiptUrl = typeof payload.receiptUrl === "string" ? payload.receiptUrl : undefined;
 
-    const defaultTerminalForBranch: "SAB" | "SNB" =
-      syncBranch === "JCT_HARDWARE_JOTUN" || syncBranch === "DAMMAM_JOTUN" ? "SNB" : "SAB";
+    const defaultTerminalForBranch: "SAB" | "SNB" = getDefaultBankForBranch(syncBranch);
 
     if (type === "SALES_BILL") {
       const invNo = invoiceNo || `W#MANUAL-${Date.now().toString().slice(-4)}`;
