@@ -15,22 +15,20 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "JCT Financial OS | Jubail Corp. Trading Est.",
+  title: "JCT Operating Service — A Symbol of Quality | Financial OS",
   description:
     "Financial management and cash register dashboard for wholesale paint distribution (Jotun, Hempel, Sigma).",
   manifest: "/manifest.json",
-  applicationName: "JCT Financial OS",
+  applicationName: "JCT Operating Service",
   appleWebApp: {
     capable: true,
     title: "JCT OS",
     statusBarStyle: "black-translucent",
   },
   icons: {
-    apple: "/pwa-icon/180",
-    icon: [
-      { url: "/pwa-icon/192", sizes: "192x192", type: "image/png" },
-      { url: "/pwa-icon/512", sizes: "512x512", type: "image/png" },
-    ],
+    icon: "/jct-emblem.png",
+    apple: "/jct-emblem.png",
+    shortcut: "/favicon.ico",
   },
 };
 
