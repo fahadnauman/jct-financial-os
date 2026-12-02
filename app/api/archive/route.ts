@@ -8,10 +8,33 @@ import {
   saudiTodayIso,
 } from "../../../lib/saudi-time";
 import { deduplicateInvoices } from "../../../lib/deduplicate-records";
+import { computeWholeSalesBreakdown } from "../../../lib/sales-metrics";
 
 export const dynamic = "force-dynamic";
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+function enrichArchiveRecord<T extends Record<string, unknown>>(
+  rec: T,
+  stripDataJson: boolean
+): T & {
+  totalWholeSales: number;
+  totalBankSales: number;
+  totalCreditSales: number;
+  cashSales: number;
+} {
+  const breakdown = computeWholeSalesBreakdown(rec);
+  const base = stripDataJson
+    ? (Object.fromEntries(Object.entries(rec).filter(([k]) => k !== "dataJson")) as T)
+    : rec;
+  return {
+    ...base,
+    cashSales: breakdown.cashSales,
+    totalBankSales: breakdown.totalBankSales,
+    totalCreditSales: breakdown.totalCreditSales,
+    totalWholeSales: breakdown.totalWholeSales,
+  };
+}
 
 /**
  * Chronologically re-chains openingCash / closingCash for all archive records
@@ -124,7 +147,9 @@ export async function GET(req: Request) {
       const record = await prisma.dailyRegisterLock.findUnique({
         where: { id: idParam },
       });
-      return NextResponse.json({ record: record || null });
+      return NextResponse.json({
+        record: record ? enrichArchiveRecord(record as Record<string, unknown>, false) : null,
+      });
     }
 
     // Idempotent non-destructive auto-backfill for any past records with missing/zero ownerTakeHomeAmount
@@ -155,6 +180,7 @@ export async function GET(req: Request) {
       hasDiscrepancy: true,
       varianceAmount: true,
       varianceType: true,
+      dataJson: true,
     } as const;
 
     const rows = includeDetails
@@ -182,8 +208,12 @@ export async function GET(req: Request) {
       return new Date(b.lockedAt).getTime() - new Date(a.lockedAt).getTime();
     });
 
+    const enrichedRows = rows.map((r) =>
+      enrichArchiveRecord(r as Record<string, unknown>, !includeDetails)
+    );
+
     if (skipDrafts) {
-      return NextResponse.json({ records: rows, unclosedDrafts: [] });
+      return NextResponse.json({ records: enrichedRows, unclosedDrafts: [] });
     }
 
     // Build set of already-closed (branch::isoDate) keys
@@ -336,7 +366,7 @@ export async function GET(req: Request) {
 
     unclosedDrafts.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 
-    return NextResponse.json({ records: rows, unclosedDrafts });
+    return NextResponse.json({ records: enrichedRows, unclosedDrafts });
   } catch (err) {
     const errMsg = err instanceof Error ? err.message : String(err);
     const quotaExceeded = errMsg.includes("53000") || errMsg.toLowerCase().includes("exceeded the quota");
