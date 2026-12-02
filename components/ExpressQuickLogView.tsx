@@ -789,7 +789,7 @@ export function ExpressQuickLogView({
             type="button"
             onClick={loadFeed}
             disabled={feedLoading}
-            className="p-2 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#111] text-slate-400 hover:text-white transition"
+            className="p-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111] text-slate-400 hover:text-white transition"
             title="Refresh feed"
           >
             <RefreshCw size={14} className={feedLoading ? "animate-spin" : ""} />
@@ -800,7 +800,7 @@ export function ExpressQuickLogView({
       {/* Main Grid: Form on Left, Live Feed on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Panel: Fast-Entry Form (7 cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="lg:col-span-7 bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
           {/* Top Transaction Type Switcher */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
@@ -891,7 +891,7 @@ export function ExpressQuickLogView({
                   </button>
                 )}
               </div>
-              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner transition">
+              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner transition">
                 <span className="px-3.5 py-3 bg-cyan-500/15 border-r border-cyan-400/30 text-sm font-black tracking-wider text-cyan-300 shrink-0">
                   SAR
                 </span>
@@ -1213,7 +1213,7 @@ export function ExpressQuickLogView({
                           <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1">
                             Advance Received Now (SAR)
                           </label>
-                          <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 bg-slate-950/95">
+                          <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 bg-[#090d0c]">
                             <span className="px-2.5 py-1.5 bg-cyan-500/15 border-r border-cyan-400/30 text-[10px] font-black text-cyan-300">
                               SAR
                             </span>
@@ -1696,7 +1696,7 @@ export function ExpressQuickLogView({
             )}
 
             {/* Description & Bill Attachment */}
-            <div className="space-y-2 pt-1 border-t border-slate-200 dark:border-[#1F1F1F]">
+            <div className="space-y-2 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
               <div className="flex items-center justify-between">
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   DESCRIPTION / AUDIT NOTES (Optional)
@@ -1746,8 +1746,8 @@ export function ExpressQuickLogView({
         </div>
 
         {/* Right Panel: Live Branch Activity Stream (5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
+        <div className="lg:col-span-5 bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3">
             <div>
               <h3 className="text-sm font-extrabold text-jct-charcoal dark:text-white flex items-center gap-2 flex-wrap">
                 <span>Today&apos;s Live Branch Feed</span>
@@ -1775,7 +1775,7 @@ export function ExpressQuickLogView({
                 return (
                   <div
                     key={item.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/5 bg-slate-50/50 dark:bg-[#111111] p-3 text-xs transition hover:border-slate-300 dark:hover:border-white/15"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/5 bg-slate-50/50 dark:bg-[#121817] p-3 text-xs transition hover:border-slate-300 dark:hover:border-white/15"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">

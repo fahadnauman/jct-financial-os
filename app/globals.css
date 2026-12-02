@@ -26,25 +26,25 @@
   color-scheme: light;
 }
 
-/* ---------- Dark Mode: Black-Blue-Turquoise-Green 3D Aurora Palette ---------- */
+/* ---------- Dark Mode: Unified Sign-In Obsidian-Emerald-Turquoise Palette ---------- */
 .dark {
-  --bg: #02080a;
-  --card: rgba(4, 18, 22, 0.82);
-  --card-solid: #041216;
-  --raised: #062026;
-  --line: rgba(20, 184, 166, 0.2);
-  --line-strong: #2DE2E6;
-  --fg: #F8F9FA;
+  --bg: #060908;
+  --card: rgba(13, 18, 17, 0.95);
+  --card-solid: #0d1211;
+  --raised: #121817;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: #18d4ce;
+  --fg: #f8fafc;
   --muted: #94a3b8;
-  --accent: #2DE2E6;
-  --accent-fg: #02080a;
-  --accent-soft: rgba(45, 226, 230, 0.18);
-  --pos: #2DE2E6;
-  --pos-soft: rgba(45, 226, 230, 0.14);
+  --accent: #18d4ce;
+  --accent-fg: #041413;
+  --accent-soft: rgba(24, 212, 206, 0.16);
+  --pos: #10b981;
+  --pos-soft: rgba(16, 185, 129, 0.14);
   --neg: #fb7185;
   --neg-soft: rgba(251, 113, 133, 0.12);
-  --warn: #FFDE59;
-  --warn-soft: rgba(255, 222, 89, 0.16);
+  --warn: #f5c542;
+  --warn-soft: rgba(245, 197, 66, 0.16);
   color-scheme: dark;
 }
 
@@ -82,12 +82,13 @@ body {
 }
 
 .dark body {
-  background-color: #02080a;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(6, 95, 92, 0.35), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(16, 185, 129, 0.22), transparent 65%),
-    radial-gradient(ellipse 90% 55% at 50% 95%, rgba(14, 116, 144, 0.28), transparent 70%),
-    linear-gradient(135deg, #02080a 0%, #04151a 38%, #062426 72%, #053834 100%);
+  background-color: #060908;
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% 0%,
+    rgba(16, 185, 165, 0.14) 0%,
+    rgba(10, 40, 36, 0.25) 38%,
+    #060908 82%
+  );
   background-attachment: fixed;
 }
 

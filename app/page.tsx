@@ -495,7 +495,7 @@ function ThemeToggle({ dark, onToggle }: { dark: boolean; onToggle: () => void }
       type="button"
       title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       aria-label={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite hover:bg-jct-yellow hover:text-jct-charcoal dark:hover:bg-jct-yellow dark:hover:text-jct-charcoal shadow-sm transition-all print:hidden"
+      className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite hover:bg-jct-yellow hover:text-jct-charcoal dark:hover:bg-jct-yellow dark:hover:text-jct-charcoal shadow-sm transition-all print:hidden"
     >
       {dark ? <Sun size={16} /> : <Moon size={16} />}
     </button>
@@ -513,7 +513,7 @@ function SaudiClock() {
   }, []);
   return (
     <div
-      className="flex items-center gap-2 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-jct-charcoal dark:text-jct-offwhite text-xs font-semibold px-3 py-1.5 rounded-lg font-mono tabular-nums"
+      className="flex items-center gap-2 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-jct-charcoal dark:text-jct-offwhite text-xs font-semibold px-3 py-1.5 rounded-lg font-mono tabular-nums"
       title="Saudi Arabia Standard Time (Asia/Riyadh)"
     >
       <Clock size={14} className="text-jct-charcoal dark:text-jct-turquoise" />
@@ -538,7 +538,7 @@ function Sidebar({ tab, setTab, allowedTabs }: { tab: TabId; setTab: (t: TabId) 
     { id: "settings" as TabId, label: "Settings", icon: SettingsIcon },
   ].filter((n) => allowedTabs.includes(n.id));
   return (
-    <aside className="hidden w-[272px] shrink-0 flex-col overflow-hidden bg-white dark:bg-[#041216]/85 dark:backdrop-blur-xl border-r border-slate-200 dark:border-teal-500/20 p-5 text-jct-charcoal dark:text-jct-offwhite lg:flex relative z-40 print:hidden">
+    <aside className="hidden w-[272px] shrink-0 flex-col overflow-hidden bg-white dark:bg-[#0d1211]/95 dark:backdrop-blur-xl border-r border-slate-200 dark:border-white/[0.08] p-5 text-jct-charcoal dark:text-[#f8fafc] lg:flex relative z-40 print:hidden">
       <div className="relative flex items-center px-1 pb-7 pt-1">
         <BrandLogo variant="header" />
       </div>
@@ -565,7 +565,7 @@ function Sidebar({ tab, setTab, allowedTabs }: { tab: TabId; setTab: (t: TabId) 
       </nav>
       
       <div className="mt-auto space-y-3">
-        <div className="rounded-xl bg-jct-offwhite dark:bg-black p-4 border border-slate-200 dark:border-[#1F1F1F]">
+        <div className="rounded-xl bg-jct-offwhite dark:bg-black p-4 border border-slate-200 dark:border-white/[0.08]">
           <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Drawer Status</p>
           <div className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-jct-charcoal dark:text-jct-offwhite">
             <span className="relative flex h-2.5 w-2.5">
@@ -619,7 +619,7 @@ function MobileSidebarDrawer({
       />
 
       {/* Slide-over Drawer Panel */}
-      <div className="relative z-10 w-72 sm:w-80 max-w-[85vw] h-full flex flex-col bg-white dark:bg-[#041216]/95 dark:backdrop-blur-xl border-r border-slate-200 dark:border-teal-500/20 p-5 text-jct-charcoal dark:text-jct-offwhite shadow-2xl animate-fadeIn">
+      <div className="relative z-10 w-72 sm:w-80 max-w-[85vw] h-full flex flex-col bg-white dark:bg-[#0b100f]/95 dark:backdrop-blur-xl border-r border-slate-200 dark:border-white/[0.08] p-5 text-jct-charcoal dark:text-[#f8fafc] shadow-2xl animate-fadeIn">
         <div className="flex items-center justify-between pb-6 pt-1">
           <BrandLogo variant="header" />
           <button
@@ -667,7 +667,7 @@ function MobileSidebarDrawer({
         </nav>
 
         <div className="mt-auto pt-4 space-y-3">
-          <div className="rounded-xl bg-slate-50 dark:bg-black p-3.5 border border-slate-200 dark:border-[#1F1F1F]">
+          <div className="rounded-xl bg-slate-50 dark:bg-black p-3.5 border border-slate-200 dark:border-white/[0.08]">
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
               Drawer Status
             </p>
@@ -1362,7 +1362,7 @@ export function ClassicDataSheetTable({
       {/* Day / Dark Mode Responsive Main Table Wrapper with Custom Draggable Slider */}
       <div
         ref={tableRef}
-        className={`w-full overflow-x-auto [&::-webkit-scrollbar]:h-3 [&::-webkit-scrollbar-track]:bg-slate-800 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-jct-turquoise/80 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-jct-turquoise pb-4 bg-white dark:bg-[#0A0A0A] rounded-xl border border-slate-200 dark:border-white/10 shadow-sm print:border-none print:shadow-none print:bg-white print:overflow-visible ${isFullscreen ? "flex-1 overflow-y-auto" : ""}`}>
+        className={`w-full overflow-x-auto [&::-webkit-scrollbar]:h-3 [&::-webkit-scrollbar-track]:bg-slate-800 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-jct-turquoise/80 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-jct-turquoise pb-4 bg-white dark:bg-[#0d1211]/95 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm print:border-none print:shadow-none print:bg-white print:overflow-visible ${isFullscreen ? "flex-1 overflow-y-auto" : ""}`}>
         <table className="w-full min-w-[1200px] text-left border-collapse whitespace-nowrap">
           <thead>
             <tr>
@@ -2079,10 +2079,10 @@ function CreditSaleModal({
         onClick={onClose}
       >
         <div
-          className="w-full max-w-lg bg-white dark:bg-[#0A0A0A] shadow-2xl border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto my-auto"
+          className="w-full max-w-lg bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-3">
           <div>
             <h3 className="font-display text-lg font-extrabold text-jct-charcoal dark:text-jct-offwhite">
               Credit Sale Setup · Inv #{invoice.invoiceNo}
@@ -2095,7 +2095,7 @@ function CreditSaleModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+            className="rounded-lg border border-slate-200 dark:border-white/[0.08] px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
           >
             ✕
           </button>
@@ -2117,7 +2117,7 @@ function CreditSaleModal({
                 className={`rounded-xl border px-4 py-2.5 text-left text-xs font-bold transition ${
                   settlement === val
                     ? "border-jct-turquoise bg-jct-turquoise/20 text-jct-charcoal dark:text-jct-turquoise"
-                    : "border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black text-slate-500 dark:text-slate-400"
+                    : "border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black text-slate-500 dark:text-slate-400"
                 }`}
               >
                 {settlement === val ? "● " : "○ "}
@@ -2128,7 +2128,7 @@ function CreditSaleModal({
         </div>
 
         {settlement === "PARTIAL" && (
-          <div className="space-y-3 rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-jct-yellow/15 p-3.5">
+          <div className="space-y-3 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-jct-yellow/15 p-3.5">
             <div className="space-y-1.5">
               <label className="block text-[11px] font-bold text-jct-charcoal dark:text-jct-yellow">
                 Down Payment Amount (SAR)
@@ -2139,12 +2139,12 @@ function CreditSaleModal({
                 value={downAmount}
                 onChange={(e) => setDownAmount(e.target.value)}
                 placeholder={`Less than ${fmt(invoice.amount)}`}
-                className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-extrabold outline-none"
+                className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-extrabold outline-none"
               />
             </div>
             <div className="space-y-1.5">
               <span className="block text-[11px] font-bold text-jct-charcoal dark:text-jct-yellow">Paid By</span>
-              <div className="inline-flex flex-wrap rounded-xl bg-white dark:bg-black p-1 border border-slate-200 dark:border-[#1F1F1F] gap-1">
+              <div className="inline-flex flex-wrap rounded-xl bg-white dark:bg-black p-1 border border-slate-200 dark:border-white/[0.08] gap-1">
                 <button
                   type="button"
                   onClick={() => setDownMethod("CASH")}
@@ -2194,11 +2194,11 @@ function CreditSaleModal({
             type="date"
             value={followUpDate}
             onChange={(e) => setFollowUpDate(e.target.value)}
-            className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-4 py-2.5 text-sm font-bold outline-none"
+            className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-4 py-2.5 text-sm font-bold outline-none"
           />
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black px-4 py-2 font-mono text-xs font-bold">
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black px-4 py-2 font-mono text-xs font-bold">
           <span className="text-jct-charcoal dark:text-jct-turquoise">Credit Receivable: SAR {fmt(creditPreview)}</span>
           {settlement === "PARTIAL" && !downInvalid && (
             <span className="text-emerald-600 dark:text-emerald-400">
@@ -2364,7 +2364,7 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
   const showLevel3 = isCardPath; // Path B only: strictly Card Network (mada/Visa). Never rendered for Bank Transfer.
 
   const defaultSelectClass =
-    "bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-2 text-xs font-bold outline-none transition";
+    "bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-2 text-xs font-bold outline-none transition";
   const sClass = selectClassName || defaultSelectClass;
 
   if (layout === "stacked") {
@@ -2388,7 +2388,7 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
             title="Mode of Payment"
           >
             {modeOptions.map((opt) => (
-              <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#0A0A0A]">
+              <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#0d1211]/95">
                 {opt.label}
               </option>
             ))}
@@ -2396,7 +2396,7 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
         </div>
 
         {showLevel2 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-[#111111] p-3 rounded-lg border border-slate-200 dark:border-[#222222]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-[#121817] p-3 rounded-lg border border-slate-200 dark:border-[#222222]">
             <div>
               <label
                 htmlFor={`${idPrefix}-bank`}
@@ -2411,9 +2411,9 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
                 className={`w-full ${sClass}`}
                 title={isCardPath ? "Terminal Bank" : "Bank"}
               >
-                <option value="SAB" className="bg-white dark:bg-[#0A0A0A]">SAB</option>
-                <option value="AL_RAJHI" className="bg-white dark:bg-[#0A0A0A]">Al Rajhi</option>
-                <option value="SNB" className="bg-white dark:bg-[#0A0A0A]">SNB</option>
+                <option value="SAB" className="bg-white dark:bg-[#0d1211]/95">SAB</option>
+                <option value="AL_RAJHI" className="bg-white dark:bg-[#0d1211]/95">Al Rajhi</option>
+                <option value="SNB" className="bg-white dark:bg-[#0d1211]/95">SNB</option>
               </select>
             </div>
 
@@ -2432,8 +2432,8 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
                   className={`w-full ${sClass}`}
                   title="Card Network"
                 >
-                  <option value="mada" className="bg-white dark:bg-[#0A0A0A]">mada</option>
-                  <option value="visa" className="bg-white dark:bg-[#0A0A0A]">Visa</option>
+                  <option value="mada" className="bg-white dark:bg-[#0d1211]/95">mada</option>
+                  <option value="visa" className="bg-white dark:bg-[#0d1211]/95">Visa</option>
                 </select>
               </div>
             )}
@@ -2454,7 +2454,7 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
         title="Mode of Payment"
       >
         {modeOptions.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#0A0A0A]">
+          <option key={opt.value} value={opt.value} className="bg-white dark:bg-[#0d1211]/95">
             {opt.label}
           </option>
         ))}
@@ -2468,9 +2468,9 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
           className={sClass}
           title={isCardPath ? "Terminal Bank" : "Bank"}
         >
-          <option value="SAB" className="bg-white dark:bg-[#0A0A0A]">SAB</option>
-          <option value="AL_RAJHI" className="bg-white dark:bg-[#0A0A0A]">Al Rajhi</option>
-          <option value="SNB" className="bg-white dark:bg-[#0A0A0A]">SNB</option>
+          <option value="SAB" className="bg-white dark:bg-[#0d1211]/95">SAB</option>
+          <option value="AL_RAJHI" className="bg-white dark:bg-[#0d1211]/95">Al Rajhi</option>
+          <option value="SNB" className="bg-white dark:bg-[#0d1211]/95">SNB</option>
         </select>
       )}
 
@@ -2482,8 +2482,8 @@ export const CascadingPaymentSelector: React.FC<CascadingPaymentSelectorProps> =
           className={sClass}
           title="Card Network"
         >
-          <option value="mada" className="bg-white dark:bg-[#0A0A0A]">mada</option>
-          <option value="visa" className="bg-white dark:bg-[#0A0A0A]">Visa</option>
+          <option value="mada" className="bg-white dark:bg-[#0d1211]/95">mada</option>
+          <option value="visa" className="bg-white dark:bg-[#0d1211]/95">Visa</option>
         </select>
       )}
     </div>
@@ -2516,7 +2516,7 @@ function LiveSyncPill({
       : status.state === "saving"
       ? { dot: "bg-jct-yellow animate-pulse", text: "Syncing…", cls: "border-jct-yellow/50 text-amber-700 dark:text-jct-yellow" }
       : status.state === "connecting"
-      ? { dot: "bg-slate-400 animate-pulse", text: "Connecting…", cls: "border-slate-300 dark:border-[#1F1F1F] text-slate-500 dark:text-slate-400" }
+      ? { dot: "bg-slate-400 animate-pulse", text: "Connecting…", cls: "border-slate-300 dark:border-white/[0.08] text-slate-500 dark:text-slate-400" }
       : { dot: "bg-emerald-500 animate-subtle-pulse-glow", text: "Live Sync", cls: "border-emerald-500/40 text-emerald-700 dark:text-emerald-400" };
   const syncedTime = status.lastSyncedAt
     ? saudiTime12(status.lastSyncedAt, true)
@@ -2527,7 +2527,7 @@ function LiveSyncPill({
         type="button"
         onClick={onRetrySync}
         title="Connection interrupted. Click to retry Neon cloud sync immediately."
-        className={`inline-flex items-center gap-1.5 rounded-full border bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shadow-sm hover:bg-rose-500/10 transition cursor-pointer ${meta.cls}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shadow-sm hover:bg-rose-500/10 transition cursor-pointer ${meta.cls}`}
       >
         <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
         <span>{meta.text}</span>
@@ -2540,7 +2540,7 @@ function LiveSyncPill({
   return (
     <span
       title="Active register is saved to the cloud and shared live across all devices for this branch."
-      className={`inline-flex items-center gap-1.5 rounded-full border bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shadow-sm ${meta.cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shadow-sm ${meta.cls}`}
     >
       <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
       <span>{meta.text}</span>
@@ -2633,8 +2633,8 @@ function HandoverModalComponent({
 
   return (
     <ModalPortal isOpen={isOpen}>
-      <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-slate-950/75 backdrop-blur-md transition-opacity duration-200 p-4 sm:p-6 overflow-y-auto text-jct-charcoal dark:text-jct-offwhite">
-        <div className="w-full max-w-xl max-h-[88dvh] overflow-y-auto bg-white dark:bg-[#111111] border border-slate-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative animate-modal-scale-in my-auto">
+      <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-[#060908]/80 backdrop-blur-md transition-opacity duration-200 p-4 sm:p-6 overflow-y-auto text-jct-charcoal dark:text-jct-offwhite">
+        <div className="w-full max-w-xl max-h-[88dvh] overflow-y-auto bg-white dark:bg-[#121817] border border-slate-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative animate-modal-scale-in my-auto">
         
         {/* ── STEP 1: PHYSICAL CASH VERIFICATION ── */}
         {drawerCloseStep === 1 && (
@@ -2971,7 +2971,7 @@ function HandoverModalComponent({
                   Confirm SAR 0.00
                 </button>
               </div>
-              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                 <span className="px-3 py-2.5 bg-cyan-500/15 border-r border-cyan-400/30 text-xs font-black tracking-wider text-cyan-300 shrink-0 font-mono">
                   SAR
                 </span>
@@ -3094,7 +3094,7 @@ function HandoverModalComponent({
 
             {/* High-Contrast Highlighted Number Input */}
             <div className="flex flex-col items-center justify-center py-2">
-              <div className="w-full max-w-sm flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+              <div className="w-full max-w-sm flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                 <span className="px-4 py-3.5 bg-cyan-500/15 border-r border-cyan-400/30 text-sm font-black tracking-wider text-cyan-300 shrink-0 font-mono">
                   SAR
                 </span>
@@ -7634,7 +7634,7 @@ function DailyRegisterView({
       {/* Live Cross-Module Sync Toast Banner */}
       {syncBannerMsg && (
         <div className="relative z-30 max-w-7xl w-full mx-auto px-6 pt-5 print:hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-5 py-3 text-xs sm:text-sm font-semibold text-jct-charcoal dark:text-jct-offwhite shadow-sm print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-5 py-3 text-xs sm:text-sm font-semibold text-jct-charcoal dark:text-jct-offwhite shadow-sm print:hidden">
             <div className="flex items-center gap-2.5">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-jct-turquoise text-jct-charcoal font-bold">
                 <Check size={12} strokeWidth={3} />
@@ -7667,7 +7667,7 @@ function DailyRegisterView({
       {trackingMode === "hub" && (
         <div key="mode-hub" className="relative z-10 w-full animate-fade-slide-up max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex flex-col gap-6">
           {justCompletedToast && (
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-5 py-3.5 text-sm font-semibold text-jct-charcoal dark:text-jct-offwhite shadow-sm print:hidden">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-5 py-3.5 text-sm font-semibold text-jct-charcoal dark:text-jct-offwhite shadow-sm print:hidden">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-jct-turquoise text-jct-charcoal font-bold">
                   <Check size={14} strokeWidth={3} />
@@ -7736,7 +7736,7 @@ function DailyRegisterView({
                 className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shadow-sm ${
                   trackPosFees
                     ? "border-jct-turquoise bg-jct-turquoise text-jct-charcoal"
-                    : "border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                    : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                 }`}
               >
                 <span>POS Fees (MDR)</span>
@@ -7766,7 +7766,7 @@ function DailyRegisterView({
               )}
 
               {/* Consolidated KPI Ribbon */}
-              <div className="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#0A0A0A] border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/60 px-3.5 py-1.5 rounded-full whitespace-nowrap font-medium flex items-center gap-1.5 shadow-sm transition-all duration-300">
+              <div className="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#0d1211]/95 border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/60 px-3.5 py-1.5 rounded-full whitespace-nowrap font-medium flex items-center gap-1.5 shadow-sm transition-all duration-300">
                 <span className="text-jct-charcoal dark:text-jct-offwhite font-semibold">{preLoggedBankInvoices.length} Swipes Queued</span>
                 <span className="text-slate-300 dark:text-slate-600">·</span>
                 <span className="text-emerald-600 dark:text-jct-turquoise font-semibold">SAR {fmt(totalPreLoggedInflows)} Inflows</span>
@@ -7825,7 +7825,7 @@ function DailyRegisterView({
 
           {/* Top Dashboard Metrics (3 Values) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 w-full">
-            <div className="flex-1 min-w-[260px] w-full bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 border border-slate-200/80 dark:border-white/10 dark:border-t-white/15 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-950/30 rounded-2xl p-5 sm:p-6">
+            <div className="flex-1 min-w-[260px] w-full bg-white dark:bg-[#0d1211]/95 border border-slate-200/80 dark:border-white/10 dark:border-t-white/15 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#18d4ce]/45 hover:shadow-lg hover:shadow-cyan-950/30 rounded-2xl p-5 sm:p-6">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   Prev Day Received Amount
@@ -7844,7 +7844,7 @@ function DailyRegisterView({
               </span>
             </div>
 
-            <div className="flex-1 min-w-[260px] w-full bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 border border-slate-200/80 dark:border-white/10 dark:border-t-white/15 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-950/30 rounded-2xl p-5 sm:p-6">
+            <div className="flex-1 min-w-[260px] w-full bg-white dark:bg-[#0d1211]/95 border border-slate-200/80 dark:border-white/10 dark:border-t-white/15 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#18d4ce]/45 hover:shadow-lg hover:shadow-cyan-950/30 rounded-2xl p-5 sm:p-6">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   Opening Balance
@@ -7866,7 +7866,7 @@ function DailyRegisterView({
               </span>
             </div>
 
-            <div className="flex-1 min-w-[260px] w-full bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 border border-slate-200/80 dark:border-white/10 dark:border-t-white/15 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-950/30 rounded-2xl p-5 sm:p-6">
+            <div className="flex-1 min-w-[260px] w-full bg-white dark:bg-[#0d1211]/95 border border-slate-200/80 dark:border-white/10 dark:border-t-white/15 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#18d4ce]/45 hover:shadow-lg hover:shadow-cyan-950/30 rounded-2xl p-5 sm:p-6">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   Cash Drawer Amount
@@ -7922,9 +7922,9 @@ function DailyRegisterView({
 
           {/* Collapsible Daytime Quick-Logger Box (Hidden by default) */}
           {showManualEntry && (
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 animate-fadeIn">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1F1F1F]">
-                <div className="inline-flex rounded-xl bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-[#1F1F1F]">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+                <div className="inline-flex rounded-xl bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setActiveLoggerTab("bank")}
@@ -7968,7 +7968,7 @@ function DailyRegisterView({
                   <button
                     type="button"
                     onClick={() => setShowManualEntry(false)}
-                    className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] p-1.5 text-slate-400 hover:text-jct-charcoal dark:hover:text-white transition"
+                    className="rounded-lg border border-slate-200 dark:border-white/[0.08] p-1.5 text-slate-400 hover:text-jct-charcoal dark:hover:text-white transition"
                     title="Close Manual Entry"
                   >
                     <X size={15} />
@@ -7984,7 +7984,7 @@ function DailyRegisterView({
                     value={bankInvoiceInput}
                     onChange={(e) => setBankInvoiceInput(e.target.value)}
                     placeholder="Invoice No. (e.g. 30065)"
-                    className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                    className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                   />
                   <input
                     type="number"
@@ -7992,20 +7992,20 @@ function DailyRegisterView({
                     value={bankAmountInput}
                     onChange={(e) => setBankAmountInput(e.target.value)}
                     placeholder="Optional SAR"
-                    className="w-32 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                    className="w-32 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                   />
 
                   <select
                     value={bankModeInput}
                     onChange={(e) => setBankModeInput(e.target.value as "POS_SWIPE" | "BANK_TRANSFER")}
-                    className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
+                    className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
                   >
-                    <option value="POS_SWIPE" className="bg-white dark:bg-[#0A0A0A]">Card</option>
-                    <option value="BANK_TRANSFER" className="bg-white dark:bg-[#0A0A0A]">Bank (0%)</option>
+                    <option value="POS_SWIPE" className="bg-white dark:bg-[#0d1211]/95">Card</option>
+                    <option value="BANK_TRANSFER" className="bg-white dark:bg-[#0d1211]/95">Bank (0%)</option>
                   </select>
 
                   {bankModeInput === "POS_SWIPE" && (
-                    <div className="inline-flex rounded-lg bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-[#1F1F1F] gap-1">
+                    <div className="inline-flex rounded-lg bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-white/[0.08] gap-1">
                       {(["SAB", "AL_RAJHI", "SNB", "VISA_MC"] as PosTerminalBank[]).map((term) => (
                         <button
                           key={term}
@@ -8034,11 +8034,11 @@ function DailyRegisterView({
 
                 {/* Queued Transaction Chips */}
                 {preLoggedBankInvoices.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-[#1F1F1F]">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                     {preLoggedBankInvoices.map((inv) => (
                       <div
                         key={inv.invoiceNo}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black px-3 py-1.5 text-xs text-jct-charcoal dark:text-jct-offwhite"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black px-3 py-1.5 text-xs text-jct-charcoal dark:text-jct-offwhite"
                       >
                         <span className="font-mono font-bold text-jct-charcoal dark:text-jct-offwhite">#{inv.invoiceNo}</span>
                         <span className="rounded bg-jct-yellow px-1.5 py-0.5 text-[10px] font-bold text-jct-charcoal">
@@ -8069,15 +8069,15 @@ function DailyRegisterView({
                     <select
                       value={entryType}
                       onChange={(e) => setEntryType(e.target.value as PreLoggedEntryType)}
-                      className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
+                      className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
                     >
-                      <option value="EXPENSE" className="bg-white dark:bg-[#0A0A0A]">Expense / Purchase</option>
-                      <option value="SPLIT_SALE" className="bg-white dark:bg-[#0A0A0A]">⚡ Split Payment (Cash + Card)</option>
-                      <option value="CREDIT_RECD" className="bg-white dark:bg-[#0A0A0A]">Credit Sale Amt Recd</option>
-                      <option value="CREDIT_SALE" className="bg-white dark:bg-[#0A0A0A]">Credit Sale (New Customer Credit)</option>
-                      <option value="CUSTOMER_ADVANCE" className="bg-white dark:bg-[#0A0A0A]">📥 Customer Advance (Pre-Paid Deposit)</option>
-                      <option value="LOAN_IN" className="bg-white dark:bg-[#0A0A0A]">Loan In</option>
-                      <option value="OTHER_IN" className="bg-white dark:bg-[#0A0A0A]">Other Amt Recd</option>
+                      <option value="EXPENSE" className="bg-white dark:bg-[#0d1211]/95">Expense / Purchase</option>
+                      <option value="SPLIT_SALE" className="bg-white dark:bg-[#0d1211]/95">⚡ Split Payment (Cash + Card)</option>
+                      <option value="CREDIT_RECD" className="bg-white dark:bg-[#0d1211]/95">Credit Sale Amt Recd</option>
+                      <option value="CREDIT_SALE" className="bg-white dark:bg-[#0d1211]/95">Credit Sale (New Customer Credit)</option>
+                      <option value="CUSTOMER_ADVANCE" className="bg-white dark:bg-[#0d1211]/95">📥 Customer Advance (Pre-Paid Deposit)</option>
+                      <option value="LOAN_IN" className="bg-white dark:bg-[#0d1211]/95">Loan In</option>
+                      <option value="OTHER_IN" className="bg-white dark:bg-[#0d1211]/95">Other Amt Recd</option>
                     </select>
 
                     {entryType === "EXPENSE" ? (
@@ -8085,10 +8085,10 @@ function DailyRegisterView({
                         <select
                           value={hubExpenseCat}
                           onChange={(e) => setHubExpenseCat(e.target.value as StrictExpenseCategory)}
-                          className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
+                          className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
                         >
                           {STRICT_EXPENSE_CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat} className="bg-white dark:bg-[#0A0A0A]">
+                            <option key={cat} value={cat} className="bg-white dark:bg-[#0d1211]/95">
                               {cat === "Purchase" ? "🛒 Purchase" : cat}
                             </option>
                           ))}
@@ -8113,7 +8113,7 @@ function DailyRegisterView({
                         )}
 
                         {(hubExpenseCat === "Credit Purchase" || hubExpenseCat === "Supplier Advance") && (
-                          <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-2.5 py-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-slate-300 dark:border-white/[0.08] bg-transparent px-2.5 py-1.5">
                             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
                               {hubExpenseCat === "Supplier Advance" ? "Follow-Up:" : "Due:"}
                             </span>
@@ -8130,17 +8130,17 @@ function DailyRegisterView({
                           <select
                             value={step4StaffId}
                             onChange={(e) => setStep4StaffId(e.target.value)}
-                            className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
+                            className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
                           >
                             {staffList.map((st) => (
-                              <option key={st.id} value={st.id} className="bg-white dark:bg-[#0A0A0A]">
+                              <option key={st.id} value={st.id} className="bg-white dark:bg-[#0d1211]/95">
                                 {st.name} ({st.role || "Staff"})
                               </option>
                             ))}
                           </select>
                         )}
 
-                        <div className="inline-flex items-center rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-0.5 gap-0.5">
+                        <div className="inline-flex items-center rounded-lg border border-slate-300 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-0.5 gap-0.5">
                           <button
                             type="button"
                             onClick={() => setHubBillType("WITHOUT_BILL")}
@@ -8210,7 +8210,7 @@ function DailyRegisterView({
                               ? "Description / Note (Required without bill)..."
                               : "Optional note / details..."
                           }
-                          className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                          className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                         />
                       </>
                     ) : entryType === "SPLIT_SALE" ? (
@@ -8221,14 +8221,14 @@ function DailyRegisterView({
                           value={hubReceiptNo}
                           onChange={(e) => handleHubInvoiceInput(e.target.value)}
                           placeholder="Invoice # (e.g. 30072)"
-                          className="w-36 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-mono text-sm font-bold px-3 py-2 placeholder:font-sans placeholder:text-slate-400 outline-none transition"
+                          className="w-36 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-mono text-sm font-bold px-3 py-2 placeholder:font-sans placeholder:text-slate-400 outline-none transition"
                         />
                         <input
                           type="text"
                           value={hubCustomerName}
                           onChange={(e) => setHubCustomerName(e.target.value)}
                           placeholder="Customer Name (auto-fills)"
-                          className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                          className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                         />
                       </>
                     ) : entryType === "CREDIT_RECD" || entryType === "CREDIT_SALE" || entryType === "CUSTOMER_ADVANCE" ? (
@@ -8243,16 +8243,16 @@ function DailyRegisterView({
                               ? "Invoice # (e.g. 30064)"
                               : "Receipt / Inv # (opt)"
                           }
-                          className="w-36 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-mono text-sm font-bold px-3 py-2 placeholder:font-sans placeholder:text-slate-400 outline-none transition"
+                          className="w-36 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-mono text-sm font-bold px-3 py-2 placeholder:font-sans placeholder:text-slate-400 outline-none transition"
                         />
                         <input
                           type="text"
                           value={hubCustomerName}
                           onChange={(e) => setHubCustomerName(e.target.value)}
                           placeholder="Customer Name (auto-fills)"
-                          className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                          className="flex-1 min-w-[150px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                         />
-                        <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-2.5 py-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-slate-300 dark:border-white/[0.08] bg-transparent px-2.5 py-1.5">
                           <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             Follow-up:
                           </span>
@@ -8270,7 +8270,7 @@ function DailyRegisterView({
                         value={entryTitle}
                         onChange={(e) => setEntryTitle(e.target.value)}
                         placeholder="Source / Note for this amount..."
-                        className="flex-1 min-w-[160px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                        className="flex-1 min-w-[160px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                       />
                     )}
 
@@ -8283,11 +8283,11 @@ function DailyRegisterView({
                         value={hubPaymentMode}
                         onChange={(e) => setHubPaymentMode(e.target.value as UniversalPaymentMode)}
                         required
-                        className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
+                        className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
                         title="Mode of Payment"
                       >
                         {UNIVERSAL_PAYMENT_MODES.map((pm) => (
-                          <option key={pm.value} value={pm.value} className="bg-white dark:bg-[#0A0A0A]">
+                          <option key={pm.value} value={pm.value} className="bg-white dark:bg-[#0d1211]/95">
                             {pm.badge} · {pm.label}
                           </option>
                         ))}
@@ -8300,7 +8300,7 @@ function DailyRegisterView({
                       value={entryAmount}
                       onChange={(e) => handleHubTotalAmountChange(e.target.value)}
                       placeholder={entryType === "SPLIT_SALE" ? "Total SAR" : "Amount (SAR)"}
-                      className="w-32 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
+                      className="w-32 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-sm px-3 py-2 placeholder:text-slate-400 outline-none transition"
                     />
 
                     <button
@@ -8314,13 +8314,13 @@ function DailyRegisterView({
 
                   {/* Inline Split Payment Allocation Card inside Daytime Quick-Logger */}
                   {entryType === "SPLIT_SALE" && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black p-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black p-3 text-xs">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span className="rounded-md bg-jct-yellow px-2 py-0.5 font-bold text-jct-charcoal text-[11px]">
                           ⚡ Split Tender
                         </span>
 
-                        <div className="flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-2.5 py-1">
+                        <div className="flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-2.5 py-1">
                           <span className="font-semibold text-emerald-700 dark:text-jct-turquoise text-[11px]">Cash (SAR):</span>
                           <input
                             type="number"
@@ -8331,7 +8331,7 @@ function DailyRegisterView({
                           />
                         </div>
 
-                        <div className="flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-2.5 py-1">
+                        <div className="flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-2.5 py-1">
                           <span className="font-semibold text-jct-charcoal dark:text-jct-offwhite text-[11px]">Card (SAR):</span>
                           <input
                             type="number"
@@ -8342,7 +8342,7 @@ function DailyRegisterView({
                           />
                         </div>
 
-                        <div className="inline-flex rounded-lg bg-white dark:bg-[#0A0A0A] p-0.5 border border-slate-200 dark:border-[#1F1F1F] gap-0.5">
+                        <div className="inline-flex rounded-lg bg-white dark:bg-[#0d1211]/95 p-0.5 border border-slate-200 dark:border-white/[0.08] gap-0.5">
                           {(["SAB", "AL_RAJHI", "VISA_MC"] as PosTerminalBank[]).map((term) => (
                             <button
                               key={term}
@@ -8393,14 +8393,14 @@ function DailyRegisterView({
 
                 {/* Queued Recorded Feed */}
                 {preLoggedEntries.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-[#1F1F1F]">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                     {preLoggedEntries.map((entry) => {
                       const meta = entryTypeMeta[entry.type];
                       const pmBadge = formatPaymentModeBadge(entry.paymentMode);
                       return (
                         <div
                           key={entry.id}
-                          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black px-3 py-1.5 text-xs text-jct-charcoal dark:text-jct-offwhite"
+                          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black px-3 py-1.5 text-xs text-jct-charcoal dark:text-jct-offwhite"
                         >
                           <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${meta.badgeClass}`}>
                             {entry.expenseCategory || meta.label}
@@ -8453,7 +8453,7 @@ function DailyRegisterView({
           )}
 
           {/* Closed Register History */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 text-xs text-slate-500 dark:text-slate-400 transition-all duration-300">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 text-xs text-slate-500 dark:text-slate-400 transition-all duration-300">
             <span className="font-semibold text-slate-500 dark:text-slate-400">
               Recent Closed Registers ({completedDaysLog.length})
             </span>
@@ -8461,7 +8461,7 @@ function DailyRegisterView({
               {completedDaysLog.map((d) => (
                 <span
                   key={d.date}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black px-3 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-jct-offwhite"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-black px-3 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-jct-offwhite"
                 >
                   <Check size={12} className="text-emerald-600 dark:text-jct-turquoise" />
                   <span>{d.date}</span>
@@ -8478,7 +8478,7 @@ function DailyRegisterView({
       {showClearConfirm && (
         <ModalPortal isOpen={showClearConfirm}>
           <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto print:hidden">
-            <div className="w-full max-w-md bg-white dark:bg-[#0A0A0A] shadow-2xl border border-rose-500/40 rounded-2xl p-6 my-auto">
+            <div className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-rose-500/40 rounded-2xl p-6 my-auto">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-500">
                 <RotateCcw size={20} />
@@ -8522,8 +8522,8 @@ function DailyRegisterView({
       {editingEntryModal && (
         <ModalPortal isOpen={Boolean(editingEntryModal)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-[#0A0A0A] shadow-2xl border border-jct-turquoise/40 dark:border-jct-turquoise/50 hover:border-jct-turquoise hover:shadow-[0_0_20px_rgba(45,226,230,0.15)] rounded-xl p-6 transition-all duration-300 my-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-4">
+            <div className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-jct-turquoise/40 dark:border-jct-turquoise/50 hover:border-jct-turquoise hover:shadow-[0_0_20px_rgba(45,226,230,0.15)] rounded-xl p-6 transition-all duration-300 my-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3 mb-4">
               <h3 className="font-display text-lg font-extrabold text-jct-charcoal dark:text-jct-offwhite">
                 ✏️ Edit Register Entry
               </h3>
@@ -8545,7 +8545,7 @@ function DailyRegisterView({
                   required
                   value={editModalTitle}
                   onChange={(e) => setEditModalTitle(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                  className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                 />
               </div>
               {editingEntryModal.type === "EXPENSE" && (
@@ -8556,10 +8556,10 @@ function DailyRegisterView({
                   <select
                     value={editModalCategory}
                     onChange={(e) => setEditModalCategory(e.target.value as StrictExpenseCategory)}
-                    className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                    className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                   >
                     {STRICT_EXPENSE_CATEGORIES.map((c) => (
-                      <option key={c} value={c} className="bg-white dark:bg-[#0A0A0A]">
+                      <option key={c} value={c} className="bg-white dark:bg-[#0d1211]/95">
                         {c}
                       </option>
                     ))}
@@ -8589,7 +8589,7 @@ function DailyRegisterView({
                   required
                   value={editModalAmount}
                   onChange={(e) => setEditModalAmount(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 font-mono text-base font-black outline-none transition"
+                  className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 font-mono text-base font-black outline-none transition"
                 />
               </div>
               <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -8654,11 +8654,11 @@ function DailyRegisterView({
       {trackingMode === "wizard" && (
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex flex-col gap-6 print:max-w-none print:w-full print:p-0 print:m-0 print:overflow-visible">
           {/* Calm Enterprise Top Step Navigation Bar */}
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 print:hidden">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 print:hidden">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <button
                 onClick={() => setTrackingMode("hub")}
-                className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-black px-3.5 py-2 text-xs sm:text-sm font-medium text-jct-charcoal dark:text-jct-offwhite shadow-sm transition hover:bg-slate-50 dark:hover:bg-[#0A0A0A]"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-black px-3.5 py-2 text-xs sm:text-sm font-medium text-jct-charcoal dark:text-jct-offwhite shadow-sm transition hover:bg-slate-50 dark:hover:bg-[#0A0A0A]"
               >
                 <ArrowLeft size={15} className="text-slate-500 dark:text-slate-400" />
                 <span>Daily Hub</span>
@@ -8703,7 +8703,7 @@ function DailyRegisterView({
                           ? "bg-jct-turquoise text-jct-charcoal shadow-sm"
                           : done
                           ? "bg-jct-yellow text-jct-charcoal font-bold"
-                          : "bg-slate-50 dark:bg-black text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#1F1F1F] hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                          : "bg-slate-50 dark:bg-black text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08] hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                       }`}
                     >
                       {done ? `✓ ${labels[s]}` : labels[s]}
@@ -8725,7 +8725,7 @@ function DailyRegisterView({
               STEP 1: IMPORT TODAY'S ERP SALES (CALM & CENTERED)
              ────────────────────────────────────────────────────────────── */}
           {wizardStep === 1 && (
-            <div key="step-1" className="animate-fade-slide-up mx-auto my-6 flex w-full max-w-2xl flex-col items-center justify-center bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 sm:p-10 md:p-14 text-center transition-all duration-300">
+            <div key="step-1" className="animate-fade-slide-up mx-auto my-6 flex w-full max-w-2xl flex-col items-center justify-center bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 sm:p-10 md:p-14 text-center transition-all duration-300">
               <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-jct-turquoise/20 border border-jct-turquoise/40 text-jct-charcoal dark:text-jct-turquoise">
                 <UploadCloud size={28} />
               </div>
@@ -8761,7 +8761,7 @@ function DailyRegisterView({
                 className={`mt-7 flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 transition-all ${
                   isDragActive
                     ? "border-jct-turquoise bg-jct-turquoise/10"
-                    : "border-slate-300 dark:border-[#1F1F1F] bg-slate-50 dark:bg-black hover:border-jct-turquoise/60 hover:bg-slate-100 dark:hover:bg-[#111111]"
+                    : "border-slate-300 dark:border-white/[0.08] bg-slate-50 dark:bg-black hover:border-jct-turquoise/60 hover:bg-slate-100 dark:hover:bg-[#111111]"
                 }`}
               >
                 <UploadCloud size={30} className="text-jct-turquoise mb-3" />
@@ -8820,9 +8820,9 @@ function DailyRegisterView({
               STEP 2: VERIFY BANK SWIPES (SAB / AL RAJHI), SPLIT TENDERS & CASH SALES
              ────────────────────────────────────────────────────────────── */}
           {wizardStep === 2 && (
-            <div key="step-2" className="animate-fade-slide-up flex flex-col gap-5 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 sm:p-8 transition-all duration-300">
+            <div key="step-2" className="animate-fade-slide-up flex flex-col gap-5 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 sm:p-8 transition-all duration-300">
               {/* Header + Optional MDR Toggle + Summary Cards */}
-              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#1F1F1F]">
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-white/[0.08]">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-jct-charcoal dark:text-white uppercase">
@@ -8848,7 +8848,7 @@ function DailyRegisterView({
                       className={`inline-flex items-center gap-2.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors shadow-sm ${
                         trackPosFees
                           ? "border-jct-turquoise bg-jct-turquoise text-jct-charcoal"
-                          : "border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-black text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                          : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-black text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                       }`}
                     >
                       <span>Estimate POS Merchant Fees (MDR)</span>
@@ -8877,7 +8877,7 @@ function DailyRegisterView({
                         className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors shadow-sm ${
                           autoDeductManualPos
                             ? "border-amber-500/60 bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                            : "border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-black text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                            : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-black text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                         }`}
                       >
                         <span>🔄 Auto-Deduct Manual POS from Cash-Billed Summary</span>
@@ -8906,7 +8906,7 @@ function DailyRegisterView({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
-                  <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
                     <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                       Cash Sale ({cashSaleInvoices.length})
                     </span>
@@ -8929,7 +8929,7 @@ function DailyRegisterView({
                     )}
                   </div>
 
-                  <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
                     <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                       Bank / POS Swipes (To Bank) ({bankSwipeInvoices.length})
                     </span>
@@ -8966,7 +8966,7 @@ function DailyRegisterView({
               </div>
 
               {/* Editable CSV Grid Header + Rapid POS & Add Row Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/60 bg-slate-50 dark:bg-[#111111] px-4 py-3 text-xs transition-all duration-300">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/60 bg-slate-50 dark:bg-[#121817] px-4 py-3 text-xs transition-all duration-300">
                 <span className="text-slate-500 dark:text-slate-400">
                   <strong className="font-semibold text-jct-charcoal dark:text-jct-offwhite">Editable CSV Grid:</strong> Click any Customer Name or Amount below to override directly, select Mode of Payment, or remove rows before saving.
                 </span>
@@ -9072,7 +9072,7 @@ function DailyRegisterView({
                           ? "border-rose-500/40 bg-rose-500/5 opacity-80"
                           : isJustConfirmed
                           ? "border-emerald-500/80 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500/30"
-                          : "border-slate-200 dark:border-[#1F1F1F] hover:bg-slate-50/50 dark:hover:bg-[#0A0A0A]/50"
+                          : "border-slate-200 dark:border-white/[0.08] hover:bg-slate-50/50 dark:hover:bg-[#0A0A0A]/50"
                       }`}
                     >
                       <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
@@ -9193,7 +9193,7 @@ function DailyRegisterView({
                                 </span>
                               </div>
                             ) : (
-                              <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#222222] px-2.5 py-1">
+                              <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-[#222222] px-2.5 py-1">
                                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">SAR</span>
                                 <input
                                   type="number"
@@ -9253,7 +9253,7 @@ function DailyRegisterView({
 
                           {/* Right Group: Payment Mode Selector + Return Bill & Delete */}
                           <div className="shrink-0 flex flex-wrap items-center gap-2">
-                            <div className="bg-slate-100 dark:bg-[#111111] p-1 rounded-lg flex flex-wrap gap-1">
+                            <div className="bg-slate-100 dark:bg-[#121817] p-1 rounded-lg flex flex-wrap gap-1">
                               <button
                                 type="button"
                                 onClick={() => handleSetInvoiceMode(rowKey, "CASH")}
@@ -9605,7 +9605,7 @@ function DailyRegisterView({
 
                       {/* Progressive Disclosure Sub-Row: Split/Partial Allocation & Card Method */}
                       {isSplitMode && (
-                        <div className="bg-slate-50 dark:bg-[#111111] rounded-lg mt-2 p-3 border border-jct-turquoise/40 dark:border-jct-turquoise/30 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 text-xs transition-all duration-200 ease-out animate-fade-slide-up">
+                        <div className="bg-slate-50 dark:bg-[#121817] rounded-lg mt-2 p-3 border border-jct-turquoise/40 dark:border-jct-turquoise/30 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 text-xs transition-all duration-200 ease-out animate-fade-slide-up">
                           <div className="flex flex-wrap items-center gap-2.5">
                             <span className="rounded-full bg-jct-turquoise/20 text-jct-charcoal dark:text-jct-turquoise border border-jct-turquoise/50 px-2 py-0.5 text-[10px] font-black shrink-0">
                               ⚡ Split / Multi Bill
@@ -9653,7 +9653,7 @@ function DailyRegisterView({
                             {/* Split Step 1: Bank / Terminal (mandatory) */}
                             <div className="flex items-center gap-1.5">
                               <span className="font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Step 1 · Bank / Terminal:</span>
-                              <div className="bg-white dark:bg-[#0A0A0A] p-0.5 rounded-lg flex flex-wrap gap-1.5">
+                              <div className="bg-white dark:bg-[#0d1211]/95 p-0.5 rounded-lg flex flex-wrap gap-1.5">
                                 {([
                                   ["SAB", "SAB"],
                                   ["AL_RAJHI", "Al Rajhi"],
@@ -9692,7 +9692,7 @@ function DailyRegisterView({
                               return (
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Step 2 · Card Type:</span>
-                                  <div className="bg-white dark:bg-[#0A0A0A] p-0.5 rounded-lg flex flex-wrap gap-1.5">
+                                  <div className="bg-white dark:bg-[#0d1211]/95 p-0.5 rounded-lg flex flex-wrap gap-1.5">
                                     {([
                                       ["mada", trackPosFees ? "mada (0.80%, cap SAR 40)" : "mada"],
                                       ["visa", trackPosFees ? "Visa (2.20%)" : "Visa"],
@@ -9742,12 +9742,12 @@ function DailyRegisterView({
 
                       {/* Progressive Disclosure Sub-Row for Card: Terminal -> Card Network Hierarchy */}
                       {isPosSwipe && (
-                        <div className="bg-slate-50 dark:bg-[#111111] rounded-lg mt-2 p-3 flex flex-wrap items-center justify-between gap-3 text-xs transition-all duration-200 ease-out animate-fade-slide-up">
+                        <div className="bg-slate-50 dark:bg-[#121817] rounded-lg mt-2 p-3 flex flex-wrap items-center justify-between gap-3 text-xs transition-all duration-200 ease-out animate-fade-slide-up">
                           <div className="flex flex-wrap items-center gap-4">
                             {/* Level 2: Terminal Selection */}
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold text-slate-500 dark:text-slate-400">Terminal:</span>
-                              <div className="bg-white dark:bg-[#0A0A0A] p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
+                              <div className="bg-white dark:bg-[#0d1211]/95 p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
                                 {(["SAB", "AL_RAJHI", "SNB"] as const).map((term) => {
                                   const isSelected =
                                     (inv.posTerminalDevice || inv.terminal || (inv.posTerminal === "AL_RAJHI" ? "AL_RAJHI" : inv.posTerminal === "SNB" ? "SNB" : "SAB")) === term;
@@ -9772,7 +9772,7 @@ function DailyRegisterView({
                             {/* Level 3: Card Network Selection */}
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold text-slate-500 dark:text-slate-400">Card Network:</span>
-                              <div className="bg-white dark:bg-[#0A0A0A] p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
+                              <div className="bg-white dark:bg-[#0d1211]/95 p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
                                 {(["mada", "visa", "mastercard"] as const).map((net) => {
                                   const isSelected = (inv.cardNetwork || inv.network || (inv.posTerminal === "VISA_MC" ? "visa" : "mada")) === net;
                                   return (
@@ -9822,7 +9822,7 @@ function DailyRegisterView({
 
                       {/* Credit Sale Summary Sub-Row (edit via popup modal) */}
                       {isCreditSaleInv && (
-                        <div className="bg-slate-50 dark:bg-[#111111] rounded-lg mt-2 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="bg-slate-50 dark:bg-[#121817] rounded-lg mt-2 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div className="flex flex-wrap items-center gap-2 font-mono">
                             <span className="text-jct-charcoal dark:text-white font-semibold">
                               Credit Balance: SAR {fmt(inv.creditBalance ?? inv.amount)}
@@ -9860,7 +9860,7 @@ function DailyRegisterView({
 
                       {/* Conditional Sub-Row for Bank Transfer (0% Fee) with Bank Mode of Payment Selector */}
                       {inv.paymentMode === "BANK_TRANSFER" && (
-                        <div className="bg-slate-50 dark:bg-[#111111] rounded-lg mt-2 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="bg-slate-50 dark:bg-[#121817] rounded-lg mt-2 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2">
                             <span className="font-medium text-slate-500 dark:text-slate-400">
                               Mode of Payment (Bank):
@@ -9875,9 +9875,9 @@ function DailyRegisterView({
                               }
                               className="bg-transparent border border-slate-300 dark:border-[#222222] text-jct-charcoal dark:text-white rounded px-2 py-0.5 text-xs font-medium"
                             >
-                              <option value="SAB" className="bg-white dark:bg-[#0A0A0A]">🏦 SAB</option>
-                              <option value="AL_RAJHI" className="bg-white dark:bg-[#0A0A0A]">🏦 Al Rajhi</option>
-                              <option value="SNB" className="bg-white dark:bg-[#0A0A0A]">🏦 SNB</option>
+                              <option value="SAB" className="bg-white dark:bg-[#0d1211]/95">🏦 SAB</option>
+                              <option value="AL_RAJHI" className="bg-white dark:bg-[#0d1211]/95">🏦 Al Rajhi</option>
+                              <option value="SNB" className="bg-white dark:bg-[#0d1211]/95">🏦 SNB</option>
                             </select>
                           </div>
                           <span className="font-mono font-semibold text-jct-charcoal dark:text-jct-turquoise">
@@ -9888,7 +9888,7 @@ function DailyRegisterView({
 
                       {/* Conditional Sub-Row for Other Amt Recd: Inline Note / Cause Input */}
                       {isOtherRecd && (
-                        <div className="bg-slate-50 dark:bg-[#111111] rounded-lg mt-2 p-3 flex items-center gap-2.5 text-xs">
+                        <div className="bg-slate-50 dark:bg-[#121817] rounded-lg mt-2 p-3 flex items-center gap-2.5 text-xs">
                           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             Cause / Note:
                           </span>
@@ -9922,7 +9922,7 @@ function DailyRegisterView({
                 <button
                   type="button"
                   onClick={() => setWizardStep(1)}
-                  className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-black px-4 py-2 text-xs font-semibold text-jct-charcoal dark:text-jct-offwhite hover:bg-slate-50 dark:hover:bg-[#0A0A0A] shadow-sm transition-colors w-full sm:w-auto text-center"
+                  className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-black px-4 py-2 text-xs font-semibold text-jct-charcoal dark:text-jct-offwhite hover:bg-slate-50 dark:hover:bg-[#0A0A0A] shadow-sm transition-colors w-full sm:w-auto text-center"
                 >
                   ← Back
                 </button>
@@ -9962,8 +9962,8 @@ function DailyRegisterView({
               STEP 3: CREDIT & CASH SALES + MANUAL SPLIT PAYMENT ENTRY
              ────────────────────────────────────────────────────────────── */}
           {wizardStep === 3 && (
-            <div key="step-3" className="animate-fade-slide-up flex flex-col gap-6 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 sm:p-8 transition-all duration-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1F1F1F] pb-5">
+            <div key="step-3" className="animate-fade-slide-up flex flex-col gap-6 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 sm:p-8 transition-all duration-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-5">
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-jct-charcoal dark:text-white uppercase">
@@ -9973,7 +9973,7 @@ function DailyRegisterView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-4 shrink-0 transition-all duration-300">
+                <div className="flex items-center gap-3 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-4 shrink-0 transition-all duration-300">
                   <div>
                     <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                       Opening Drawer Balance
@@ -9984,7 +9984,7 @@ function DailyRegisterView({
                           type="number"
                           value={openingEditInput}
                           onChange={(e) => setOpeningEditInput(e.target.value)}
-                          className="w-28 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-sm font-semibold outline-none"
+                          className="w-28 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-sm font-semibold outline-none"
                           autoFocus
                         />
                         <button
@@ -10026,7 +10026,7 @@ function DailyRegisterView({
               {/* 2-Panel Layout */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Panel (5 cols): Streamlined Vertical Form Flow */}
-                <div className="lg:col-span-5 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col">
+                <div className="lg:col-span-5 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col">
                   <form onSubmit={handleAddStep3Receipt} className="space-y-4">
                     {/* 1. Transaction Type */}
                     <div className="space-y-1.5">
@@ -10046,13 +10046,13 @@ function DailyRegisterView({
                               | "OTHER_IN"
                           )
                         }
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-medium outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-medium outline-none"
                       >
-                        <option value="CREDIT_RECD" className="bg-white dark:bg-[#0A0A0A]">Credit Sale Amt Recd</option>
-                        <option value="CUSTOMER_ADVANCE" className="bg-white dark:bg-[#0A0A0A]">📥 Customer Advance (Pre-Paid Deposit)</option>
-                        <option value="CREDIT_SALE" className="bg-white dark:bg-[#0A0A0A]">Credit Sale (New Customer Credit)</option>
-                        <option value="LOAN_IN" className="bg-white dark:bg-[#0A0A0A]">Loan In</option>
-                        <option value="OTHER_IN" className="bg-white dark:bg-[#0A0A0A]">Other Amt Recd</option>
+                        <option value="CREDIT_RECD" className="bg-white dark:bg-[#0d1211]/95">Credit Sale Amt Recd</option>
+                        <option value="CUSTOMER_ADVANCE" className="bg-white dark:bg-[#0d1211]/95">📥 Customer Advance (Pre-Paid Deposit)</option>
+                        <option value="CREDIT_SALE" className="bg-white dark:bg-[#0d1211]/95">Credit Sale (New Customer Credit)</option>
+                        <option value="LOAN_IN" className="bg-white dark:bg-[#0d1211]/95">Loan In</option>
+                        <option value="OTHER_IN" className="bg-white dark:bg-[#0d1211]/95">Other Amt Recd</option>
                       </select>
                     </div>
 
@@ -10068,7 +10068,7 @@ function DailyRegisterView({
                           value={step3ReceiptNo}
                           onChange={(e) => handleStep3InvoiceInput(e.target.value)}
                           placeholder="Search Branch Inv # (e.g. W#JB033431, 033431)..."
-                          className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-semibold placeholder:font-sans placeholder:text-slate-400 outline-none"
+                          className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-semibold placeholder:font-sans placeholder:text-slate-400 outline-none"
                         />
 
                         {/* Clean Horizontal Row of Live Session Quick-Select Chips */}
@@ -10087,7 +10087,7 @@ function DailyRegisterView({
                                   className={`rounded-md px-2.5 py-1 font-mono text-xs transition-all ${
                                     isSelected
                                       ? "bg-jct-turquoise text-jct-charcoal font-bold shadow-sm"
-                                      : "border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-jct-offwhite font-medium hover:brightness-95"
+                                      : "border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] text-jct-charcoal dark:text-jct-offwhite font-medium hover:brightness-95"
                                   }`}
                                 >
                                   {invCode.startsWith("W#") || invCode.startsWith("#") ? invCode : `#${invCode}`}
@@ -10136,7 +10136,7 @@ function DailyRegisterView({
                               ? "Search Branch Inv # (e.g. W#JB033431, 033431)..."
                               : "Receipt # (e.g. W#JB033431, RCP-1042)..."
                           }
-                          className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-medium placeholder:font-sans placeholder:text-slate-400 outline-none"
+                          className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-medium placeholder:font-sans placeholder:text-slate-400 outline-none"
                         />
                         {step3Kind === "CREDIT_RECD" && activeErpList.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -10153,7 +10153,7 @@ function DailyRegisterView({
                                   className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition-all ${
                                     isSelected
                                       ? "bg-jct-turquoise text-jct-charcoal font-bold shadow-sm"
-                                      : "border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-jct-offwhite font-medium hover:brightness-95"
+                                      : "border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] text-jct-charcoal dark:text-jct-offwhite font-medium hover:brightness-95"
                                   }`}
                                 >
                                   {invCode.startsWith("W#") || invCode.startsWith("#") ? invCode : `#${invCode}`}
@@ -10198,7 +10198,7 @@ function DailyRegisterView({
 
                     {/* Follow-up Date Quick Buttons for Credit Sale & Customer Advance */}
                     {(step3Kind === "CREDIT_SALE" || step3Kind === "CUSTOMER_ADVANCE") && !step3SplitEnabled && (
-                      <div className="space-y-1.5 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-3">
+                      <div className="space-y-1.5 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-3">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
                             Follow-Up Reminder Date:
@@ -10231,7 +10231,7 @@ function DailyRegisterView({
                             <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1">
                               Advance Received Now (SAR)
                             </label>
-                            <div className="flex items-center overflow-hidden rounded-lg border border-cyan-400/70 bg-slate-950/95">
+                            <div className="flex items-center overflow-hidden rounded-lg border border-cyan-400/70 bg-[#090d0c]">
                               <span className="px-2 py-1 bg-cyan-500/15 border-r border-cyan-400/30 text-[10px] font-black text-cyan-300">
                                 SAR
                               </span>
@@ -10290,7 +10290,7 @@ function DailyRegisterView({
                           showLabels
                         />
                         {step3PaymentMode === "CARD" && parseFloat(step3Amount) > 0 && (
-                          <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between border-t border-slate-200 dark:border-[#1F1F1F] pt-1.5">
+                          <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between border-t border-slate-200 dark:border-white/[0.08] pt-1.5">
                             <span>Est. Card MDR Fee:</span>
                             <span className="font-bold text-amber-600 dark:text-amber-400">
                               {(() => {
@@ -10315,7 +10315,7 @@ function DailyRegisterView({
                           value={step3Amount}
                           onChange={(e) => handleStep3TotalAmountChange(e.target.value)}
                           placeholder={step3SplitEnabled ? "Total Amount (SAR)" : "Amount (SAR)"}
-                          className="flex-1 min-w-0 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-display text-base font-semibold placeholder:text-slate-400 outline-none"
+                          className="flex-1 min-w-0 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-display text-base font-semibold placeholder:text-slate-400 outline-none"
                         />
                         <button
                           type="button"
@@ -10334,7 +10334,7 @@ function DailyRegisterView({
 
                     {/* Split Payment Allocation Fields in Step 3 */}
                     {step3SplitEnabled && (
-                      <div className="space-y-2.5 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-jct-charcoal dark:text-jct-offwhite text-sm mt-2 p-3 rounded-lg">
+                      <div className="space-y-2.5 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-jct-charcoal dark:text-jct-offwhite text-sm mt-2 p-3 rounded-lg">
                         <div className="grid grid-cols-2 gap-2.5">
                           <div>
                             <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
@@ -10345,7 +10345,7 @@ function DailyRegisterView({
                               step="0.01"
                               value={step3SplitCash}
                               onChange={(e) => handleStep3SplitCashChange(e.target.value)}
-                              className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 font-mono text-sm font-semibold outline-none"
+                              className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 font-mono text-sm font-semibold outline-none"
                             />
                           </div>
                           <div>
@@ -10357,7 +10357,7 @@ function DailyRegisterView({
                               step="0.01"
                               value={step3SplitCard}
                               onChange={(e) => handleStep3SplitCardChange(e.target.value)}
-                              className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 font-mono text-sm font-semibold outline-none"
+                              className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 font-mono text-sm font-semibold outline-none"
                             />
                           </div>
                         </div>
@@ -10366,7 +10366,7 @@ function DailyRegisterView({
                           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold text-slate-500 dark:text-slate-400">Terminal:</span>
-                              <div className="bg-white dark:bg-[#0A0A0A] p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
+                              <div className="bg-white dark:bg-[#0d1211]/95 p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
                                 {(["SAB", "AL_RAJHI", "SNB"] as const).map((term) => (
                                   <button
                                     key={term}
@@ -10388,7 +10388,7 @@ function DailyRegisterView({
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold text-slate-500 dark:text-slate-400">Card Network:</span>
-                              <div className="bg-white dark:bg-[#0A0A0A] p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
+                              <div className="bg-white dark:bg-[#0d1211]/95 p-0.5 rounded-lg border border-slate-200 dark:border-[#222222] flex items-center gap-1">
                                 {(["mada", "visa"] as const).map((net) => (
                                   <button
                                     key={net}
@@ -10421,7 +10421,7 @@ function DailyRegisterView({
                             </button>
                           </div>
                           {step3SplitMethod === "POS_SWIPE" && parseFloat(step3SplitCard) > 0 && (
-                            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between border-t border-slate-200 dark:border-[#1F1F1F] pt-1.5">
+                            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between border-t border-slate-200 dark:border-white/[0.08] pt-1.5">
                               <span>Split Card MDR Fee:</span>
                               <span className="font-bold text-amber-600 dark:text-amber-400">
                                 {(() => {
@@ -10446,9 +10446,9 @@ function DailyRegisterView({
                 </div>
 
                 {/* Right Panel (7 cols): Live Table of Added Inflows, Split Sales & Reclassified Credit Sales */}
-                <div className="lg:col-span-7 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col justify-between">
+                <div className="lg:col-span-7 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#1F1F1F]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
                       <span className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
                         Recorded Credit Sales &amp; Cash Sales ({inflowEntries.length})
                       </span>
@@ -10537,7 +10537,7 @@ function DailyRegisterView({
                                     step="0.01"
                                     value={editingRowVal}
                                     onChange={(e) => setEditingRowVal(e.target.value)}
-                                    className="w-28 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-right text-sm font-semibold outline-none"
+                                    className="w-28 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-right text-sm font-semibold outline-none"
                                     autoFocus
                                   />
                                   <button
@@ -10604,8 +10604,8 @@ function DailyRegisterView({
               STEP 4: EXPENSES & SUPPLIER PURCHASES (STRICT 7 CATEGORIES + SUPPLIER SYNC)
              ────────────────────────────────────────────────────────────── */}
           {wizardStep === 4 && (
-            <div className="animate-in fade-in duration-300 ease-out flex flex-col gap-6 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 sm:p-8 transition-all duration-300">
-              <div className="flex flex-col gap-4 border-b border-slate-200 dark:border-[#1F1F1F] pb-5">
+            <div className="animate-in fade-in duration-300 ease-out flex flex-col gap-6 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 sm:p-8 transition-all duration-300">
+              <div className="flex flex-col gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-1.5">
@@ -10615,7 +10615,7 @@ function DailyRegisterView({
                       <InfoTooltip text="Select from official categories. Credit Purchases automatically sync directly into Suppliers & Payables and never deduct from today's physical Cash Drawer." />
                     </div>
                   </div>
-                  <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl px-4 py-2.5 shrink-0 transition-all duration-300">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl px-4 py-2.5 shrink-0 transition-all duration-300">
                     <span className="font-display text-base font-bold text-jct-charcoal dark:text-jct-offwhite whitespace-nowrap">
                       Total Cash Outflows (Drawer): SAR {fmt(totalPreLoggedExpenses)}
                     </span>
@@ -10653,7 +10653,7 @@ function DailyRegisterView({
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Panel (5 cols): Strict 7 Category Pills + Conditional Supplier & Due Date Inputs */}
-                <div className="lg:col-span-5 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300">
+                <div className="lg:col-span-5 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     1. Select Category (Strict 7 Categories)
                   </span>
@@ -10688,7 +10688,7 @@ function DailyRegisterView({
                                 : "bg-jct-turquoise text-jct-charcoal font-bold shadow-sm"
                               : existing
                               ? "bg-jct-yellow text-jct-charcoal font-bold"
-                              : "border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-jct-offwhite font-medium hover:brightness-95"
+                              : "border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] text-jct-charcoal dark:text-jct-offwhite font-medium hover:brightness-95"
                           }`}
                         >
                           {active && category === "Business Commission" && (
@@ -10735,7 +10735,7 @@ function DailyRegisterView({
                             className={`rounded-lg px-3 py-2 text-xs font-bold border transition ${
                               step4ReturnBillMode === "WITH_BILL"
                                 ? "bg-rose-500 text-white border-rose-500 font-black"
-                                : "bg-white dark:bg-[#111] border-slate-300 dark:border-[#1F1F1F] text-slate-600 dark:text-slate-300"
+                                : "bg-white dark:bg-[#111] border-slate-300 dark:border-white/[0.08] text-slate-600 dark:text-slate-300"
                             }`}
                           >
                             🧾 With Bill / Tax Invoice
@@ -10746,7 +10746,7 @@ function DailyRegisterView({
                             className={`rounded-lg px-3 py-2 text-xs font-bold border transition ${
                               step4ReturnBillMode === "WITHOUT_BILL"
                                 ? "bg-amber-500 text-slate-950 border-amber-400 font-black"
-                                : "bg-white dark:bg-[#111] border-slate-300 dark:border-[#1F1F1F] text-slate-600 dark:text-slate-300"
+                                : "bg-white dark:bg-[#111] border-slate-300 dark:border-white/[0.08] text-slate-600 dark:text-slate-300"
                             }`}
                           >
                             💸 Without Bill (Direct Refund Only)
@@ -10767,7 +10767,7 @@ function DailyRegisterView({
                               if (step4ReturnSearchResults.length > 0) setStep4ReturnDropdownOpen(true);
                             }}
                             placeholder="Search Inv #, Customer, or SAR amount..."
-                            className="w-full bg-white dark:bg-black border border-slate-300 dark:border-[#1F1F1F] focus:border-rose-400 rounded-lg px-3 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none"
+                            className="w-full bg-white dark:bg-black border border-slate-300 dark:border-white/[0.08] focus:border-rose-400 rounded-lg px-3 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none"
                           />
                           {step4ReturnDropdownOpen && step4ReturnSearchResults.length > 0 && (
                             <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#0D0D0D] shadow-xl">
@@ -10818,7 +10818,7 @@ function DailyRegisterView({
                             value={step4ReturnReason}
                             onChange={(e) => setStep4ReturnReason(e.target.value)}
                             placeholder='e.g. "Damaged paint tin" or "Wrong shade returned"'
-                            className="w-full bg-white dark:bg-black border border-slate-300 dark:border-[#1F1F1F] focus:border-rose-400 rounded-lg px-3 py-2 text-xs font-medium text-jct-charcoal dark:text-white outline-none"
+                            className="w-full bg-white dark:bg-black border border-slate-300 dark:border-white/[0.08] focus:border-rose-400 rounded-lg px-3 py-2 text-xs font-medium text-jct-charcoal dark:text-white outline-none"
                           />
                         </div>
                         <div>
@@ -10832,7 +10832,7 @@ function DailyRegisterView({
                               className={`rounded-lg px-3 py-2 text-xs font-bold border transition ${
                                 step4ReturnRefundMode === "CASH"
                                   ? "bg-emerald-500 text-slate-950 border-emerald-400"
-                                  : "bg-white dark:bg-[#111] border-slate-300 dark:border-[#1F1F1F] text-slate-500 dark:text-slate-300"
+                                  : "bg-white dark:bg-[#111] border-slate-300 dark:border-white/[0.08] text-slate-500 dark:text-slate-300"
                               }`}
                             >
                               💵 Cash Drawer Refund
@@ -10843,7 +10843,7 @@ function DailyRegisterView({
                               className={`rounded-lg px-3 py-2 text-xs font-bold border transition ${
                                 step4ReturnRefundMode === "BANK_TRANSFER"
                                   ? "bg-cyan-500 text-slate-950 border-cyan-400"
-                                  : "bg-white dark:bg-[#111] border-slate-300 dark:border-[#1F1F1F] text-slate-500 dark:text-slate-300"
+                                  : "bg-white dark:bg-[#111] border-slate-300 dark:border-white/[0.08] text-slate-500 dark:text-slate-300"
                               }`}
                             >
                               🏦 Bank / Card Reversal
@@ -10854,7 +10854,7 @@ function DailyRegisterView({
                           <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                             Refund Amount (SAR) *
                           </label>
-                          <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+                          <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                             <span className="px-3 py-2.5 bg-cyan-500/15 border-r border-cyan-400/30 text-xs font-black tracking-wider text-cyan-300 shrink-0">
                               SAR
                             </span>
@@ -10960,7 +10960,7 @@ function DailyRegisterView({
                                   ? pm === "CREDIT"
                                     ? "bg-amber-500 text-slate-950 border-amber-400 font-black"
                                     : "bg-jct-turquoise text-jct-charcoal border-jct-turquoise font-black"
-                                  : "bg-white/70 dark:bg-black/60 border-slate-200 dark:border-[#1F1F1F] text-slate-600 dark:text-slate-300"
+                                  : "bg-white/70 dark:bg-black/60 border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300"
                               }`}
                             >
                               {lbl}
@@ -10991,7 +10991,7 @@ function DailyRegisterView({
                           showLabels
                         />
                         {step4PaymentMode === "CARD" && parseFloat(step4Amount) > 0 && (
-                          <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between border-t border-slate-200 dark:border-[#1F1F1F] pt-1.5">
+                          <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between border-t border-slate-200 dark:border-white/[0.08] pt-1.5">
                             <span>Est. Card MDR Fee:</span>
                             <span className="font-bold text-amber-600 dark:text-amber-400">
                               {(() => {
@@ -11009,7 +11009,7 @@ function DailyRegisterView({
                       step4Category === "Credit Purchase" ||
                       step4Category === "Cash Purchase" ||
                       step4Category === "Supplier Advance") && (
-                      <div className="space-y-2.5 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-jct-charcoal dark:text-jct-offwhite text-sm p-3 rounded-lg">
+                      <div className="space-y-2.5 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-jct-charcoal dark:text-jct-offwhite text-sm p-3 rounded-lg">
                         <div>
                           <PartyDropdownSelector
                             id="step4-supplier-party"
@@ -11042,7 +11042,7 @@ function DailyRegisterView({
                           </div>
                         )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-[#1F1F1F]">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
                           <div>
                             <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                               Supplier Invoice # (Optional)
@@ -11052,7 +11052,7 @@ function DailyRegisterView({
                               value={step4SupplierInvoiceNum}
                               onChange={(e) => setStep4SupplierInvoiceNum(e.target.value)}
                               placeholder="Supplier Invoice # (e.g., INV-0992)"
-                              className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-mono font-semibold placeholder:font-sans placeholder:text-slate-400 outline-none"
+                              className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-mono font-semibold placeholder:font-sans placeholder:text-slate-400 outline-none"
                             />
                           </div>
 
@@ -11092,7 +11092,7 @@ function DailyRegisterView({
 
                     {/* Show Staff Member selector when Staff Advance or Salary is selected */}
                     {(step4Category === "Staff Advance" || step4Category === "Salary") && (
-                      <div className="space-y-2 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-jct-charcoal dark:text-jct-offwhite text-sm p-3 rounded-lg">
+                      <div className="space-y-2 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-jct-charcoal dark:text-jct-offwhite text-sm p-3 rounded-lg">
                         <div className="flex items-center justify-between">
                           <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                             Select Staff Member (Syncs to Monthly Payroll Ledger)
@@ -11105,16 +11105,16 @@ function DailyRegisterView({
                           <select
                             value={step4StaffId}
                             onChange={(e) => setStep4StaffId(e.target.value)}
-                            className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-sm font-medium outline-none"
+                            className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-sm font-medium outline-none"
                           >
                             {staffList.map((st) => (
-                              <option key={st.id} value={st.id} className="bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite">
+                              <option key={st.id} value={st.id} className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">
                                 {st.name} {st.role ? `· ${st.role}` : ""} (Base: SAR {fmt(st.baseSalary)})
                               </option>
                             ))}
                           </select>
                         ) : (
-                          <div className="text-xs text-slate-500 dark:text-slate-400 p-2 border border-dashed border-slate-300 dark:border-[#1F1F1F] rounded-lg">
+                          <div className="text-xs text-slate-500 dark:text-slate-400 p-2 border border-dashed border-slate-300 dark:border-white/[0.08] rounded-lg">
                             No active staff registered for this branch yet. You can add them in the Staff &amp; Payroll portal.
                           </div>
                         )}
@@ -11122,7 +11122,7 @@ function DailyRegisterView({
                     )}
 
                     {/* With Bill vs Without Bill Selection */}
-                    <div className="space-y-1.5 pt-1 border-t border-slate-200 dark:border-[#1F1F1F]">
+                    <div className="space-y-1.5 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
                       <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                         Bill / Receipt Verification *
                       </span>
@@ -11133,7 +11133,7 @@ function DailyRegisterView({
                           className={`rounded-lg px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                             step4BillType === "WITHOUT_BILL"
                               ? "bg-jct-turquoise text-jct-charcoal shadow-sm"
-                              : "border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] text-slate-500 hover:text-jct-charcoal dark:hover:text-white"
+                              : "border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] text-slate-500 hover:text-jct-charcoal dark:hover:text-white"
                           }`}
                         >
                           <span>📝 Without Bill</span>
@@ -11144,7 +11144,7 @@ function DailyRegisterView({
                           className={`rounded-lg px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                             step4BillType === "WITH_BILL"
                               ? "bg-jct-turquoise text-jct-charcoal shadow-sm"
-                              : "border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] text-slate-500 hover:text-jct-charcoal dark:hover:text-white"
+                              : "border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] text-slate-500 hover:text-jct-charcoal dark:hover:text-white"
                           }`}
                         >
                           <span>📄 With Bill</span>
@@ -11196,7 +11196,7 @@ function DailyRegisterView({
                             />
                           </label>
                           {step4PdfFileName && (
-                            <span className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5 bg-slate-100 dark:bg-[#111111] px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-[#1F1F1F]">
+                            <span className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5 bg-slate-100 dark:bg-[#121817] px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-white/[0.08]">
                               ✓ {step4PdfFileName}
                               <button
                                 type="button"
@@ -11215,14 +11215,14 @@ function DailyRegisterView({
                             value={step4Note}
                             onChange={(e) => setStep4Note(e.target.value)}
                             placeholder="Optional note / bill description..."
-                            className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-medium placeholder:text-slate-400 outline-none"
+                            className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-medium placeholder:text-slate-400 outline-none"
                           />
                         </div>
                       </div>
                     )}
 
                     <div className="flex flex-col sm:flex-row gap-3">
-                      <div className="flex-1 flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+                      <div className="flex-1 flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                         <span className="px-3 py-2.5 bg-cyan-500/15 border-r border-cyan-400/30 text-xs font-black tracking-wider text-cyan-300 shrink-0">
                           SAR
                         </span>
@@ -11248,9 +11248,9 @@ function DailyRegisterView({
                 </div>
 
                 {/* Right Panel (7 cols): Clean Live Table of Added Expenses */}
-                <div className="lg:col-span-7 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col justify-between">
+                <div className="lg:col-span-7 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#1F1F1F]">
+                    <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/[0.08]">
                       <span className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
                         Logged Expenses &amp; Supplier Purchases ({expenseEntries.length})
                       </span>
@@ -11379,7 +11379,7 @@ function DailyRegisterView({
                                     step="0.01"
                                     value={editingRowVal}
                                     onChange={(e) => setEditingRowVal(e.target.value)}
-                                    className="w-28 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-right text-sm font-semibold outline-none"
+                                    className="w-28 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-right text-sm font-semibold outline-none"
                                     autoFocus
                                   />
                                   <button
@@ -11487,7 +11487,7 @@ function DailyRegisterView({
                 />
 
                 {/* 1. Consolidated Settlement & Merchant Fee Header Strip */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
                     <div className="flex flex-wrap items-center gap-3">
                       <BrandLogo variant="compact" />
                       {lockedSalesSummaryDate && (
@@ -11498,7 +11498,7 @@ function DailyRegisterView({
                       <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         Audit Settlement Mode:
                       </span>
-                      <div className="inline-flex rounded-xl bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-[#1F1F1F] gap-1 print:hidden">
+                      <div className="inline-flex rounded-xl bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-white/[0.08] gap-1 print:hidden">
                         <button
                           type="button"
                           onClick={() => setBankSettlementMode("GROSS")}
@@ -11571,7 +11571,7 @@ function DailyRegisterView({
                 </div>
 
                 {/* 2. Streamlined Hero Drawer Closing Card */}
-                <div className="w-full bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 mb-2 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black print:p-6 print:mb-4 print:break-inside-avoid">
+                <div className="w-full bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 mb-2 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black print:p-6 print:mb-4 print:break-inside-avoid">
                   <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
                     <div>
                       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-jct-yellow text-jct-charcoal text-xs font-bold uppercase tracking-wider print:border print:border-black print:bg-white print:text-black print:text-xs print:font-bold print:uppercase">
@@ -11588,7 +11588,7 @@ function DailyRegisterView({
                   </div>
 
                   {/* Clean Math Formula Strip (Fully Visible) */}
-                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-[#1F1F1F] text-xs text-slate-500 dark:text-slate-400 print:text-black print:border-black">
+                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400 print:text-black print:border-black">
                     <span>Opening Float: <strong className="text-jct-charcoal dark:text-jct-offwhite print:text-black">SAR {fmt(openingBalance)}</strong></span>
                     <span className="text-jct-turquoise font-bold print:text-black">+</span>
                     <span>Inflows{cashCommissionAdjustmentsTotal > 0 ? " (Net)" : ""}: <strong className="text-jct-charcoal dark:text-jct-offwhite print:text-black">SAR {fmt(totalCashInSalesAndReceipts)}</strong></span>
@@ -11616,7 +11616,7 @@ function DailyRegisterView({
                 {/* 3. The 3 Financial Pillars Grid (Inflows · Bank/Swipes · Outflows) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-2 print:grid-cols-3 print:gap-4 print:mb-6 print:break-inside-avoid">
                   {/* Card 1: Cash Sales */}
-                  <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black">
                     <div>
                       <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider print:text-black print:text-xs print:font-bold print:uppercase">
                         Cash Sales &amp; Receipts
@@ -11639,13 +11639,13 @@ function DailyRegisterView({
                         </div>
                       )}
                     </div>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#1F1F1F] pt-2 print:text-black print:border-black">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-white/[0.08] pt-2 print:text-black print:border-black">
                       + Opening Float <strong className="text-jct-charcoal dark:text-jct-offwhite print:text-black">SAR {fmt(openingBalance)}</strong>
                     </span>
                   </div>
 
                   {/* Card 2: Bank / Card Swipes */}
-                  <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider print:text-black print:text-xs print:font-bold print:uppercase">
@@ -11685,7 +11685,7 @@ function DailyRegisterView({
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#1F1F1F] pt-2 print:text-black print:border-black">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-white/[0.08] pt-2 print:text-black print:border-black">
                       <span className="print:text-black">
                         {bankSwipeInvoices.length} Invoices settled to bank
                       </span>
@@ -11696,7 +11696,7 @@ function DailyRegisterView({
                   </div>
 
                   {/* Card 3: Cash Outflows */}
-                  <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-200 print:shadow-none print:border print:border-black print:rounded-none print:bg-white print:text-black">
                     <div>
                       <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider print:text-black print:text-xs print:font-bold print:uppercase">
                         Cash Outflows (Deducted from Drawer)
@@ -11705,7 +11705,7 @@ function DailyRegisterView({
                         SAR {fmt(totalMoneyOutDrawer)}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#1F1F1F] pt-2 print:text-black print:border-black flex flex-col gap-0.5">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-white/[0.08] pt-2 print:text-black print:border-black flex flex-col gap-0.5">
                       <span>{cashExpenseEntries.length} Cash Outflows (Expenses &amp; Commissions): SAR {fmt(totalCashOutflows)}</span>
                       {isManualPosReclassificationActive && (
                         <span className="font-bold text-amber-700 dark:text-amber-300 print:text-black">
@@ -11873,8 +11873,8 @@ function DailyRegisterView({
                 ];
                 const allOpen = topicConfigs.every((t) => expandedTopicBlocks[t.key]);
                 return (
-                  <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-2xl p-5 space-y-3 shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-[#1F1F1F]">
+                  <div className="bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] rounded-2xl p-5 space-y-3 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/[0.08]">
                       <div>
                         <h3 className="font-display font-extrabold text-sm sm:text-base text-jct-charcoal dark:text-white uppercase tracking-wide">
                           Topic-Wise Final Audit Breakdown
@@ -11904,7 +11904,7 @@ function DailyRegisterView({
                         return (
                           <div
                             key={topic.key}
-                            className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50/70 dark:bg-[#111111] overflow-hidden"
+                            className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#121817] overflow-hidden"
                           >
                             <button
                               type="button"
@@ -11934,7 +11934,7 @@ function DailyRegisterView({
                               </div>
                             </button>
                             {isOpen && (
-                              <div className="border-t border-slate-200 dark:border-[#1F1F1F] px-4 py-2.5 space-y-1.5 bg-white dark:bg-black/60 max-h-56 overflow-y-auto">
+                              <div className="border-t border-slate-200 dark:border-white/[0.08] px-4 py-2.5 space-y-1.5 bg-white dark:bg-black/60 max-h-56 overflow-y-auto">
                                 {topic.items.length === 0 ? (
                                   <div className="text-[11px] text-slate-400 py-1">
                                     No entries in this category today.
@@ -12001,8 +12001,8 @@ function DailyRegisterView({
                     BOX 1: Money In — Cash Sales & Receipts
                    ══════════════════════════════════════════════════════════ */}
                 {(expandedAuditBox === "NONE" || expandedAuditBox === "MONEY_IN") && (
-                  <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 print:shadow-none print:border-none print:p-0 print:bg-white print:text-black">
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-3.5 print:border-none print:pb-0">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 print:shadow-none print:border-none print:p-0 print:bg-white print:text-black">
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-3.5 print:border-none print:pb-0">
                       <div className="w-full">
                         <div className="flex items-center gap-1.5">
                           <h3 className="font-display text-lg font-extrabold text-jct-charcoal dark:text-jct-offwhite uppercase print:text-xl print:font-extrabold print:tracking-tight print:mt-10 print:mb-4 print:border-b print:border-slate-300 print:pb-2 print:text-black">
@@ -12040,9 +12040,9 @@ function DailyRegisterView({
                     </div>
 
                     <div className="w-full overflow-x-auto hide-scrollbar">
-                      <div className="min-w-[520px] divide-y divide-slate-200 dark:divide-[#1F1F1F] rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50/50 dark:bg-black overflow-hidden print:border print:border-slate-300 print:rounded-none print:bg-white print:divide-slate-200">
+                      <div className="min-w-[520px] divide-y divide-slate-200 dark:divide-[#1F1F1F] rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-black overflow-hidden print:border print:border-slate-300 print:rounded-none print:bg-white print:divide-slate-200">
                       {/* Opening Float Row */}
-                      <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-[#111111] print:flex print:justify-between print:py-2 print:border-b print:border-slate-200 print:text-sm print:text-black print:bg-white print:break-inside-avoid">
+                      <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-[#121817] print:flex print:justify-between print:py-2 print:border-b print:border-slate-200 print:text-sm print:text-black print:bg-white print:break-inside-avoid">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400 w-16 shrink-0 print:text-black print:font-bold print:w-20">
                             FLOAT
@@ -12124,7 +12124,7 @@ function DailyRegisterView({
                                     handleSetInvoiceOtherNote(inv.invoiceNo, e.target.value)
                                   }
                                   placeholder="Note / Cause..."
-                                  className="w-40 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-xs placeholder:text-slate-400 outline-none"
+                                  className="w-40 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1 text-xs placeholder:text-slate-400 outline-none"
                                 />
                                 {!isSplitRow && (
                                   <button
@@ -12152,7 +12152,7 @@ function DailyRegisterView({
                                     step="0.01"
                                     value={editingRowVal}
                                     onChange={(e) => setEditingRowVal(e.target.value)}
-                                    className="w-24 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
+                                    className="w-24 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
                                     autoFocus
                                   />
                                   <button
@@ -12306,7 +12306,7 @@ function DailyRegisterView({
                                     step="0.01"
                                     value={editingRowVal}
                                     onChange={(e) => setEditingRowVal(e.target.value)}
-                                    className="w-24 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
+                                    className="w-24 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
                                     autoFocus
                                   />
                                   <button
@@ -12378,14 +12378,14 @@ function DailyRegisterView({
                         placeholder="Invoice # (e.g., #30089)"
                         value={missingInflowInvNo}
                         onChange={(e) => setMissingInflowInvNo(e.target.value)}
-                        className="w-32 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-mono font-semibold placeholder:font-sans placeholder:text-slate-400 outline-none"
+                        className="w-32 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-mono font-semibold placeholder:font-sans placeholder:text-slate-400 outline-none"
                       />
                       <input
                         type="text"
                         value={missingInflowTitle}
                         onChange={(e) => setMissingInflowTitle(e.target.value)}
                         placeholder="Missing receipt or customer name..."
-                        className="flex-1 min-w-[140px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-semibold placeholder:text-slate-400 outline-none"
+                        className="flex-1 min-w-[140px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-semibold placeholder:text-slate-400 outline-none"
                       />
                       <CascadingPaymentSelector
                         idPrefix="missing-inflow"
@@ -12402,7 +12402,7 @@ function DailyRegisterView({
                         value={missingInflowAmt}
                         onChange={(e) => setMissingInflowAmt(e.target.value)}
                         placeholder="SAR"
-                        className="w-24 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold placeholder:text-slate-400 outline-none"
+                        className="w-24 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold placeholder:text-slate-400 outline-none"
                       />
                       <button
                         type="submit"
@@ -12423,8 +12423,8 @@ function DailyRegisterView({
                         BOX 2: Shop Expenses & Supplier Purchases
                        ══════════════════════════════════════════════════════ */}
                     {(expandedAuditBox === "NONE" || expandedAuditBox === "EXPENSES") && (
-                      <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 print:shadow-none print:border-none print:p-0 print:bg-white print:text-black">
-                        <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-3.5 print:border-none print:pb-0">
+                      <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 print:shadow-none print:border-none print:p-0 print:bg-white print:text-black">
+                        <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-3.5 print:border-none print:pb-0">
                           <div className="w-full">
                             <div className="flex items-center gap-1.5">
                               <h3 className="font-display text-lg font-extrabold text-jct-charcoal dark:text-jct-offwhite uppercase print:text-xl print:font-extrabold print:tracking-tight print:mt-10 print:mb-4 print:border-b print:border-slate-300 print:pb-2 print:text-black">
@@ -12498,7 +12498,7 @@ function DailyRegisterView({
                     )}
 
                     <div className="w-full overflow-x-auto hide-scrollbar">
-                      <div className="min-w-[520px] divide-y divide-slate-200 dark:divide-[#1F1F1F] rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50/50 dark:bg-black overflow-hidden print:border print:border-slate-300 print:rounded-none print:bg-white print:divide-slate-200">
+                      <div className="min-w-[520px] divide-y divide-slate-200 dark:divide-[#1F1F1F] rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-black overflow-hidden print:border print:border-slate-300 print:rounded-none print:bg-white print:divide-slate-200">
                       {expenseEntries.map((entry) => {
                         const isEditing = editingRowId === entry.id;
                         const pmBadge = formatPaymentModeBadge(entry.paymentMode);
@@ -12597,10 +12597,10 @@ function DailyRegisterView({
                                       )
                                     );
                                   }}
-                                  className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-xs font-bold outline-none"
+                                  className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-xs font-bold outline-none"
                                 >
                                   {STRICT_EXPENSE_CATEGORIES.map((c) => (
-                                    <option key={c} value={c} className="bg-white dark:bg-[#0A0A0A]">
+                                    <option key={c} value={c} className="bg-white dark:bg-[#0d1211]/95">
                                       {c}
                                     </option>
                                   ))}
@@ -12619,7 +12619,7 @@ function DailyRegisterView({
                                         )
                                       );
                                     }}
-                                    className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-xs font-bold outline-none"
+                                    className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-xs font-bold outline-none"
                                   />
                                 )}
                               </div>
@@ -12633,7 +12633,7 @@ function DailyRegisterView({
                                     step="0.01"
                                     value={editingRowVal}
                                     onChange={(e) => setEditingRowVal(e.target.value)}
-                                    className="w-24 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
+                                    className="w-24 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
                                     autoFocus
                                   />
                                   <button
@@ -12705,10 +12705,10 @@ function DailyRegisterView({
                         onChange={(e) =>
                           setMissingExpenseCat(e.target.value as StrictExpenseCategory)
                         }
-                        className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold outline-none"
+                        className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold outline-none"
                       >
                         {STRICT_EXPENSE_CATEGORIES.map((c) => (
-                          <option key={c} value={c} className="bg-white dark:bg-[#0A0A0A]">
+                          <option key={c} value={c} className="bg-white dark:bg-[#0d1211]/95">
                             {c === "Purchase" ? "🛒 Purchase" : c}
                           </option>
                         ))}
@@ -12732,14 +12732,14 @@ function DailyRegisterView({
                             ? "Supplier Name (e.g. Jotun)..."
                             : "Note / Details..."
                         }
-                        className="flex-1 min-w-[140px] bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-semibold placeholder:text-slate-400 outline-none"
+                        className="flex-1 min-w-[140px] bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-semibold placeholder:text-slate-400 outline-none"
                       />
                       {missingExpenseCat === "Credit Purchase" && (
                         <input
                           type="date"
                           value={missingExpenseDueDate}
                           onChange={(e) => setMissingExpenseDueDate(e.target.value)}
-                          className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-2 text-xs font-bold outline-none"
+                          className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-2 text-xs font-bold outline-none"
                         />
                       )}
                       <input
@@ -12748,7 +12748,7 @@ function DailyRegisterView({
                         value={missingExpenseAmt}
                         onChange={(e) => setMissingExpenseAmt(e.target.value)}
                         placeholder="SAR"
-                        className="w-24 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold placeholder:text-slate-400 outline-none"
+                        className="w-24 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold placeholder:text-slate-400 outline-none"
                       />
                       <button
                         type="submit"
@@ -12764,8 +12764,8 @@ function DailyRegisterView({
                     BOX 3: Bank / POS Transfers (mada · SAB / mada · Al Rajhi / Visa-MC / Bank)
                    ══════════════════════════════════════════════════════ */}
                 {(expandedAuditBox === "NONE" || expandedAuditBox === "BANK_POS") && (
-                  <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 print:shadow-none print:border-none print:p-0 print:bg-white print:text-black print:break-before-page">
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-3.5 print:border-none print:pb-0">
+                  <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 print:shadow-none print:border-none print:p-0 print:bg-white print:text-black print:break-before-page">
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-3.5 print:border-none print:pb-0">
                       <div className="w-full">
                         <div className="flex items-center gap-1.5">
                           <h3 className="font-display text-lg font-extrabold text-jct-charcoal dark:text-jct-offwhite uppercase print:text-xl print:font-extrabold print:tracking-tight print:mt-10 print:mb-4 print:border-b print:border-slate-300 print:pb-2 print:text-black">
@@ -12811,7 +12811,7 @@ function DailyRegisterView({
                     </div>
 
                     <div className="w-full overflow-x-auto hide-scrollbar">
-                      <div className="min-w-[520px] divide-y divide-slate-200 dark:divide-[#1F1F1F] rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50/50 dark:bg-black overflow-hidden print:border print:border-slate-300 print:rounded-none print:bg-white print:divide-slate-200">
+                      <div className="min-w-[520px] divide-y divide-slate-200 dark:divide-[#1F1F1F] rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-black overflow-hidden print:border print:border-slate-300 print:rounded-none print:bg-white print:divide-slate-200">
                       {bankSwipeInvoices.map((inv) => {
                         const isSplitRow = inv.paymentMode === "SPLIT";
                         const bankGross = calcInvoiceBankGrossPortion(inv);
@@ -12839,7 +12839,7 @@ function DailyRegisterView({
                         return (
                           <div
                             key={inv.internalId || inv.id || `bank-${inv.invoiceNo}`}
-                            className={`flex flex-col gap-2.5 px-4 py-3 transition border-b border-slate-200/60 dark:border-[#1F1F1F]/60 last:border-b-0 print:flex print:flex-row print:justify-between print:py-2 print:border-b print:border-slate-200 print:text-sm print:text-black print:bg-white print:break-inside-avoid ${
+                            className={`flex flex-col gap-2.5 px-4 py-3 transition border-b border-slate-200/60 dark:border-white/[0.08]/60 last:border-b-0 print:flex print:flex-row print:justify-between print:py-2 print:border-b print:border-slate-200 print:text-sm print:text-black print:bg-white print:break-inside-avoid ${
                               inv.isReturned
                                 ? "bg-rose-500/10 opacity-75"
                                 : "hover:bg-slate-100/70 dark:hover:bg-[#111111]"
@@ -12899,7 +12899,7 @@ function DailyRegisterView({
                               {/* Action Area: Interactive Terminal Switcher & Amount / Edit Controls */}
                               <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 print:hidden">
                                 {!inv.isReturned && (
-                                  <div className="inline-flex flex-wrap rounded-lg bg-white dark:bg-[#0A0A0A] p-0.5 border border-slate-200 dark:border-[#1F1F1F] gap-0.5 shadow-sm">
+                                  <div className="inline-flex flex-wrap rounded-lg bg-white dark:bg-[#0d1211]/95 p-0.5 border border-slate-200 dark:border-white/[0.08] gap-0.5 shadow-sm">
                                     {(["SAB", "AL_RAJHI", "SNB", "VISA_MC"] as PosTerminalBank[]).map(
                                       (term) => (
                                         <button
@@ -12958,7 +12958,7 @@ function DailyRegisterView({
                                       step="0.01"
                                       value={editingRowVal}
                                       onChange={(e) => setEditingRowVal(e.target.value)}
-                                      className="w-24 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
+                                      className="w-24 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2 py-1 text-right text-xs font-extrabold outline-none"
                                       autoFocus
                                     />
                                     <button
@@ -13167,7 +13167,7 @@ function DailyRegisterView({
 
                             {/* Detailed SAMA & ZATCA Fee Breakdown when Audit Details are Expanded */}
                             {showExpandedFeeBreakdown && !inv.isReturned && (
-                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-3 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-300 print:hidden">
+                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-3 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-300 print:hidden">
                                 <span className="text-slate-500 dark:text-slate-400">
                                   {isBankTransferRow
                                     ? "0% Direct Bank Transfer"
@@ -13452,7 +13452,7 @@ function DailyRegisterView({
       )}
 
       {/* 4. Clean Footer Bar */}
-          <div className="sticky bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
+          <div className="sticky bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
             <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
               <span className="inline-flex h-2 w-2 rounded-full bg-jct-turquoise" />
               <span>Ready to lock register for {getBranchBadgeInfo(branchId).name} · {activeSessionDate}</span>
@@ -13803,7 +13803,7 @@ function DailyRegisterView({
       {trackingMode === "datasheet" && (
         <div key="mode-datasheet" className="relative z-10 w-full animate-fade-slide-up px-4 sm:px-6 py-6 flex flex-col gap-5">
           {/* 1. Official Sheet Header Bar */}
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -13824,7 +13824,7 @@ function DailyRegisterView({
                 <button
                   type="button"
                   onClick={() => setTrackingMode("hub")}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] hover:brightness-95 px-3.5 py-2.5 text-xs font-bold text-jct-charcoal dark:text-jct-offwhite transition whitespace-nowrap"
+                  className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] hover:brightness-95 px-3.5 py-2.5 text-xs font-bold text-jct-charcoal dark:text-jct-offwhite transition whitespace-nowrap"
                 >
                   <ArrowLeft size={14} />
                   <span>← Back to Daily Hub</span>
@@ -13871,16 +13871,16 @@ function DailyRegisterView({
             </div>
 
             {/* Live Executive Strip inside Header */}
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#1F1F1F] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-              <div className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-3.5 py-2">
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-3.5 py-2">
                 <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400">DATE &amp; BRANCH</span>
                 <span className="font-mono font-extrabold text-jct-charcoal dark:text-jct-offwhite">{activeSessionDate} · Jubail Main</span>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-3.5 py-2">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-3.5 py-2">
                 <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400">AMT CASH SALE</span>
                 <span className="font-display font-extrabold text-jct-charcoal dark:text-jct-offwhite">SAR {fmt(dsCashSaleTotal)}</span>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-3.5 py-2">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-3.5 py-2">
                 <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400">CREDIT INV. AMOUNT</span>
                 <span className="font-display font-extrabold text-jct-charcoal dark:text-jct-offwhite">SAR {fmt(dsCreditInvTotal)}</span>
               </div>
@@ -13888,7 +13888,7 @@ function DailyRegisterView({
                 <span className="block text-[10px] font-extrabold">TOTAL AMT (INFLOWS)</span>
                 <span className="font-display text-sm font-black">SAR {fmt(dsTotalAmt)}</span>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-3.5 py-2">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-3.5 py-2">
                 <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400">TO BANK (✓ VERIFIED)</span>
                 <span className="font-display font-extrabold text-jct-charcoal dark:text-jct-offwhite">SAR {fmt(dsToBankTotal)}</span>
               </div>
@@ -13900,8 +13900,8 @@ function DailyRegisterView({
           </div>
 
           {/* Drag & Drop CSV Upload Component in Classic Data Entry */}
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-5 transition-all duration-300">
-            <label className="flex w-full cursor-pointer flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-[#1F1F1F] hover:border-jct-turquoise bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-[#111111] px-6 py-5 transition-colors">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-5 transition-all duration-300">
+            <label className="flex w-full cursor-pointer flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/[0.08] hover:border-jct-turquoise bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-[#111111] px-6 py-5 transition-colors">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-jct-turquoise/20 text-jct-charcoal dark:text-jct-turquoise border border-jct-turquoise/40">
                   <UploadCloud size={24} />
@@ -13941,7 +13941,7 @@ function DailyRegisterView({
             className={
               isDatasheetFullscreen
                 ? "fixed inset-0 z-[100] bg-[#0A0A0A]/95 backdrop-blur-xl p-4 md:p-8 flex flex-col h-screen w-screen overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-slate-200"
-                : "bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl overflow-hidden flex flex-col"
+                : "bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden flex flex-col"
             }
           >
             {isDatasheetFullscreen && (
@@ -13958,7 +13958,7 @@ function DailyRegisterView({
             )}
             {/* Control Bar: Expand */}
             {!isDatasheetFullscreen && (
-              <div className="flex items-center justify-end p-3.5 border-b border-slate-200 dark:border-[#1F1F1F] bg-slate-50/50 dark:bg-[#0E0E0E] print:hidden">
+              <div className="flex items-center justify-end p-3.5 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#0E0E0E] print:hidden">
                 <button
                   type="button"
                   onClick={() => setIsDatasheetFullscreen(true)}
@@ -13974,8 +13974,8 @@ function DailyRegisterView({
               ref={datasheetTableRef}
               className={`w-full overflow-x-auto [&::-webkit-scrollbar]:h-3 [&::-webkit-scrollbar-track]:bg-slate-800 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-jct-turquoise/80 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-jct-turquoise pb-4 ${isDatasheetFullscreen ? "flex-1 overflow-y-auto" : "max-h-[68vh] overflow-y-auto"}`}>
               <table className="w-full min-w-[1200px] border-collapse text-xs font-mono">
-                <thead className="sticky top-0 z-20 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#111111] shadow-sm">
-                  <tr className="border-b border-slate-200 dark:border-[#1F1F1F] divide-x divide-slate-200 dark:divide-[#1F1F1F]">
+                <thead className="sticky top-0 z-20 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#121817] shadow-sm">
+                  <tr className="border-b border-slate-200 dark:border-white/[0.08] divide-x divide-slate-200 dark:divide-[#1F1F1F]">
                     <th className="px-2.5 py-3 text-center w-9">#</th>
                     <th className="px-3 py-3 text-left min-w-[96px]">1. BRANCH INV NO.</th>
                     <th className="px-3 py-3 text-right min-w-[115px]">2. AMT CASH SALE</th>
@@ -14035,7 +14035,7 @@ function DailyRegisterView({
                         className="border-b border-slate-100 dark:border-[#1A1A1A] hover:bg-slate-50/70 dark:hover:bg-[#111111] transition-colors"
                       >
                         {/* Row Index */}
-                        <td className="px-2 py-1.5 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#111111]">
+                        <td className="px-2 py-1.5 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#121817]">
                           {rIdx + 1}
                         </td>
 
@@ -14327,7 +14327,7 @@ function DailyRegisterView({
                               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[10px] font-black transition ${
                                 row.toBankChecked && numCell(row.toBankAmt) > 0
                                   ? "border-jct-turquoise bg-jct-turquoise text-black"
-                                  : "border-slate-300 dark:border-[#1F1F1F] bg-transparent text-slate-400"
+                                  : "border-slate-300 dark:border-white/[0.08] bg-transparent text-slate-400"
                               }`}
                             >
                               ✓
@@ -14405,7 +14405,7 @@ function DailyRegisterView({
                 </tbody>
 
                 {/* Sticky Footer Row — Live Column Totals, TOTAL AMT (44,909.00) & CLOSING BALANCE (4,500.00) */}
-                <tfoot className="sticky bottom-0 z-20 bg-slate-50 dark:bg-[#111111] border-t-2 border-slate-300 dark:border-[#1F1F1F] text-xs font-mono font-black text-jct-charcoal dark:text-jct-offwhite shadow-sm">
+                <tfoot className="sticky bottom-0 z-20 bg-slate-50 dark:bg-[#121817] border-t-2 border-slate-300 dark:border-white/[0.08] text-xs font-mono font-black text-jct-charcoal dark:text-jct-offwhite shadow-sm">
                   <tr className="divide-x divide-slate-200 dark:divide-[#1F1F1F]">
                     <td className="px-2 py-3.5 text-center">∑</td>
                     <td className="px-3 py-3.5 text-left">
@@ -14475,7 +14475,7 @@ function DailyRegisterView({
       {overwriteConfirmState && (
         <ModalPortal isOpen={Boolean(overwriteConfirmState)}>
           <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-2xl border border-amber-500/50 bg-white dark:bg-[#0A0A0A] p-6 shadow-2xl text-jct-charcoal dark:text-jct-offwhite space-y-4">
+            <div className="w-full max-w-md rounded-2xl border border-amber-500/50 bg-white dark:bg-[#0d1211]/95 p-6 shadow-2xl text-jct-charcoal dark:text-jct-offwhite space-y-4">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-500 text-lg font-black">
                   ⚠️
@@ -14527,14 +14527,14 @@ function DailyRegisterView({
       {previewBillUrl && (
         <ModalPortal isOpen={Boolean(previewBillUrl)}>
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 backdrop-blur-md transition-opacity duration-200 p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060908]/80 backdrop-blur-md transition-opacity duration-200 p-4"
             onClick={() => setPreviewBillUrl(null)}
           >
             <div
-              className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] shadow-2xl overflow-hidden text-jct-charcoal dark:text-jct-offwhite animate-modal-scale-in"
+              className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 shadow-2xl overflow-hidden text-jct-charcoal dark:text-jct-offwhite animate-modal-scale-in"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-[#1F1F1F]">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.08]">
                 <span className="text-sm font-black uppercase tracking-wider text-jct-turquoise">
                   📎 Attached Bill / Receipt Preview
                 </span>
@@ -14550,7 +14550,7 @@ function DailyRegisterView({
                   <button
                     type="button"
                     onClick={() => setPreviewBillUrl(null)}
-                    className="rounded-lg bg-slate-100 dark:bg-[#111111] px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-white"
+                    className="rounded-lg bg-slate-100 dark:bg-[#121817] px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-white"
                   >
                     ✕ Close
                   </button>
@@ -14561,7 +14561,7 @@ function DailyRegisterView({
                   <iframe
                     src={previewBillUrl}
                     title="Bill PDF Preview"
-                    className="w-full h-[65vh] rounded-lg border border-slate-200 dark:border-[#1F1F1F]"
+                    className="w-full h-[65vh] rounded-lg border border-slate-200 dark:border-white/[0.08]"
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -14800,15 +14800,15 @@ function CreditRadarView({
       {editingCustomer && (
         <ModalPortal isOpen={Boolean(editingCustomer)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-[#0A0A0A] shadow-2xl border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 text-jct-charcoal dark:text-jct-offwhite my-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-4">
+            <div className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 text-jct-charcoal dark:text-jct-offwhite my-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3 mb-4">
               <h3 className="font-display text-lg font-extrabold text-jct-charcoal dark:text-jct-offwhite">
                 ✏️ Edit Credit Account
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingCustomer(null)}
-                className="rounded-lg bg-slate-100 dark:bg-[#111111] px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                className="rounded-lg bg-slate-100 dark:bg-[#121817] px-2.5 py-1 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
               >
                 ✕
               </button>
@@ -14823,7 +14823,7 @@ function CreditRadarView({
                   required
                   value={editCustName}
                   onChange={(e) => setEditCustName(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-semibold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-semibold outline-none"
                 />
               </div>
               <div>
@@ -14836,7 +14836,7 @@ function CreditRadarView({
                   required
                   value={editCustAmount}
                   onChange={(e) => setEditCustAmount(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-base font-extrabold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-base font-extrabold outline-none"
                 />
               </div>
               <div>
@@ -14847,14 +14847,14 @@ function CreditRadarView({
                   type="date"
                   value={editCustDate}
                   onChange={(e) => setEditCustDate(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-bold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-bold outline-none"
                 />
               </div>
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditingCustomer(null)}
-                  className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                  className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                 >
                   Cancel
                 </button>
@@ -14872,7 +14872,7 @@ function CreditRadarView({
       )}
 
       {/* Prominent Top Banner: Upcoming Follow-Up Reminders */}
-      <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 shrink-0">
+      <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-jct-yellow text-jct-charcoal shadow-sm">
@@ -14905,7 +14905,7 @@ function CreditRadarView({
                     ? "bg-jct-turquoise text-jct-charcoal font-bold shadow-sm"
                     : c.syncedFromRegister
                     ? "bg-jct-yellow text-jct-charcoal font-bold hover:brightness-95"
-                    : "border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-jct-offwhite font-bold hover:brightness-95"
+                    : "border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] text-jct-charcoal dark:text-jct-offwhite font-bold hover:brightness-95"
                 }`}
               >
                 <span>
@@ -14928,7 +14928,7 @@ function CreditRadarView({
           {/* New Credit Issue Box */}
           <form
             onSubmit={handleCreateCredit}
-            className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 shrink-0"
+            className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 shrink-0"
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display font-extrabold text-lg text-jct-charcoal dark:text-jct-offwhite flex items-center gap-2">
@@ -14956,7 +14956,7 @@ function CreditRadarView({
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
                 placeholder="Amount (SAR)"
-                className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-bold text-sm outline-none"
+                className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-bold text-sm outline-none"
               />
               <input
                 type="text"
@@ -14964,7 +14964,7 @@ function CreditRadarView({
                 onChange={(e) => setReceiptInput(e.target.value)}
                 autoComplete="off"
                 placeholder="Invoice # (e.g. #30064)"
-                className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-medium text-sm outline-none"
+                className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-medium text-sm outline-none"
               />
               <input
                 type="text"
@@ -14972,7 +14972,7 @@ function CreditRadarView({
                 onChange={(e) => setNotesInput(e.target.value)}
                 autoComplete="off"
                 placeholder="Description / Notes (optional)"
-                className="flex-[1.5] min-w-[160px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-medium text-sm outline-none"
+                className="flex-[1.5] min-w-[160px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-medium text-sm outline-none"
               />
               <QuickFollowUpPicker
                 value={dueDateInput}
@@ -14989,7 +14989,7 @@ function CreditRadarView({
 
           {/* Customer Advances Held (Pre-Paid Deposits) */}
           {customerAdvances.length > 0 && (
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-emerald-500/40 rounded-xl p-5 shrink-0 space-y-3">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-emerald-500/40 rounded-xl p-5 shrink-0 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 text-xs font-extrabold">
@@ -15015,7 +15015,7 @@ function CreditRadarView({
                           {adv.branchInvNo}
                         </span>
                       )}
-                      <span className="rounded-full bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] px-2 py-0.5 text-[10px] font-bold">
+                      <span className="rounded-full bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-bold">
                         {adv.paymentMode}
                       </span>
                       <FollowUpStatusBadge followUpDate={adv.followUpDate} compact />
@@ -15038,7 +15038,7 @@ function CreditRadarView({
                             value={adjustAmountInput}
                             onChange={(e) => setAdjustAmountInput(e.target.value)}
                             placeholder="Deduct SAR"
-                            className="w-24 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-2 py-1 font-mono text-xs font-bold outline-none"
+                            className="w-24 rounded-md border border-slate-300 dark:border-white/[0.08] bg-transparent px-2 py-1 font-mono text-xs font-bold outline-none"
                           />
                           <button
                             type="button"
@@ -15085,7 +15085,7 @@ function CreditRadarView({
           <div className="flex-1 overflow-y-auto space-y-3 pr-2">
             <h2 className="font-display font-extrabold text-lg mb-4 text-jct-charcoal dark:text-jct-offwhite flex items-center justify-between">
               Pending Collections &amp; Follow-up Radar
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] px-2 py-1 rounded-md">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] px-2 py-1 rounded-md">
                 {sortedCustomers.length} Bills
               </span>
             </h2>
@@ -15102,10 +15102,10 @@ function CreditRadarView({
                 <div
                   key={c.id}
                   onClick={() => setActiveId(c.id)}
-                  className={`cursor-pointer w-full text-left flex flex-col sm:flex-row sm:items-center justify-between p-6 bg-white dark:bg-[#0A0A0A] shadow-sm border rounded-xl transition-all gap-4 ${
+                  className={`cursor-pointer w-full text-left flex flex-col sm:flex-row sm:items-center justify-between p-6 bg-white dark:bg-[#0d1211]/95 shadow-sm border rounded-xl transition-all gap-4 ${
                     active?.id === c.id
                       ? "border-jct-turquoise ring-1 ring-jct-turquoise"
-                      : "border-slate-200 dark:border-[#1F1F1F] hover:border-slate-300 dark:hover:border-slate-500"
+                      : "border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-slate-500"
                   }`}
                 >
                   <div className="flex items-center gap-4">
@@ -15113,7 +15113,7 @@ function CreditRadarView({
                       className={`h-12 w-12 rounded-full flex items-center justify-center font-display font-extrabold text-xl shadow-sm shrink-0 ${
                         active?.id === c.id
                           ? "bg-jct-turquoise text-jct-charcoal"
-                          : "bg-slate-100 dark:bg-[#111111] text-jct-charcoal dark:text-jct-offwhite"
+                          : "bg-slate-100 dark:bg-[#121817] text-jct-charcoal dark:text-jct-offwhite"
                       }`}
                     >
                       {c.name.charAt(0)}
@@ -15140,7 +15140,7 @@ function CreditRadarView({
                       <div className="mt-1.5 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
                         <FollowUpStatusBadge followUpDate={remDate} />
                         {billDateLabel && (
-                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#262626] text-slate-600 dark:text-slate-300 font-mono font-bold px-2 py-0.5 text-[10px]">
+                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-[#262626] text-slate-600 dark:text-slate-300 font-mono font-bold px-2 py-0.5 text-[10px]">
                             📅 {billDateLabel}
                           </span>
                         )}
@@ -15148,7 +15148,7 @@ function CreditRadarView({
                           Inv {invBadge}
                         </span>
                         {c.originalSaleAmount !== undefined && c.originalSaleAmount > 0 && (
-                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#262626] text-slate-600 dark:text-slate-300 font-mono font-semibold px-2 py-0.5 text-[10px]">
+                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-[#262626] text-slate-600 dark:text-slate-300 font-mono font-semibold px-2 py-0.5 text-[10px]">
                             Bill Amt: SAR {fmt(c.originalSaleAmount)}
                           </span>
                         )}
@@ -15182,7 +15182,7 @@ function CreditRadarView({
                         </span>
                       )}
                       {c.status === "on_track" && (
-                        <span className="px-2.5 py-1 bg-slate-100 text-slate-500 dark:bg-[#111111] dark:text-slate-400 rounded-md text-[10px] font-extrabold uppercase tracking-wide shrink-0">
+                        <span className="px-2.5 py-1 bg-slate-100 text-slate-500 dark:bg-[#121817] dark:text-slate-400 rounded-md text-[10px] font-extrabold uppercase tracking-wide shrink-0">
                           On Track
                         </span>
                       )}
@@ -15318,7 +15318,7 @@ function CreditRadarView({
 
             {/* Unified Credit Purchase Payments (Supplier Obligations) */}
             {supplierBills.filter((b) => b.category === "Credit Purchase" && b.amount > 0 && b.paymentMode !== "SETTLED").length > 0 && (
-              <div className="pt-4 mt-4 border-t border-slate-200 dark:border-[#1F1F1F] space-y-2.5">
+              <div className="pt-4 mt-4 border-t border-slate-200 dark:border-white/[0.08] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <h3 className="font-display font-extrabold text-sm text-purple-600 dark:text-purple-400 uppercase tracking-wider">
                     🏢 Credit Purchase Payments (Supplier Payables)
@@ -15359,8 +15359,8 @@ function CreditRadarView({
 
         {/* Right Column: Contractor Intelligence */}
         {active && (
-          <div className="w-full lg:flex-[1.5] flex flex-col bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl overflow-hidden">
-            <div className="p-6 border-b border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111]">
+          <div className="w-full lg:flex-[1.5] flex flex-col bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
+            <div className="p-6 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817]">
               <div className="flex items-center gap-5 mb-6">
                 <div className="h-16 w-16 rounded-2xl flex items-center justify-center font-display font-extrabold text-3xl text-jct-charcoal shadow-sm bg-jct-turquoise shrink-0">
                   {active.name.charAt(0)}
@@ -15376,7 +15376,7 @@ function CreditRadarView({
                 </div>
               </div>
 
-              <div className="p-6 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl flex items-center justify-between gap-4">
+              <div className="p-6 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                     Bill Remaining Balance
@@ -15412,7 +15412,7 @@ function CreditRadarView({
                   Historical Reliability
                 </h3>
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-center">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-center">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                       Avg. Payment
                     </p>
@@ -15420,7 +15420,7 @@ function CreditRadarView({
                       {active.avgPaymentTime}
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-center">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-center">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                       Risk Level
                     </p>
@@ -15436,7 +15436,7 @@ function CreditRadarView({
                       {active.riskLevel}
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-center">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-center">
                     <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                       Cleared Invs
                     </p>
@@ -15478,7 +15478,7 @@ function CreditRadarView({
                           <AlertTriangle size={12} strokeWidth={3} />
                         )}
                       </div>
-                      <div className="flex-1 bg-slate-50 dark:bg-[#111111] rounded-xl p-4 border border-slate-200 dark:border-[#1F1F1F] flex items-center justify-between shadow-sm">
+                      <div className="flex-1 bg-slate-50 dark:bg-[#121817] rounded-xl p-4 border border-slate-200 dark:border-white/[0.08] flex items-center justify-between shadow-sm">
                         <div>
                           <p className="font-bold text-sm text-jct-charcoal dark:text-jct-offwhite">{h.id}</p>
                           <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wide">
@@ -15855,7 +15855,7 @@ function SupplierHubView({
   return (
     <div className="flex flex-1 flex-col p-6 sm:p-8 space-y-6">
       {/* Sub-Navigation: Invoice Vault vs Brand Payables */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1F1F1F] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-4">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -15863,7 +15863,7 @@ function SupplierHubView({
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
               supplierHubTab === "vault"
                 ? "bg-jct-turquoise text-jct-charcoal shadow-sm"
-                : "text-slate-600 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-white bg-slate-100 dark:bg-[#111111]"
+                : "text-slate-600 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-white bg-slate-100 dark:bg-[#121817]"
             }`}
           >
             <FolderArchive size={16} />
@@ -15878,7 +15878,7 @@ function SupplierHubView({
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
               supplierHubTab === "payables"
                 ? "bg-jct-turquoise text-jct-charcoal shadow-sm"
-                : "text-slate-600 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-white bg-slate-100 dark:bg-[#111111]"
+                : "text-slate-600 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-white bg-slate-100 dark:bg-[#121817]"
             }`}
           >
             <Package size={16} />
@@ -15892,7 +15892,7 @@ function SupplierHubView({
       </div>
 
       {/* Live Search & Filter Bar (Synced across Purchase History & Brand Payables) */}
-      <div className="bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[240px]">
           <input
             type="text"
@@ -15900,7 +15900,7 @@ function SupplierHubView({
             onChange={(e) => setSupplierSearchQuery(e.target.value)}
             autoComplete="off"
             placeholder="🔍 Search supplier, invoice no, date, or amount..."
-            className="w-full px-3.5 py-2 pr-9 rounded-lg border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#111111] text-sm text-jct-charcoal dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-jct-turquoise"
+            className="w-full px-3.5 py-2 pr-9 rounded-lg border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#121817] text-sm text-jct-charcoal dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-jct-turquoise"
           />
           {supplierSearchQuery && (
             <button
@@ -15930,7 +15930,7 @@ function SupplierHubView({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                 supplierStatusFilter === pill.key
                   ? "bg-jct-turquoise text-jct-charcoal border-jct-turquoise shadow-sm"
-                  : "bg-slate-50 dark:bg-[#111111] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#262626] hover:border-jct-turquoise/60"
+                  : "bg-slate-50 dark:bg-[#121817] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#262626] hover:border-jct-turquoise/60"
               }`}
             >
               {pill.label}
@@ -15949,8 +15949,8 @@ function SupplierHubView({
       {editingBill && (
         <ModalPortal isOpen={Boolean(editingBill)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-jct-yellow/40 dark:border-jct-yellow/50 shadow-2xl transition-all text-jct-charcoal dark:text-jct-offwhite my-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-4 mb-5">
+            <div className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 rounded-xl p-6 border border-jct-yellow/40 dark:border-jct-yellow/50 shadow-2xl transition-all text-jct-charcoal dark:text-jct-offwhite my-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-4 mb-5">
               <h3 className="font-display text-lg font-extrabold tracking-tight text-jct-charcoal dark:text-white">
                 ✏️ Edit Supplier Bill / Purchase
               </h3>
@@ -15972,7 +15972,7 @@ function SupplierHubView({
                   required
                   value={editBillSupplier}
                   onChange={(e) => setEditBillSupplier(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-bold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-bold outline-none"
                 />
               </div>
 
@@ -15985,7 +15985,7 @@ function SupplierHubView({
                   value={editBillInvoiceNum}
                   onChange={(e) => setEditBillInvoiceNum(e.target.value)}
                   placeholder="e.g. INV-0992"
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-mono font-bold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-mono font-bold outline-none"
                 />
               </div>
 
@@ -15999,7 +15999,7 @@ function SupplierHubView({
                   required
                   value={editBillAmount}
                   onChange={(e) => setEditBillAmount(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-base font-extrabold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-base font-extrabold outline-none"
                 />
               </div>
 
@@ -16011,7 +16011,7 @@ function SupplierHubView({
                   type="date"
                   value={editBillDueDate}
                   onChange={(e) => setEditBillDueDate(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-bold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-bold outline-none"
                 />
               </div>
 
@@ -16062,7 +16062,7 @@ function SupplierHubView({
                 <button
                   type="button"
                   onClick={() => setEditingBill(null)}
-                  className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                  className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                 >
                   Cancel
                 </button>
@@ -16083,7 +16083,7 @@ function SupplierHubView({
           VIEW 1: INVOICE VAULT & PURCHASE HISTORY
          ──────────────────────────────────────────────────────────── */}
       {supplierHubTab === "vault" && (
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 space-y-4">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
@@ -16100,7 +16100,7 @@ function SupplierHubView({
                 onClick={() =>
                   setSupplierDateSortOrder((prev) => (prev === "DESC" ? "ASC" : "DESC"))
                 }
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-white hover:border-jct-turquoise transition-all"
+                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#121817] text-jct-charcoal dark:text-white hover:border-jct-turquoise transition-all"
               >
                 <span>
                   {supplierDateSortOrder === "DESC"
@@ -16117,7 +16117,7 @@ function SupplierHubView({
             </div>
           </div>
 
-          <div className="w-full overflow-x-auto hide-scrollbar border border-slate-200 dark:border-[#1F1F1F] rounded-xl">
+          <div className="w-full overflow-x-auto hide-scrollbar border border-slate-200 dark:border-white/[0.08] rounded-xl">
             <table className="w-full text-left border-collapse whitespace-nowrap min-w-[780px]">
               <thead>
                 <tr className="bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
@@ -16227,7 +16227,7 @@ function SupplierHubView({
             {supplierBrands.map((p) => (
               <div
                 key={p.id}
-                className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-5 flex flex-col gap-3"
+                className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-5 flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between">
                   <h4 className="font-display font-extrabold text-lg text-jct-charcoal dark:text-jct-offwhite">
@@ -16247,7 +16247,7 @@ function SupplierHubView({
                     SAR {fmt(p.amountPaid)}
                   </p>
                 </div>
-                <div className="flex flex-col gap-1 pt-3 border-t border-slate-200 dark:border-[#1F1F1F]">
+                <div className="flex flex-col gap-1 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
                   <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     Pending Credit Bills
                   </p>
@@ -16262,7 +16262,7 @@ function SupplierHubView({
           {/* Quick Supplier Add/Log Card */}
           <form
             onSubmit={handleLogSubmit}
-            className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6"
+            className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6"
           >
             <h3 className="font-bold text-xs text-slate-500 dark:text-slate-400 mb-4 uppercase tracking-wider">
               Log Supplier Credit Purchase or Return
@@ -16284,7 +16284,7 @@ function SupplierHubView({
                 placeholder="Invoice # (e.g., INV-0992)"
                 value={logInvoiceNum}
                 onChange={(e) => setLogInvoiceNum(e.target.value)}
-                className="flex-1 min-w-[140px] px-3.5 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-mono text-sm outline-none"
+                className="flex-1 min-w-[140px] px-3.5 py-2.5 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-mono text-sm outline-none"
               />
               <input
                 type="number"
@@ -16292,19 +16292,19 @@ function SupplierHubView({
                 placeholder="Amount (SAR)"
                 value={logAmount}
                 onChange={(e) => setLogAmount(e.target.value)}
-                className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-bold text-sm outline-none"
+                className="flex-1 min-w-[120px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md font-bold text-sm outline-none"
               />
               <select
                 value={logType}
                 onChange={(e) =>
                   setLogType(e.target.value as "Credit Purchase" | "Cash Purchase" | "Supplier Advance" | "Return")
                 }
-                className="flex-1 min-w-[150px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md outline-none font-bold text-sm"
+                className="flex-1 min-w-[150px] px-4 py-2.5 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md outline-none font-bold text-sm"
               >
-                <option value="Credit Purchase" className="bg-white dark:bg-[#0A0A0A]">Credit Purchase</option>
-                <option value="Supplier Advance" className="bg-white dark:bg-[#0A0A0A]">🏭 Supplier Advance</option>
-                <option value="Cash Purchase" className="bg-white dark:bg-[#0A0A0A]">Supplier / Cash Purchase</option>
-                <option value="Return" className="bg-white dark:bg-[#0A0A0A]">Return / Refund</option>
+                <option value="Credit Purchase" className="bg-white dark:bg-[#0d1211]/95">Credit Purchase</option>
+                <option value="Supplier Advance" className="bg-white dark:bg-[#0d1211]/95">🏭 Supplier Advance</option>
+                <option value="Cash Purchase" className="bg-white dark:bg-[#0d1211]/95">Supplier / Cash Purchase</option>
+                <option value="Return" className="bg-white dark:bg-[#0d1211]/95">Return / Refund</option>
               </select>
               <QuickFollowUpPicker
                 value={logDate}
@@ -16335,7 +16335,7 @@ function SupplierHubView({
 
           {/* Supplier Advances Given (Pre-Paid to Vendors) */}
           {supplierAdvances.length > 0 && (
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-purple-500/40 rounded-xl p-6 space-y-3">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-purple-500/40 rounded-xl p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="rounded-lg bg-purple-500/20 text-purple-600 dark:text-purple-400 px-2.5 py-1 text-xs font-extrabold">
@@ -16361,7 +16361,7 @@ function SupplierHubView({
                           #{adv.branchInvNo}
                         </span>
                       )}
-                      <span className="rounded-full bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] px-2.5 py-0.5 text-[10px] font-bold">
+                      <span className="rounded-full bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] px-2.5 py-0.5 text-[10px] font-bold">
                         {adv.paymentMode}
                       </span>
                       <FollowUpStatusBadge followUpDate={adv.followUpDate} compact />
@@ -16383,7 +16383,7 @@ function SupplierHubView({
                             value={adjustInvoiceInput}
                             onChange={(e) => setAdjustInvoiceInput(e.target.value)}
                             placeholder="Bill Inv #"
-                            className="w-24 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-2 py-1 font-mono text-xs font-bold outline-none"
+                            className="w-24 rounded-md border border-slate-300 dark:border-white/[0.08] bg-transparent px-2 py-1 font-mono text-xs font-bold outline-none"
                           />
                           <input
                             type="number"
@@ -16391,7 +16391,7 @@ function SupplierHubView({
                             value={adjustAmountInput}
                             onChange={(e) => setAdjustAmountInput(e.target.value)}
                             placeholder="Deduct SAR"
-                            className="w-24 rounded-md border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-2 py-1 font-mono text-xs font-bold outline-none"
+                            className="w-24 rounded-md border border-slate-300 dark:border-white/[0.08] bg-transparent px-2 py-1 font-mono text-xs font-bold outline-none"
                           />
                           <button
                             type="button"
@@ -16434,7 +16434,7 @@ function SupplierHubView({
           )}
 
           {/* Active Supplier Credit Purchases & Payment Due Dates Table */}
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="font-display font-extrabold text-base text-jct-charcoal dark:text-jct-offwhite">
                 Active Supplier Credit Purchases &amp; Payment Due Dates ({filteredSortedBills.length}
@@ -16449,7 +16449,7 @@ function SupplierHubView({
                   onClick={() =>
                     setSupplierDateSortOrder((prev) => (prev === "DESC" ? "ASC" : "DESC"))
                   }
-                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#111111] text-jct-charcoal dark:text-white hover:border-jct-turquoise transition-all"
+                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#121817] text-jct-charcoal dark:text-white hover:border-jct-turquoise transition-all"
                 >
                   <span>
                     {supplierDateSortOrder === "DESC"
@@ -16622,7 +16622,7 @@ function SupplierHubView({
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+                        <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                           <span className="px-2.5 py-1.5 bg-cyan-500/15 border-r border-cyan-400/30 text-[11px] font-black tracking-wider text-cyan-300 shrink-0">
                             SAR
                           </span>
@@ -16701,13 +16701,13 @@ function SupplierHubView({
       )}
 
       {/* Divider */}
-      <div className="my-2 border-b border-slate-200 dark:border-[#1F1F1F]"></div>
+      <div className="my-2 border-b border-slate-200 dark:border-white/[0.08]"></div>
 
       {/* Bottom section: The Private Vault */}
       <div className="flex flex-col gap-4 relative min-h-[300px]">
         {!unlocked && (
-          <div className="absolute inset-0 z-10 rounded-xl backdrop-blur-xl bg-slate-900/10 dark:bg-black/40 flex flex-col items-center justify-center border border-slate-200 dark:border-[#1F1F1F] shadow-lg overflow-hidden">
-            <div className="relative z-20 flex flex-col items-center gap-4 bg-white dark:bg-[#0A0A0A] p-8 rounded-xl shadow-sm border border-slate-200 dark:border-[#1F1F1F]">
+          <div className="absolute inset-0 z-10 rounded-xl backdrop-blur-xl bg-slate-900/10 dark:bg-black/40 flex flex-col items-center justify-center border border-slate-200 dark:border-white/[0.08] shadow-lg overflow-hidden">
+            <div className="relative z-20 flex flex-col items-center gap-4 bg-white dark:bg-[#0d1211]/95 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-white/[0.08]">
               <div className="h-16 w-16 rounded-full bg-jct-yellow text-jct-charcoal flex items-center justify-center shadow-sm">
                 <Lock size={32} />
               </div>
@@ -16726,7 +16726,7 @@ function SupplierHubView({
                   placeholder="PIN"
                   value={pin}
                   onChange={handlePin}
-                  className="w-24 text-center font-mono tracking-widest text-lg bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] text-jct-charcoal dark:text-white rounded-lg py-2 focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow outline-none transition"
+                  className="w-24 text-center font-mono tracking-widest text-lg bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] text-jct-charcoal dark:text-white rounded-lg py-2 focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow outline-none transition"
                   autoFocus
                 />
               </div>
@@ -16749,7 +16749,7 @@ function SupplierHubView({
           </span>
         </div>
 
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
           <div className="divide-y divide-slate-200 dark:divide-[#1F1F1F]">
             {privateCommissions.map((comm) => (
               <div
@@ -16912,7 +16912,7 @@ function SupplierAdvancesView({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <form onSubmit={handleSubmit} className="lg:col-span-5 bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-2xl p-6 space-y-4 shadow-sm">
+        <form onSubmit={handleSubmit} className="lg:col-span-5 bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] rounded-2xl p-6 space-y-4 shadow-sm">
           <h3 className="font-display font-extrabold text-base text-jct-charcoal dark:text-white">
             Record New Supplier Advance
           </h3>
@@ -16934,7 +16934,7 @@ function SupplierAdvancesView({
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                 Total Bill / Order Amount (SAR) *
               </label>
-              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                 <span className="px-2.5 py-2.5 bg-cyan-500/15 border-r border-cyan-400/30 text-[11px] font-black tracking-wider text-cyan-300 shrink-0">
                   SAR
                 </span>
@@ -16954,7 +16954,7 @@ function SupplierAdvancesView({
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                 Advance Paid Now (SAR) *
               </label>
-              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-slate-950/95 shadow-inner">
+              <div className="flex items-center overflow-hidden rounded-xl border-2 border-cyan-400/70 focus-within:border-cyan-300 focus-within:ring-4 focus-within:ring-cyan-500/25 bg-[#090d0c] shadow-inner">
                 <span className="px-2.5 py-2.5 bg-cyan-500/15 border-r border-cyan-400/30 text-[11px] font-black tracking-wider text-cyan-300 shrink-0">
                   SAR
                 </span>
@@ -17000,7 +17000,7 @@ function SupplierAdvancesView({
                   className={`rounded-xl px-2.5 py-2 text-xs font-bold border transition ${
                     paymentMode === m
                       ? "bg-jct-turquoise text-jct-charcoal border-jct-turquoise shadow-sm"
-                      : "bg-slate-50 dark:bg-[#111] border-slate-200 dark:border-[#1F1F1F] text-slate-600 dark:text-slate-300"
+                      : "bg-slate-50 dark:bg-[#111] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300"
                   }`}
                 >
                   {lbl}
@@ -17019,7 +17019,7 @@ function SupplierAdvancesView({
                 value={invoiceRef}
                 onChange={(e) => setInvoiceRef(e.target.value)}
                 placeholder="e.g. PO-2041"
-                className="w-full rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-3 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none focus:border-jct-turquoise"
+                className="w-full rounded-lg border border-slate-300 dark:border-white/[0.08] bg-transparent px-3 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none focus:border-jct-turquoise"
               />
             </div>
             <div>
@@ -17030,7 +17030,7 @@ function SupplierAdvancesView({
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-3 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none focus:border-jct-turquoise"
+                className="w-full rounded-lg border border-slate-300 dark:border-white/[0.08] bg-transparent px-3 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none focus:border-jct-turquoise"
               />
             </div>
           </div>
@@ -17044,7 +17044,7 @@ function SupplierAdvancesView({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional order details or remarks..."
-              className="w-full rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-transparent px-3 py-2 text-xs text-jct-charcoal dark:text-white outline-none focus:border-jct-turquoise"
+              className="w-full rounded-lg border border-slate-300 dark:border-white/[0.08] bg-transparent px-3 py-2 text-xs text-jct-charcoal dark:text-white outline-none focus:border-jct-turquoise"
             />
           </div>
 
@@ -17063,12 +17063,12 @@ function SupplierAdvancesView({
           </button>
         </form>
 
-        <div className="lg:col-span-7 bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+        <div className="lg:col-span-7 bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-sm flex flex-col gap-4">
           <h3 className="font-display font-extrabold text-base text-jct-charcoal dark:text-white">
             Supplier Advance Ledger ({supplierAdvances.length})
           </h3>
           {supplierAdvances.length === 0 ? (
-            <div className="text-sm text-slate-400 py-10 text-center border border-dashed border-slate-200 dark:border-[#1F1F1F] rounded-xl">
+            <div className="text-sm text-slate-400 py-10 text-center border border-dashed border-slate-200 dark:border-white/[0.08] rounded-xl">
               No supplier advances recorded yet.
             </div>
           ) : (
@@ -17083,7 +17083,7 @@ function SupplierAdvancesView({
                       {adv.branchInvNo && (
                         <span className="font-mono font-bold text-jct-turquoise">#{adv.branchInvNo}</span>
                       )}
-                      <span className="rounded-full bg-slate-100 dark:bg-[#111] border border-slate-200 dark:border-[#1F1F1F] px-2 py-0.5 text-[10px] font-bold">
+                      <span className="rounded-full bg-slate-100 dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-bold">
                         {adv.paymentMode}
                       </span>
                       <span className="text-[11px] text-slate-500">Due: {adv.followUpDate || "—"}</span>
@@ -17391,7 +17391,7 @@ function FinancialPulseView({
       {/* 1. Top Row: Primary Sales & Cash KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* KPI 1 */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-3">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-3">
           <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
             Total Revenue (Live MTD)
           </div>
@@ -17409,7 +17409,7 @@ function FinancialPulseView({
         </div>
 
         {/* KPI 2 */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-3">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-3">
           <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
             Cash vs Credit (Live Radar)
           </div>
@@ -17422,7 +17422,7 @@ function FinancialPulseView({
               <span className="text-xs">Credit Outstanding</span>
             </div>
           </div>
-          <div className="w-full bg-slate-100 dark:bg-[#111111] rounded-full h-1.5 mt-1 overflow-hidden flex">
+          <div className="w-full bg-slate-100 dark:bg-[#121817] rounded-full h-1.5 mt-1 overflow-hidden flex">
             <div className="bg-jct-turquoise h-full" style={{ width: `${cashRealizationPct}%` }}></div>
             <div className="bg-jct-yellow h-full" style={{ width: `${creditOutstandingPct}%` }}></div>
           </div>
@@ -17432,7 +17432,7 @@ function FinancialPulseView({
         </div>
 
         {/* KPI 3 */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-3">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-3">
           <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
             Today&apos;s Drawer Closing Balance
           </div>
@@ -17447,7 +17447,7 @@ function FinancialPulseView({
         </div>
 
         {/* KPI 4 */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
               Monthly Sales Target
@@ -17493,8 +17493,8 @@ function FinancialPulseView({
       </div>
 
       {/* Dedicated POS & Bank Breakdown Card */}
-      <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-2xl p-6 flex flex-col gap-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-4">
+      <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-2xl p-6 flex flex-col gap-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-jct-turquoise/20 text-jct-turquoise flex items-center justify-center font-black shrink-0">
               <CreditCard size={20} />
@@ -17663,7 +17663,7 @@ function FinancialPulseView({
 
       {/* 2. Middle Row: Multi-Type Interactive Charts */}
       <div className="flex flex-col lg:flex-row gap-6">
-        <div className="lg:w-[60%] bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-6">
+        <div className="lg:w-[60%] bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-6">
           <div className="flex justify-between items-start">
             <div>
               <h3 className="font-display font-extrabold text-lg text-jct-charcoal dark:text-jct-offwhite">
@@ -17673,14 +17673,14 @@ function FinancialPulseView({
                 Live Database Trajectory ({pulseArchiveRecords.length} Audits Recorded)
               </p>
             </div>
-            <select className="bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-1.5 text-xs font-bold outline-none">
-              <option className="bg-white dark:bg-[#0A0A0A]">Monthly</option>
-              <option className="bg-white dark:bg-[#0A0A0A]">Weekly</option>
+            <select className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-1.5 text-xs font-bold outline-none">
+              <option className="bg-white dark:bg-[#0d1211]/95">Monthly</option>
+              <option className="bg-white dark:bg-[#0d1211]/95">Weekly</option>
             </select>
           </div>
 
           {mtdRevenue === 0 && metrics.totalSupplierPayables === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center min-h-[220px] rounded-xl border border-dashed border-slate-200 dark:border-[#1F1F1F] p-6 text-center">
+            <div className="flex-1 flex flex-col items-center justify-center min-h-[220px] rounded-xl border border-dashed border-slate-200 dark:border-white/[0.08] p-6 text-center">
               <p className="text-sm font-bold text-jct-charcoal dark:text-jct-offwhite">
                 No records found
               </p>
@@ -17691,10 +17691,10 @@ function FinancialPulseView({
           ) : (
             <div className="flex-1 flex items-end justify-between gap-4 pt-8 relative min-h-[220px]">
               <div className="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6">
-                <div className="border-b border-dashed border-slate-200 dark:border-[#1F1F1F] w-full"></div>
-                <div className="border-b border-dashed border-slate-200 dark:border-[#1F1F1F] w-full"></div>
-                <div className="border-b border-dashed border-slate-200 dark:border-[#1F1F1F] w-full"></div>
-                <div className="border-b border-slate-200 dark:border-[#1F1F1F] w-full"></div>
+                <div className="border-b border-dashed border-slate-200 dark:border-white/[0.08] w-full"></div>
+                <div className="border-b border-dashed border-slate-200 dark:border-white/[0.08] w-full"></div>
+                <div className="border-b border-dashed border-slate-200 dark:border-white/[0.08] w-full"></div>
+                <div className="border-b border-slate-200 dark:border-white/[0.08] w-full"></div>
               </div>
 
               <div className="relative z-10 flex flex-col items-center gap-2 flex-1 group cursor-pointer">
@@ -17708,7 +17708,7 @@ function FinancialPulseView({
                     style={{ height: metrics.totalSupplierPayables > 0 ? "60%" : "0%" }}
                   ></div>
                 </div>
-                <span className="text-[10px] font-bold text-jct-charcoal dark:text-jct-offwhite uppercase bg-slate-100 dark:bg-[#111111] px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-jct-charcoal dark:text-jct-offwhite uppercase bg-slate-100 dark:bg-[#121817] px-2 py-0.5 rounded-full">
                   Current Live Cycle
                 </span>
               </div>
@@ -17716,7 +17716,7 @@ function FinancialPulseView({
           )}
         </div>
 
-        <div className="lg:w-[40%] bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col justify-between gap-6">
+        <div className="lg:w-[40%] bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col justify-between gap-6">
           <div>
             <h3 className="font-display font-extrabold text-lg text-jct-charcoal dark:text-jct-offwhite">
               Supplier Obligations (Live Synced)
@@ -17727,7 +17727,7 @@ function FinancialPulseView({
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F]">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08]">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">
                 Outstanding Supplier Payables
               </span>
@@ -17876,7 +17876,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
 
       {/* Header Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-2">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-2">
           <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
             TOTAL SALES (ALL 4 BRANCHES)
           </div>
@@ -17887,7 +17887,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
             ↑ Live synced with Prisma &amp; Daily Registers
           </p>
         </div>
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-2">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-2">
           <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
             CUSTOMER CREDIT RADAR TOTAL
           </div>
@@ -17898,7 +17898,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
             Active contractor receivables across branches
           </p>
         </div>
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-2">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-2">
           <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
             BILLS WE OWE TO SUPPLIERS
           </div>
@@ -17914,7 +17914,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
       {/* Branch Breakdown Cards - 4 Distinct Branches */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-2">
         {/* Card 1: JCT Hardware + Jotun */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
           <div className="flex justify-between items-start mb-2">
             <span className="text-[10px] font-bold uppercase tracking-widest bg-jct-turquoise text-jct-charcoal px-2 py-1 rounded-md">
               MAIN BRANCH
@@ -17934,7 +17934,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
           </div>
 
           <div className="flex flex-col gap-3 mt-2">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Today&apos;s Drawer Closing:
               </span>
@@ -17942,7 +17942,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
                 SAR {fmt(jctDrawerClosing)}
               </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Net Bank / POS Today:
               </span>
@@ -17950,7 +17950,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
                 SAR {fmt(metrics.todayBankNet)}
               </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Total Sales Today:
               </span>
@@ -17970,7 +17970,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
         </div>
 
         {/* Card 2: Hempel */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
           <div className="flex justify-between items-start mb-2">
             <span className="text-[10px] font-bold uppercase tracking-widest bg-jct-turquoise text-jct-charcoal px-2 py-1 rounded-md">
               BRANCH
@@ -17989,7 +17989,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
           </div>
 
           <div className="flex flex-col gap-3 mt-2">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Daily Register Cash:
               </span>
@@ -17997,7 +17997,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
                 SAR {fmt(hempelRegisterCash)}
               </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Recorded Sales:
               </span>
@@ -18017,7 +18017,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
         </div>
 
         {/* Card 3: Dammam Jotun */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
           <div className="flex justify-between items-start mb-2">
             <span className="text-[10px] font-bold uppercase tracking-widest bg-jct-yellow text-jct-charcoal px-2 py-1 rounded-md">
               FRANCHISE
@@ -18036,7 +18036,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
           </div>
 
           <div className="flex flex-col gap-3 mt-2">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Daily Register Cash:
               </span>
@@ -18044,7 +18044,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
                 SAR {fmt(dammamRegisterCash)}
               </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Recorded Sales:
               </span>
@@ -18064,7 +18064,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
         </div>
 
         {/* Card 4: Sigma */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-5 relative overflow-hidden group">
           <div className="flex justify-between items-start mb-2">
             <span className="text-[10px] font-bold uppercase tracking-widest bg-jct-yellow text-jct-charcoal px-2 py-1 rounded-md">
               FRANCHISE
@@ -18083,7 +18083,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
           </div>
 
           <div className="flex flex-col gap-3 mt-2">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Daily Register Cash:
               </span>
@@ -18091,7 +18091,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
                 SAR {fmt(sigmaRegisterCash)}
               </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#1F1F1F] pb-2">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] pb-2">
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Recorded Sales:
               </span>
@@ -18423,7 +18423,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
   return (
     <div className="flex flex-col gap-5 p-4 md:p-6 lg:p-8 h-full overflow-y-auto w-full">
       {/* Module Header Strip */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1F1F1F] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-jct-turquoise to-emerald-400 flex items-center justify-center text-jct-charcoal shadow-sm">
@@ -18485,7 +18485,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
           VIEW A: FULL-HEIGHT CONVERSATIONAL CHAT INTERFACE
          ──────────────────────────────────────────────────────────── */}
       {activeAiTab === "chat" && (
-        <div className="flex flex-col h-[calc(100vh-210px)] min-h-[580px] w-full bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+        <div className="flex flex-col h-[calc(100vh-210px)] min-h-[580px] w-full bg-white dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden">
           {/* Chat Window Top Bar */}
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0D0D0D]">
             <div className="flex items-center gap-2.5">
@@ -18667,7 +18667,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-max">
-            <div className="lg:col-span-2 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 relative overflow-hidden flex flex-col gap-6">
+            <div className="lg:col-span-2 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 relative overflow-hidden flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="font-display font-extrabold text-2xl flex items-center gap-2 text-jct-charcoal dark:text-jct-offwhite">
@@ -18685,7 +18685,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] p-6 rounded-xl flex flex-col gap-2">
+                <div className="bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] p-6 rounded-xl flex flex-col gap-2">
                   <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                     <ArrowRightLeft size={14} /> TODAY&apos;S NET CASH (IN - OUT)
                   </div>
@@ -18694,7 +18694,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
                   </div>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] p-6 rounded-xl flex flex-col gap-2">
+                <div className="bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] p-6 rounded-xl flex flex-col gap-2">
                   <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                     <BarChart2 size={14} /> BILLS &amp; TRANSACTIONS
                   </div>
@@ -18706,7 +18706,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
                   </div>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] p-6 rounded-xl flex flex-col gap-2">
+                <div className="bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] p-6 rounded-xl flex flex-col gap-2">
                   <div className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                     <Eye size={14} /> THINGS TO WATCH OUT FOR
                   </div>
@@ -18718,7 +18718,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
             </div>
 
             {/* Leak Detector */}
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-5">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-5">
               <h3 className="font-display font-extrabold text-xl flex items-center gap-2 text-jct-charcoal dark:text-jct-offwhite">
                 <AlertTriangle className="text-rose-500" /> The Leak Detector
               </h3>
@@ -18735,7 +18735,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
                     </div>
                   ))
                 ) : (
-                  <div className="flex items-center justify-center h-24 border-2 border-dashed border-slate-200 dark:border-[#1F1F1F] rounded-xl">
+                  <div className="flex items-center justify-center h-24 border-2 border-dashed border-slate-200 dark:border-white/[0.08] rounded-xl">
                     <p className="text-sm font-bold text-slate-500 dark:text-slate-400">Run audit to detect leaks</p>
                   </div>
                 )}
@@ -18743,7 +18743,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
             </div>
 
             {/* Trend Predictor */}
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex flex-col gap-5">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex flex-col gap-5">
               <h3 className="font-display font-extrabold text-xl flex items-center gap-2 text-jct-charcoal dark:text-jct-offwhite">
                 <TrendingUp className="text-jct-turquoise" /> Trend Predictor
               </h3>
@@ -18760,7 +18760,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
                     </div>
                   ))
                 ) : (
-                  <div className="flex items-center justify-center h-24 border-2 border-dashed border-slate-200 dark:border-[#1F1F1F] rounded-xl">
+                  <div className="flex items-center justify-center h-24 border-2 border-dashed border-slate-200 dark:border-white/[0.08] rounded-xl">
                     <p className="text-sm font-bold text-slate-500 dark:text-slate-400">Run audit to reveal trends</p>
                   </div>
                 )}
@@ -18769,7 +18769,7 @@ Ask me anything regarding **cash mismatches**, **bill mistakes**, **business com
 
             {/* Executive CFO Directive */}
             {aiInsights?.advice && (
-              <div className="lg:col-span-2 bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 flex items-start gap-3.5">
+              <div className="lg:col-span-2 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 flex items-start gap-3.5">
                 <Sparkles className="text-jct-turquoise shrink-0 mt-0.5" size={20} />
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider bg-jct-yellow text-jct-charcoal px-2 py-0.5 rounded">Executive CFO Directive</span>
@@ -18826,7 +18826,7 @@ function getBranchBadgeInfo(b: string) {
   if (nb === "SIGMA") {
     return { name: "Sigma", color: "bg-jct-turquoise text-jct-charcoal font-bold border-jct-turquoise" };
   }
-  return { name: b, color: "text-jct-charcoal dark:text-jct-offwhite border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111]" };
+  return { name: b, color: "text-jct-charcoal dark:text-jct-offwhite border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817]" };
 }
 
 function formatLockTime(d: string | Date) {
@@ -18936,7 +18936,7 @@ function QuickLogHistoryAuditView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none"
+              className="rounded-lg border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none"
             >
               <option value="ALL">All Branches</option>
               <option value="JCT_HARDWARE_JOTUN">JCT Hardware + Jotun</option>
@@ -18949,13 +18949,13 @@ function QuickLogHistoryAuditView({
             type="date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none"
+            className="rounded-lg border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none"
           />
           {dateFilter && (
             <button
               type="button"
               onClick={() => setDateFilter("")}
-              className="rounded-lg border border-slate-300 dark:border-[#1F1F1F] px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hover:text-white"
+              className="rounded-lg border border-slate-300 dark:border-white/[0.08] px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hover:text-white"
             >
               Clear Date
             </button>
@@ -18963,7 +18963,7 @@ function QuickLogHistoryAuditView({
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none"
+            className="rounded-lg border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none"
           >
             <option value="ALL">All Types</option>
             <option value="EXPENSE">Expense</option>
@@ -18976,17 +18976,17 @@ function QuickLogHistoryAuditView({
             value={partySearch}
             onChange={(e) => setPartySearch(e.target.value)}
             placeholder="Search Supplier / Customer..."
-            className="rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-jct-charcoal dark:text-white outline-none w-52"
+            className="rounded-lg border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-xs font-medium text-jct-charcoal dark:text-white outline-none w-52"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] p-8 text-center text-xs text-slate-400">
+        <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 p-8 text-center text-xs text-slate-400">
           Loading Express Quick-Log History...
         </div>
       ) : groupedByDate.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] p-10 text-center text-xs text-slate-400">
+        <div className="rounded-2xl border border-dashed border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 p-10 text-center text-xs text-slate-400">
           No Express Quick-Log entries match the selected filters.
         </div>
       ) : (
@@ -18996,9 +18996,9 @@ function QuickLogHistoryAuditView({
             return (
               <div
                 key={dateStr}
-                className="rounded-2xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm"
+                className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 overflow-hidden shadow-sm"
               >
-                <div className="px-4 py-3 bg-slate-50 dark:bg-[#111111] border-b border-slate-200 dark:border-[#1F1F1F] flex items-center justify-between text-xs">
+                <div className="px-4 py-3 bg-slate-50 dark:bg-[#121817] border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <CalendarDays size={14} className="text-jct-turquoise" />
                     <span className="font-mono font-black text-jct-charcoal dark:text-white">{dateStr}</span>
@@ -19856,12 +19856,12 @@ function AuditLibraryView({
         </div>
 
         {/* 1. Settlement & Merchant Fee Header Strip */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Audit Settlement Mode:
             </span>
-            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-[#1F1F1F] gap-1 print:hidden">
+            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-black p-1 border border-slate-200 dark:border-white/[0.08] gap-1 print:hidden">
               <button
                 type="button"
                 onClick={() => setSettlementMode("GROSS")}
@@ -19901,7 +19901,7 @@ function AuditLibraryView({
         </div>
 
         {/* 2. Streamlined Hero Drawer Closing Card */}
-        <div className="w-full bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 mb-2 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+        <div className="w-full bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 mb-2 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-jct-yellow text-jct-charcoal text-xs font-bold uppercase tracking-wider">
@@ -19920,7 +19920,7 @@ function AuditLibraryView({
           </div>
 
           {/* Clean Math Formula Strip (Fully Visible) */}
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-[#1F1F1F] text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400">
             <span>Opening Float: <strong className="text-jct-charcoal dark:text-jct-offwhite">SAR {fmt(editOpeningCash)}</strong></span>
             <span className="text-jct-turquoise font-bold">+</span>
             <span>Inflows: <strong className="text-jct-charcoal dark:text-jct-offwhite">SAR {fmt(editInflows)}</strong></span>
@@ -19933,7 +19933,7 @@ function AuditLibraryView({
 
         {/* 3. The 3 Financial Pillars Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-2 print:grid-cols-3 print:gap-3">
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
             <div>
               <div className="flex items-center justify-between">
                 <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -19951,12 +19951,12 @@ function AuditLibraryView({
                 SAR {fmt(editInflows)}
               </span>
             </div>
-            <span className="block text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#1F1F1F] pt-2">
+            <span className="block text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-white/[0.08] pt-2">
               + Opening Float <strong className="text-jct-charcoal dark:text-jct-offwhite">SAR {fmt(editOpeningCash)}</strong>
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -19974,13 +19974,13 @@ function AuditLibraryView({
                 SAR {fmt(displayBankTotal)}
               </span>
             </div>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#1F1F1F] pt-2">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-white/[0.08] pt-2">
               <span>{editSwipes.length} Invoices to bank</span>
               <span className="text-[11px] font-semibold text-jct-charcoal dark:text-jct-offwhite">{settlementMode === "NET" ? "Net of fees" : "Gross"}</span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 flex flex-col justify-between gap-3 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
             <div>
               <div className="flex items-center justify-between">
                 <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -19998,7 +19998,7 @@ function AuditLibraryView({
                 SAR {fmt(editOutflows)}
               </span>
             </div>
-            <span className="block text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#1F1F1F] pt-2">
+            <span className="block text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-white/[0.08] pt-2">
               {editExpenses.length} Recorded shop outflows
             </span>
           </div>
@@ -20007,8 +20007,8 @@ function AuditLibraryView({
         {/* 4. Expandable Detail Drilldown Boxes */}
         <div className="flex flex-col gap-4">
           {/* Detail Box: Full Itemized Sales Invoices & POS Entries */}
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-cyan-500/30 rounded-xl p-6 transition-all duration-300">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-3">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-cyan-500/30 rounded-xl p-6 transition-all duration-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08] pb-3 mb-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-offwhite">
                   🧾 Sales Invoices &amp; POS Entries
@@ -20049,7 +20049,7 @@ function AuditLibraryView({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#1F1F1F]">
+                  <thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/[0.08]">
                     <tr>
                       <th className="py-2 pr-3">Invoice No</th>
                       <th className="py-2 pr-3">Customer / Party</th>
@@ -20192,8 +20192,8 @@ function AuditLibraryView({
 
           {/* Detail Box: Inflows */}
           {(expandedBox === "MONEY_IN" || expandedBox === "NONE") && (
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-3">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-offwhite">Recorded Manual Inflows (Cash / Bank / Card)</span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">({editInflowItems.length} items)</span>
@@ -20213,7 +20213,7 @@ function AuditLibraryView({
                 {editInflowItems.map((inf) => {
                   const pBadge = formatPaymentModeBadge(inf.paymentMode || "CASH");
                   return (
-                    <div key={inf.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-3 text-xs transition-colors">
+                    <div key={inf.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-3 text-xs transition-colors">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-slate-500 dark:text-slate-400 text-[11px]">{inf.time || "12:00"}</span>
                         <span className="font-bold text-jct-charcoal dark:text-jct-offwhite">{inf.title}</span>
@@ -20257,8 +20257,8 @@ function AuditLibraryView({
 
           {/* Detail Box: Expenses */}
           {(expandedBox === "EXPENSES" || expandedBox === "NONE") && (
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-3">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-jct-yellow/30 hover:border-jct-yellow/80 hover:shadow-[0_0_15px_rgba(255,222,89,0.1)] rounded-xl p-6 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-offwhite">Recorded Shop Expenses</span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">({editExpenses.length} items)</span>
@@ -20279,7 +20279,7 @@ function AuditLibraryView({
                 {editExpenses.map((exp) => {
                   const pBadge = formatPaymentModeBadge(exp.paymentMode || "CASH");
                   return (
-                    <div key={exp.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-3 text-xs transition-colors">
+                    <div key={exp.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-3 text-xs transition-colors">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-slate-500 dark:text-slate-400 text-[11px]">{exp.time || "12:00"}</span>
                         <span className="font-bold text-jct-charcoal dark:text-jct-offwhite">{exp.title}</span>
@@ -20329,8 +20329,8 @@ function AuditLibraryView({
 
           {/* Detail Box: Bank / POS */}
           {(expandedBox === "BANK_POS" || expandedBox === "NONE") && (
-            <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3 mb-3">
+            <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:shadow-none print:border-slate-300 print:bg-white print:text-black">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3 mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-offwhite">Bank Swipes &amp; Transfers Settled</span>
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Total: SAR {fmt(editBankSwipes)}</span>
               </div>
@@ -20338,7 +20338,7 @@ function AuditLibraryView({
                 {editSwipes.map((sw, idx) => {
                   const pBadge = formatPaymentModeBadge(sw.posTerminal || sw.paymentMode || "SAB");
                   return (
-                    <div key={idx} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-3 text-xs">
+                    <div key={idx} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-3 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-jct-charcoal dark:text-jct-offwhite">Inv #{sw.invoiceNo}</span>
                         <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${pBadge.cls}`}>
@@ -20357,7 +20357,7 @@ function AuditLibraryView({
         {/* 4B. CLASSICAL DATA SHEET (TRADITIONAL LEDGER VIEW — Included in Print / PDF Export) */}
         <div
           style={{ pageBreakBefore: "always" }}
-          className="bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#1F1F1F] rounded-xl p-6 space-y-4 print:block print:border-black print:rounded-none print:bg-white print:text-black print:p-4"
+          className="bg-white dark:bg-[#0d1211]/95 border border-slate-300 dark:border-white/[0.08] rounded-xl p-6 space-y-4 print:block print:border-black print:rounded-none print:bg-white print:text-black print:p-4"
         >
           <div className="border-b-2 border-slate-800 dark:border-white/20 pb-3 flex flex-wrap items-center justify-between gap-2 print:border-black">
             <div>
@@ -20509,7 +20509,7 @@ function AuditLibraryView({
         )}
 
         {/* 5. Sticky Bottom Action Bar */}
-        <div className="sticky bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#0A0A0A] shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
+        <div className="sticky bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)] rounded-xl p-6 transition-all duration-300 print:hidden">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
             <span className="inline-flex h-2 w-2 rounded-full bg-jct-turquoise" />
             <span>
@@ -20544,7 +20544,7 @@ function AuditLibraryView({
               <button
                 type="button"
                 disabled
-                className="flex items-center justify-center gap-2.5 rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-100 dark:bg-[#111111] px-6 py-3.5 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-not-allowed whitespace-nowrap"
+                className="flex items-center justify-center gap-2.5 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-[#121817] px-6 py-3.5 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-not-allowed whitespace-nowrap"
               >
                 <Lock size={15} />
                 <span>Register Locked (Read-Only Archive)</span>
@@ -20557,8 +20557,8 @@ function AuditLibraryView({
         {inflowModalOpen && isOwner && (
           <ModalPortal isOpen={inflowModalOpen}>
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-              <div className="w-full max-w-lg bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-jct-turquoise/40 dark:border-jct-turquoise/50 hover:border-jct-turquoise hover:shadow-[0_0_20px_rgba(45,226,230,0.15)] shadow-2xl transition-all duration-300 text-jct-charcoal dark:text-jct-offwhite my-auto">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-4 mb-5">
+              <div className="w-full max-w-lg bg-white dark:bg-[#0d1211]/95 rounded-xl p-6 border border-jct-turquoise/40 dark:border-jct-turquoise/50 hover:border-jct-turquoise hover:shadow-[0_0_20px_rgba(45,226,230,0.15)] shadow-2xl transition-all duration-300 text-jct-charcoal dark:text-jct-offwhite my-auto">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-4 mb-5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-jct-turquoise/20 text-jct-charcoal dark:text-jct-turquoise">
                     <Plus size={16} />
@@ -20587,7 +20587,7 @@ function AuditLibraryView({
                     value={inflowModalTitle}
                     onChange={(e) => setInflowModalTitle(e.target.value)}
                     placeholder="e.g. Retail Contractor Cash Payment, Paint Sale"
-                    className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                    className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                   />
                 </div>
 
@@ -20599,10 +20599,10 @@ function AuditLibraryView({
                     <select
                       value={inflowModalPaymentMode}
                       onChange={(e) => setInflowModalPaymentMode(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none transition"
+                      className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none transition"
                     >
                       {UNIVERSAL_PAYMENT_MODES.map((pm) => (
-                        <option key={pm.value} value={pm.value} className="bg-white dark:bg-[#0A0A0A]">
+                        <option key={pm.value} value={pm.value} className="bg-white dark:bg-[#0d1211]/95">
                           {pm.badge} · {pm.label}
                         </option>
                       ))}
@@ -20620,7 +20620,7 @@ function AuditLibraryView({
                       value={inflowModalAmount}
                       onChange={(e) => setInflowModalAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 font-mono text-base font-black outline-none transition"
+                      className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 font-mono text-base font-black outline-none transition"
                     />
                   </div>
                 </div>
@@ -20634,11 +20634,11 @@ function AuditLibraryView({
                     value={inflowModalTime}
                     onChange={(e) => setInflowModalTime(e.target.value)}
                     placeholder="e.g. 14:30 or Receipt #1042"
-                    className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                    className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-[#1F1F1F]">
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setInflowModalOpen(false)}
@@ -20723,9 +20723,9 @@ function AuditLibraryView({
                   recomputeSnapshotTotals(nextErp, editInflowItems, editExpenses);
                   setAddBillOpen(false);
                 }}
-                className="w-full max-w-md bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-cyan-500/40 shadow-2xl space-y-4 text-jct-charcoal dark:text-white"
+                className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 rounded-xl p-6 border border-cyan-500/40 shadow-2xl space-y-4 text-jct-charcoal dark:text-white"
               >
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3">
                   <h3 className="text-sm font-black uppercase tracking-wider">
                     {editingBillId ? "✏️ Edit Sales Bill / POS Entry" : "+ Add Missing Sales Bill / POS"}
                   </h3>
@@ -20764,7 +20764,7 @@ function AuditLibraryView({
                     </select>
                   </div>
                 </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-[#1F1F1F]">
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                   <button type="button" onClick={() => setAddBillOpen(false)} className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-bold">Cancel</button>
                   <button type="submit" className="rounded-lg bg-jct-turquoise text-jct-charcoal font-black px-5 py-2 text-xs">Save Bill</button>
                 </div>
@@ -20777,8 +20777,8 @@ function AuditLibraryView({
         {reDateRecord && isOwner && (
           <ModalPortal isOpen={Boolean(reDateRecord)}>
             <div className="fixed inset-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/80 p-4 overflow-y-auto backdrop-blur-sm">
-              <form onSubmit={handleSaveReDate} className="w-full max-w-md bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-amber-500/50 shadow-2xl space-y-4 text-jct-charcoal dark:text-white">
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
+              <form onSubmit={handleSaveReDate} className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 rounded-xl p-6 border border-amber-500/50 shadow-2xl space-y-4 text-jct-charcoal dark:text-white">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3">
                   <h3 className="text-sm font-black uppercase tracking-wider">📅 Change Audit Date (Owner Only)</h3>
                   <button type="button" onClick={() => setReDateRecord(null)} className="text-slate-400 hover:text-white">✕</button>
                 </div>
@@ -20789,7 +20789,7 @@ function AuditLibraryView({
                   <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">New Target Audit Date *</label>
                   <input type="date" required value={reDateInput} onChange={(e) => setReDateInput(e.target.value)} className="w-full rounded-lg border border-amber-500/50 bg-slate-50 dark:bg-black px-3 py-2 text-sm font-mono font-bold outline-none" />
                 </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-[#1F1F1F]">
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                   <button type="button" onClick={() => setReDateRecord(null)} className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-bold">Cancel</button>
                   <button type="submit" disabled={savingReDate} className="rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-5 py-2 text-xs">
                     {savingReDate ? "Saving..." : "Save New Date"}
@@ -20804,8 +20804,8 @@ function AuditLibraryView({
         {expenseModalOpen && isOwner && (
           <ModalPortal isOpen={expenseModalOpen}>
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-              <div className="w-full max-w-lg bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-jct-yellow/40 dark:border-jct-yellow/50 hover:border-jct-yellow hover:shadow-[0_0_20px_rgba(255,222,89,0.15)] shadow-2xl transition-all duration-300 text-jct-charcoal dark:text-jct-offwhite my-auto">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-4 mb-5">
+              <div className="w-full max-w-lg bg-white dark:bg-[#0d1211]/95 rounded-xl p-6 border border-jct-yellow/40 dark:border-jct-yellow/50 hover:border-jct-yellow hover:shadow-[0_0_20px_rgba(255,222,89,0.15)] shadow-2xl transition-all duration-300 text-jct-charcoal dark:text-jct-offwhite my-auto">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-4 mb-5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-jct-yellow/20 text-jct-charcoal dark:text-jct-yellow">
                     <Edit3 size={16} />
@@ -20834,7 +20834,7 @@ function AuditLibraryView({
                     value={expenseModalTitle}
                     onChange={(e) => setExpenseModalTitle(e.target.value)}
                     placeholder="e.g. Jotun Tinting Machine Repair, Delivery Fuel, Shop Consumables"
-                    className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                    className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                   />
                 </div>
 
@@ -20846,10 +20846,10 @@ function AuditLibraryView({
                     <select
                       value={expenseModalCategory}
                       onChange={(e) => setExpenseModalCategory(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                      className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                     >
                       {STRICT_EXPENSE_CATEGORIES.map((c) => (
-                        <option key={c} value={c} className="bg-white dark:bg-[#0A0A0A]">
+                        <option key={c} value={c} className="bg-white dark:bg-[#0d1211]/95">
                           {c}
                         </option>
                       ))}
@@ -20863,10 +20863,10 @@ function AuditLibraryView({
                     <select
                       value={expenseModalPaymentMode}
                       onChange={(e) => setExpenseModalPaymentMode(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none transition"
+                      className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none transition"
                     >
                       {UNIVERSAL_PAYMENT_MODES.map((pm) => (
-                        <option key={pm.value} value={pm.value} className="bg-white dark:bg-[#0A0A0A]">
+                        <option key={pm.value} value={pm.value} className="bg-white dark:bg-[#0d1211]/95">
                           {pm.badge} · {pm.label}
                         </option>
                       ))}
@@ -20886,7 +20886,7 @@ function AuditLibraryView({
                       value={expenseModalAmount}
                       onChange={(e) => setExpenseModalAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 font-mono text-base font-black outline-none transition"
+                      className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 font-mono text-base font-black outline-none transition"
                     />
                   </div>
 
@@ -20899,12 +20899,12 @@ function AuditLibraryView({
                       value={expenseModalTime}
                       onChange={(e) => setExpenseModalTime(e.target.value)}
                       placeholder="e.g. 15:40 or Inv #7890"
-                      className="w-full bg-slate-50 dark:bg-[#111111] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
+                      className="w-full bg-slate-50 dark:bg-[#121817] border border-slate-300 dark:border-[#222222] focus:border-jct-yellow focus:ring-1 focus:ring-jct-yellow text-jct-charcoal dark:text-jct-offwhite rounded-lg px-3.5 py-2.5 text-sm font-semibold outline-none transition"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-[#1F1F1F]">
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setExpenseModalOpen(false)}
@@ -20937,7 +20937,7 @@ function AuditLibraryView({
   return (
     <div className="flex flex-col h-full overflow-y-auto p-4 md:p-6 lg:p-8 w-full gap-6">
       {/* Primary Folder Switcher: Daily Registers vs Sales Return Bills */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#1F1F1F] pb-2 print:hidden">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/[0.08] pb-2 print:hidden">
         <button
           type="button"
           onClick={() => setActiveLibraryFolder("DAILY_REGISTERS")}
@@ -21000,18 +21000,18 @@ function AuditLibraryView({
         <div className="flex flex-wrap items-center gap-3">
           {/* Branch Filter */}
           {isOwner ? (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-xs">
+            <div className="flex items-center gap-2 rounded-lg border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-xs">
               <Store size={14} className="text-jct-turquoise" />
               <select
                 value={selectedBranchFilter}
                 onChange={(e) => setSelectedBranchFilter(e.target.value)}
                 className="bg-transparent font-bold text-jct-charcoal dark:text-jct-offwhite outline-none cursor-pointer"
               >
-                <option value="ALL" className="bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite">All Branches (Combined)</option>
-                <option value="JCT_HARDWARE_JOTUN" className="bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite">JCT Hardware + Jotun</option>
-                <option value="HEMPEL" className="bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite">Hempel</option>
-                <option value="DAMMAM_JOTUN" className="bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite">Dammam Jotun</option>
-                <option value="SIGMA" className="bg-white dark:bg-[#0A0A0A] text-jct-charcoal dark:text-jct-offwhite">Sigma</option>
+                <option value="ALL" className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">All Branches (Combined)</option>
+                <option value="JCT_HARDWARE_JOTUN" className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">JCT Hardware + Jotun</option>
+                <option value="HEMPEL" className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">Hempel</option>
+                <option value="DAMMAM_JOTUN" className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">Dammam Jotun</option>
+                <option value="SIGMA" className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">Sigma</option>
               </select>
             </div>
           ) : (
@@ -21022,7 +21022,7 @@ function AuditLibraryView({
           )}
 
           {/* Search Bar */}
-          <div className="flex items-center gap-2 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus-within:border-jct-turquoise focus-within:ring-1 focus-within:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs">
+          <div className="flex items-center gap-2 bg-transparent border border-slate-300 dark:border-white/[0.08] focus-within:border-jct-turquoise focus-within:ring-1 focus-within:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs">
             <Search size={14} className="text-slate-500 dark:text-slate-400" />
             <input
               type="text"
@@ -21118,25 +21118,25 @@ function AuditLibraryView({
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Total Audits</span>
           <span className="text-xl sm:text-2xl font-black text-jct-charcoal dark:text-jct-offwhite mt-1 block font-mono tabular-nums tracking-tight">{totalAudits} Days</span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">Recorded in database</span>
         </div>
 
-        <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Total Closing Cash</span>
           <span className="text-xl sm:text-2xl font-black text-jct-charcoal dark:text-jct-offwhite mt-1 block font-mono tabular-nums tracking-tight">SAR {fmt(totalReconciledCash)}</span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">Reconciled drawer cash</span>
         </div>
 
-        <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-turquoise/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Total Bank Swipes</span>
           <span className="text-xl sm:text-2xl font-black text-jct-charcoal dark:text-jct-offwhite mt-1 block font-mono tabular-nums tracking-tight">SAR {fmt(totalBankSettled)}</span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">Settled to bank accounts</span>
         </div>
 
-        <div className="bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-jct-yellow/20 dark:border-white/10 dark:border-t-white/15 hover:border-[#18d4ce]/45 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-950/30 rounded-xl p-6 transition-all duration-200">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Latest Lock</span>
           <span className="text-xl sm:text-2xl font-black text-jct-charcoal dark:text-jct-offwhite mt-1 block font-mono tabular-nums tracking-tight">{latestRecordDate}</span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">● Real-time sync live</span>
@@ -21144,8 +21144,8 @@ function AuditLibraryView({
       </div>
 
       {/* Audit Status Filter Tabs: All / Pending Audits / Locked */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
-        <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#111111] p-1 border border-slate-200 dark:border-[#1F1F1F] gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-3">
+        <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#121817] p-1 border border-slate-200 dark:border-white/[0.08] gap-1">
           <button
             type="button"
             onClick={() => setAuditTabFilter("ALL")}
@@ -21196,7 +21196,7 @@ function AuditLibraryView({
             Loading historical audit records from Neon...
           </div>
         ) : filteredRecords.length === 0 ? (
-          <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-12 text-center text-slate-500 dark:text-slate-400">
+          <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-12 text-center text-slate-500 dark:text-slate-400">
             <Archive size={32} className="mx-auto mb-2" />
             <p className="font-bold text-base text-jct-charcoal dark:text-jct-offwhite">
               {auditTabFilter === "PENDING_AUDIT" ? "No pending audit drafts found" : "No historical audits found"}
@@ -21223,7 +21223,7 @@ function AuditLibraryView({
                       onReopenPendingDraft(r);
                     }
                   }}
-                  className={`bg-white dark:bg-[#0A0A0A] shadow-sm border rounded-xl p-6 transition-all duration-300 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                  className={`bg-white dark:bg-[#0d1211]/95 shadow-sm border rounded-xl p-6 transition-all duration-300 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
                     isPending
                       ? "border-jct-yellow bg-jct-yellow/5 hover:shadow-[0_0_20px_rgba(255,222,89,0.15)] cursor-pointer"
                       : "border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)]"
@@ -21267,7 +21267,7 @@ function AuditLibraryView({
                       </span>
                       {inlineEditTakeHomeId === r.id ? (
                         <div className="inline-flex flex-wrap items-center gap-1.5">
-                          <div className="inline-flex items-center overflow-hidden rounded-lg border-2 border-cyan-400/70 bg-slate-950/95">
+                          <div className="inline-flex items-center overflow-hidden rounded-lg border-2 border-cyan-400/70 bg-[#090d0c]">
                             <span className="px-2 py-1 bg-cyan-500/15 text-[10px] font-black text-cyan-300">SAR</span>
                             <input
                               type="number"
@@ -21434,8 +21434,8 @@ function AuditLibraryView({
       {reDateRecord && isOwner && (
         <ModalPortal isOpen={Boolean(reDateRecord)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-            <form onSubmit={handleSaveReDate} className="w-full max-w-md bg-white dark:bg-[#0A0A0A] rounded-xl p-6 border border-amber-500/50 shadow-2xl space-y-4 text-jct-charcoal dark:text-white">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-3">
+            <form onSubmit={handleSaveReDate} className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 rounded-xl p-6 border border-amber-500/50 shadow-2xl space-y-4 text-jct-charcoal dark:text-white">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3">
                 <h3 className="text-sm font-black uppercase tracking-wider">📅 Change Audit Date (Owner Only)</h3>
                 <button type="button" onClick={() => setReDateRecord(null)} className="text-slate-400 hover:text-white">✕</button>
               </div>
@@ -21446,7 +21446,7 @@ function AuditLibraryView({
                 <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">New Target Audit Date *</label>
                 <input type="date" required value={reDateInput} onChange={(e) => setReDateInput(e.target.value)} className="w-full rounded-lg border border-amber-500/50 bg-slate-50 dark:bg-black px-3 py-2 text-sm font-mono font-bold outline-none" />
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-[#1F1F1F]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                 <button type="button" onClick={() => setReDateRecord(null)} className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-bold">Cancel</button>
                 <button type="submit" disabled={savingReDate} className="rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-5 py-2 text-xs">
                   {savingReDate ? "Saving..." : "Save New Date"}
@@ -22018,7 +22018,7 @@ function StaffPayrollView({
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6 lg:p-8 h-full overflow-y-auto w-full bg-jct-offwhite dark:bg-black text-jct-charcoal dark:text-jct-offwhite">
       {/* Top Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1F1F1F] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-jct-yellow text-jct-charcoal shadow-sm">
@@ -22037,7 +22037,7 @@ function StaffPayrollView({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Month Selector */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] px-3 py-1.5 text-xs text-jct-charcoal dark:text-jct-offwhite font-bold">
+          <div className="flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 px-3 py-1.5 text-xs text-jct-charcoal dark:text-jct-offwhite font-bold">
             <CalendarDays size={14} className="text-jct-charcoal dark:text-jct-turquoise" />
             <input
               type="month"
@@ -22052,7 +22052,7 @@ function StaffPayrollView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-md bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise px-3 py-2 text-xs font-bold text-jct-charcoal dark:text-jct-offwhite outline-none"
+              className="rounded-md bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise px-3 py-2 text-xs font-bold text-jct-charcoal dark:text-jct-offwhite outline-none"
             >
               <option value="ALL">All Branches (Combined)</option>
               <option value="JCT_HARDWARE_JOTUN">JCT Hardware + Jotun</option>
@@ -22083,7 +22083,7 @@ function StaffPayrollView({
             type="button"
             onClick={loadStaff}
             title="Reload from Neon database"
-            className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] hover:bg-slate-50 dark:hover:bg-[#111111] p-2 text-jct-charcoal dark:text-jct-offwhite transition"
+            className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 hover:bg-slate-50 dark:hover:bg-[#111111] p-2 text-jct-charcoal dark:text-jct-offwhite transition"
           >
             <RotateCcw size={15} />
           </button>
@@ -22093,7 +22093,7 @@ function StaffPayrollView({
       {/* Top 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Active Staff */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 relative overflow-hidden">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 relative overflow-hidden">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Active Staff</span>
             <Users size={16} className="text-jct-charcoal dark:text-jct-turquoise" />
@@ -22107,7 +22107,7 @@ function StaffPayrollView({
         </div>
 
         {/* Card 2: Total Base Payroll */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 relative overflow-hidden">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 relative overflow-hidden">
           <div className="flex items-center justify-between text-jct-charcoal dark:text-jct-turquoise">
             <span className="text-[11px] font-bold uppercase tracking-wider">Monthly Base Payroll</span>
             <Banknote size={16} />
@@ -22121,7 +22121,7 @@ function StaffPayrollView({
         </div>
 
         {/* Card 3: Advances Taken */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 relative overflow-hidden">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 relative overflow-hidden">
           <div className="flex items-center justify-between text-rose-600 dark:text-rose-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Advances Taken ({selectedMonth})</span>
             <DollarSign size={16} />
@@ -22135,7 +22135,7 @@ function StaffPayrollView({
         </div>
 
         {/* Card 4: Net Remaining Due */}
-        <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 relative overflow-hidden">
+        <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 relative overflow-hidden">
           <div className="flex items-center justify-between text-jct-charcoal dark:text-jct-yellow">
             <span className="text-[11px] font-bold uppercase tracking-wider">Net Due to Disburse</span>
             <UserCheck size={16} />
@@ -22151,7 +22151,7 @@ function StaffPayrollView({
 
       {/* Staff Roster Controls & Search */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 rounded-md bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus-within:border-jct-turquoise focus-within:ring-1 focus-within:ring-jct-turquoise px-3.5 py-2 text-xs text-jct-charcoal dark:text-jct-offwhite max-w-md w-full">
+        <div className="flex items-center gap-2 rounded-md bg-transparent border border-slate-300 dark:border-white/[0.08] focus-within:border-jct-turquoise focus-within:ring-1 focus-within:ring-jct-turquoise px-3.5 py-2 text-xs text-jct-charcoal dark:text-jct-offwhite max-w-md w-full">
           <Search size={14} className="text-slate-500 dark:text-slate-400" />
           <input
             type="text"
@@ -22168,7 +22168,7 @@ function StaffPayrollView({
       </div>
 
       {/* Staff Roster Table */}
-      <div className="bg-white dark:bg-[#0A0A0A] shadow-sm border border-slate-200 dark:border-[#1F1F1F] rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#0d1211]/95 shadow-sm border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center p-12 text-slate-500 dark:text-slate-400">
             <RotateCcw className="animate-spin text-jct-turquoise mr-2" size={18} />
@@ -22185,7 +22185,7 @@ function StaffPayrollView({
         ) : (
           <div className="w-full overflow-x-auto pb-3 scrollbar-thin">
             <table className="w-full min-w-[950px] text-left text-xs whitespace-nowrap">
-              <thead className="border-b border-slate-200 dark:border-[#1F1F1F] text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#111111] font-bold">
+              <thead className="border-b border-slate-200 dark:border-white/[0.08] text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#121817] font-bold">
                 <tr>
                   <th className="py-3.5 px-4 min-w-[200px]">Employee &amp; Role</th>
                   <th className="py-3.5 px-4 min-w-[120px]">Branch</th>
@@ -22219,7 +22219,7 @@ function StaffPayrollView({
                           <div>
                             <p className="font-bold text-jct-charcoal dark:text-jct-offwhite text-sm">{staff.name}</p>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="rounded bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300">
+                              <span className="rounded bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300">
                                 {staff.role || "Staff"}
                               </span>
                               {staff.phone && (
@@ -22360,8 +22360,8 @@ function StaffPayrollView({
       {editingStaff && isOwner && (
         <ModalPortal isOpen={Boolean(editingStaff)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-[#0A0A0A] shadow-2xl border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 text-jct-charcoal dark:text-jct-offwhite flex flex-col gap-5 my-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-4">
+            <div className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 text-jct-charcoal dark:text-jct-offwhite flex flex-col gap-5 my-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-jct-yellow text-jct-charcoal">
                   <Edit3 size={18} strokeWidth={2.5} />
@@ -22387,7 +22387,7 @@ function StaffPayrollView({
                   required
                   value={editStaffName}
                   onChange={(e) => setEditStaffName(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-semibold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-semibold outline-none"
                 />
               </div>
 
@@ -22399,7 +22399,7 @@ function StaffPayrollView({
                   <select
                     value={editStaffBranch}
                     onChange={(e) => setEditStaffBranch(e.target.value)}
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2.5 text-xs font-bold outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2.5 text-xs font-bold outline-none"
                   >
                     <option value="JCT_HARDWARE_JOTUN">JCT Hardware + Jotun</option>
                     <option value="HEMPEL">Hempel</option>
@@ -22416,7 +22416,7 @@ function StaffPayrollView({
                     type="text"
                     value={editStaffRole}
                     onChange={(e) => setEditStaffRole(e.target.value)}
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-xs font-semibold outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-xs font-semibold outline-none"
                   />
                 </div>
               </div>
@@ -22431,7 +22431,7 @@ function StaffPayrollView({
                   required
                   value={editStaffSalary}
                   onChange={(e) => setEditStaffSalary(e.target.value)}
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-bold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-bold outline-none"
                 />
               </div>
 
@@ -22444,7 +22444,7 @@ function StaffPayrollView({
                     type="text"
                     value={editStaffPhone}
                     onChange={(e) => setEditStaffPhone(e.target.value)}
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
                   />
                 </div>
 
@@ -22456,12 +22456,12 @@ function StaffPayrollView({
                     type="text"
                     value={editStaffIqama}
                     onChange={(e) => setEditStaffIqama(e.target.value)}
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-[#1F1F1F] mt-2">
+              <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-white/[0.08] mt-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -22476,7 +22476,7 @@ function StaffPayrollView({
                   <button
                     type="button"
                     onClick={() => setEditingStaff(null)}
-                    className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                    className="rounded-lg border border-slate-200 dark:border-white/[0.08] px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                   >
                     Cancel
                   </button>
@@ -22501,8 +22501,8 @@ function StaffPayrollView({
       {showAddModal && (
         <ModalPortal isOpen={showAddModal}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-[#0A0A0A] shadow-2xl border border-slate-200 dark:border-[#1F1F1F] rounded-xl p-6 text-jct-charcoal dark:text-jct-offwhite flex flex-col gap-5 my-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-4">
+            <div className="w-full max-w-md bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-slate-200 dark:border-white/[0.08] rounded-xl p-6 text-jct-charcoal dark:text-jct-offwhite flex flex-col gap-5 my-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-jct-yellow text-jct-charcoal">
                   <Users size={18} strokeWidth={2.5} />
@@ -22529,7 +22529,7 @@ function StaffPayrollView({
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
                   placeholder="e.g. Tariq Al-Ghamdi"
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-semibold placeholder:text-slate-400 outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-semibold placeholder:text-slate-400 outline-none"
                 />
               </div>
 
@@ -22541,7 +22541,7 @@ function StaffPayrollView({
                   <select
                     value={newStaffBranch}
                     onChange={(e) => setNewStaffBranch(e.target.value)}
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2.5 text-xs font-bold outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2.5 text-xs font-bold outline-none"
                   >
                     <option value="JCT_HARDWARE_JOTUN">JCT Hardware + Jotun</option>
                     <option value="HEMPEL">Hempel</option>
@@ -22559,7 +22559,7 @@ function StaffPayrollView({
                     value={newStaffRole}
                     onChange={(e) => setNewStaffRole(e.target.value)}
                     placeholder="e.g. Cashier, Sales"
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-xs font-semibold outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-xs font-semibold outline-none"
                   />
                 </div>
               </div>
@@ -22575,7 +22575,7 @@ function StaffPayrollView({
                   value={newStaffSalary}
                   onChange={(e) => setNewStaffSalary(e.target.value)}
                   placeholder="3500.00"
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-bold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-sm font-bold outline-none"
                 />
               </div>
 
@@ -22589,7 +22589,7 @@ function StaffPayrollView({
                     value={newStaffPhone}
                     onChange={(e) => setNewStaffPhone(e.target.value)}
                     placeholder="05XXXXXXXX"
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
                   />
                 </div>
 
@@ -22602,16 +22602,16 @@ function StaffPayrollView({
                     value={newStaffIqama}
                     onChange={(e) => setNewStaffIqama(e.target.value)}
                     placeholder="2XXXXXXXXX"
-                    className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
+                    className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-[#1F1F1F] mt-2">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-white/[0.08] mt-2">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                  className="rounded-lg border border-slate-200 dark:border-white/[0.08] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                 >
                   Cancel
                 </button>
@@ -22635,9 +22635,9 @@ function StaffPayrollView({
       {selectedStaffForLedger && (
         <ModalPortal isOpen={Boolean(selectedStaffForLedger)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white dark:bg-[#0A0A0A] shadow-2xl border border-slate-200 dark:border-[#1F1F1F] rounded-xl flex flex-col text-jct-charcoal dark:text-jct-offwhite my-auto">
+            <div className="w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white dark:bg-[#0d1211]/95 shadow-2xl border border-slate-200 dark:border-white/[0.08] rounded-xl flex flex-col text-jct-charcoal dark:text-jct-offwhite my-auto">
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-slate-200 dark:border-[#1F1F1F] p-6 bg-slate-50 dark:bg-[#111111]">
+            <div className="flex items-start justify-between border-b border-slate-200 dark:border-white/[0.08] p-6 bg-slate-50 dark:bg-[#121817]">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-jct-turquoise/20 border border-jct-turquoise font-display text-lg font-black text-jct-charcoal dark:text-jct-turquoise font-mono">
                   {selectedStaffForLedger.name
@@ -22652,7 +22652,7 @@ function StaffPayrollView({
                     <h3 className="font-display font-extrabold text-xl text-jct-charcoal dark:text-jct-offwhite">
                       {selectedStaffForLedger.name}
                     </h3>
-                    <span className="rounded bg-slate-100 dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1F1F1F] px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                    <span className="rounded bg-slate-100 dark:bg-[#0d1211]/95 border border-slate-200 dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
                       {selectedStaffForLedger.role || "Staff"}
                     </span>
                   </div>
@@ -22679,7 +22679,7 @@ function StaffPayrollView({
               {(() => {
                 const stats = getStaffMonthStats(selectedStaffForLedger);
                 return (
-                  <div className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-6 flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         {selectedMonth} Base Salary
@@ -22709,7 +22709,7 @@ function StaffPayrollView({
                       </div>
                     )}
 
-                    <div className="flex flex-col pl-4 border-l border-slate-200 dark:border-[#1F1F1F]">
+                    <div className="flex flex-col pl-4 border-l border-slate-200 dark:border-white/[0.08]">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-jct-charcoal dark:text-jct-yellow">
                         Net Balance Due
                       </span>
@@ -22722,7 +22722,7 @@ function StaffPayrollView({
               })()}
 
               {/* Action Buttons Row */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1F1F1F] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-4">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Itemized Payroll &amp; Advances Ledger ({ledgerLogs.length})
                 </span>
@@ -22731,7 +22731,7 @@ function StaffPayrollView({
                   <button
                     type="button"
                     onClick={() => setShowAdjustmentForm(!showAdjustmentForm)}
-                    className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-jct-charcoal dark:text-jct-offwhite transition"
+                    className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-jct-charcoal dark:text-jct-offwhite transition"
                   >
                     {showAdjustmentForm ? "Cancel Adjustment" : "+ Record Advance / Adjustment"}
                   </button>
@@ -22761,7 +22761,7 @@ function StaffPayrollView({
 
               {/* Inline Adjustment Form */}
               {showAdjustmentForm && (
-                <form onSubmit={handleAddAdjustment} className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] p-6 flex flex-col gap-3">
+                <form onSubmit={handleAddAdjustment} className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] p-6 flex flex-col gap-3">
                   <span className="text-xs font-bold text-jct-charcoal dark:text-jct-turquoise">
                     Record Direct Staff Ledger Entry
                   </span>
@@ -22771,7 +22771,7 @@ function StaffPayrollView({
                       <select
                         value={adjType}
                         onChange={(e) => setAdjType(e.target.value as any)}
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
                       >
                         <option value="SALARY">Salary (Standard Monthly)</option>
                         <option value="ADVANCE_SALARY">Advance Salary (Travel / Emergency)</option>
@@ -22790,7 +22790,7 @@ function StaffPayrollView({
                         value={adjAmount}
                         onChange={(e) => setAdjAmount(e.target.value)}
                         placeholder="500.00"
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 font-mono text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 font-mono text-xs font-bold outline-none"
                       />
                     </div>
 
@@ -22807,7 +22807,7 @@ function StaffPayrollView({
                             setAdjPaymentMode("CASH");
                           }
                         }}
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
                       >
                         <option value="REGISTER_DRAWER">Cash Drawer</option>
                         <option value="OWNER_POCKET">Owner Pocket</option>
@@ -22821,7 +22821,7 @@ function StaffPayrollView({
                         required
                         value={adjPaymentMode}
                         onChange={(e) => setAdjPaymentMode(e.target.value as UniversalPaymentMode)}
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
                       >
                         {UNIVERSAL_PAYMENT_MODES.map((m) => (
                           <option key={m.value} value={m.value}>
@@ -22838,7 +22838,7 @@ function StaffPayrollView({
                       value={adjNote}
                       onChange={(e) => setAdjNote(e.target.value)}
                       placeholder="Optional memo / reason..."
-                      className="flex-1 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-1.5 text-xs outline-none"
+                      className="flex-1 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-1.5 text-xs outline-none"
                     />
                     <button
                       type="submit"
@@ -22876,7 +22876,7 @@ function StaffPayrollView({
                         required
                         value={disburseAmount}
                         onChange={(e) => setDisburseAmount(e.target.value)}
-                        className="w-full bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 font-mono text-sm font-black outline-none"
+                        className="w-full bg-white dark:bg-[#0d1211]/95 border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 font-mono text-sm font-black outline-none"
                       />
                     </div>
 
@@ -22890,7 +22890,7 @@ function StaffPayrollView({
                           if (v === "REGISTER_DRAWER") setDisbursePaymentMode("CASH");
                           else if (v === "BANK_TRANSFER" && disbursePaymentMode === "CASH") setDisbursePaymentMode("SAB");
                         }}
-                        className="w-full bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold outline-none"
+                        className="w-full bg-white dark:bg-[#0d1211]/95 border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold outline-none"
                       >
                         <option value="BANK_TRANSFER">Bank Wire / Transfer</option>
                         <option value="REGISTER_DRAWER">Cash Drawer (Register)</option>
@@ -22904,7 +22904,7 @@ function StaffPayrollView({
                         required
                         value={disbursePaymentMode}
                         onChange={(e) => setDisbursePaymentMode(e.target.value as UniversalPaymentMode)}
-                        className="w-full bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold outline-none"
+                        className="w-full bg-white dark:bg-[#0d1211]/95 border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs font-bold outline-none"
                       >
                         {UNIVERSAL_PAYMENT_MODES.map((m) => (
                           <option key={m.value} value={m.value}>
@@ -22921,7 +22921,7 @@ function StaffPayrollView({
                       value={disburseNote}
                       onChange={(e) => setDisburseNote(e.target.value)}
                       placeholder="e.g. October Salary Settlement"
-                      className="flex-1 bg-white dark:bg-[#0A0A0A] border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs outline-none"
+                      className="flex-1 bg-white dark:bg-[#0d1211]/95 border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-2 text-xs outline-none"
                     />
                     <button
                       type="submit"
@@ -22936,7 +22936,7 @@ function StaffPayrollView({
 
               {/* Inline Edit Payroll Log Form (Owner CRUD) */}
               {editingPayrollLog && isOwner && (
-                <form onSubmit={handleSavePayrollLogEdit} className="rounded-xl border border-jct-yellow bg-slate-50 dark:bg-[#111111] p-6 flex flex-col gap-3">
+                <form onSubmit={handleSavePayrollLogEdit} className="rounded-xl border border-jct-yellow bg-slate-50 dark:bg-[#121817] p-6 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-jct-charcoal dark:text-jct-yellow">
                       👑 Edit Payroll Ledger Entry ({editingPayrollLog.date})
@@ -22955,7 +22955,7 @@ function StaffPayrollView({
                       <select
                         value={editLogType}
                         onChange={(e) => setEditLogType(e.target.value)}
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
                       >
                         <option value="SALARY">Salary</option>
                         <option value="ADVANCE_SALARY">Advance Salary</option>
@@ -22974,7 +22974,7 @@ function StaffPayrollView({
                         required
                         value={editLogAmount}
                         onChange={(e) => setEditLogAmount(e.target.value)}
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 font-mono text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 font-mono text-xs font-bold outline-none"
                       />
                     </div>
                     <div>
@@ -22982,7 +22982,7 @@ function StaffPayrollView({
                       <select
                         value={editLogPaymentMode}
                         onChange={(e) => setEditLogPaymentMode(e.target.value as UniversalPaymentMode)}
-                        className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
+                        className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-2.5 py-1.5 text-xs font-bold outline-none"
                       >
                         {UNIVERSAL_PAYMENT_MODES.map((m) => (
                           <option key={m.value} value={m.value}>
@@ -22998,7 +22998,7 @@ function StaffPayrollView({
                       value={editLogNote}
                       onChange={(e) => setEditLogNote(e.target.value)}
                       placeholder="Memo / note..."
-                      className="flex-1 bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-1.5 text-xs outline-none"
+                      className="flex-1 bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3 py-1.5 text-xs outline-none"
                     />
                     <button
                       type="submit"
@@ -23012,7 +23012,7 @@ function StaffPayrollView({
               )}
 
               {/* Itemized Logs Table */}
-              <div className="rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] overflow-hidden">
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 overflow-hidden">
                 {loadingLedgerLogs ? (
                   <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-xs">
                     <RotateCcw className="animate-spin inline mr-1" size={14} /> Loading ledger entries...
@@ -23073,7 +23073,7 @@ function StaffPayrollView({
                                 -Ded: SAR {fmt(log.deductionAmount || 0)}
                               </span>
                             )}
-                            <span className="rounded-full bg-slate-100 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] px-2.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300 font-bold">
+                            <span className="rounded-full bg-slate-100 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] px-2.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300 font-bold">
                               {sourceLabel}
                             </span>
                             <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${modeBadge.cls}`}>
@@ -23135,11 +23135,11 @@ function StaffPayrollView({
             </div>
 
             {/* Modal Footer */}
-            <div className="border-t border-slate-200 dark:border-[#1F1F1F] p-4 bg-slate-50 dark:bg-[#111111] flex items-center justify-end">
+            <div className="border-t border-slate-200 dark:border-white/[0.08] p-4 bg-slate-50 dark:bg-[#121817] flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => setSelectedStaffForLedger(null)}
-                className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] px-5 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                className="rounded-lg border border-slate-200 dark:border-white/[0.08] px-5 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
               >
                 Close Ledger
               </button>
@@ -23155,8 +23155,8 @@ function StaffPayrollView({
       {paySalaryStaff && (
         <ModalPortal isOpen={Boolean(paySalaryStaff)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-            <div className="w-full max-w-lg bg-white dark:bg-[#0A0A0A] rounded-2xl p-6 sm:p-7 border border-emerald-500/40 dark:border-emerald-500/50 shadow-2xl transition-all text-jct-charcoal dark:text-jct-offwhite my-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F1F1F] pb-4 mb-5">
+            <div className="w-full max-w-lg bg-white dark:bg-[#0d1211]/95 rounded-2xl p-6 sm:p-7 border border-emerald-500/40 dark:border-emerald-500/50 shadow-2xl transition-all text-jct-charcoal dark:text-jct-offwhite my-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-4 mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
                   💸
@@ -23184,7 +23184,7 @@ function StaffPayrollView({
             {(() => {
               const stats = getStaffMonthStats(paySalaryStaff);
               return (
-                <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111111] p-3.5 mb-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#121817] p-3.5 mb-4 grid grid-cols-3 gap-2 text-center">
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">Base Salary</span>
                     <span className="text-xs font-mono font-bold text-jct-charcoal dark:text-jct-offwhite">
@@ -23244,7 +23244,7 @@ function StaffPayrollView({
                   value={paySalaryAmount}
                   onChange={(e) => setPaySalaryAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-base font-extrabold outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 font-mono text-base font-extrabold outline-none"
                 />
               </div>
 
@@ -23333,7 +23333,7 @@ function StaffPayrollView({
                   value={paySalaryNote}
                   onChange={(e) => setPaySalaryNote(e.target.value)}
                   placeholder="Salary Payment - Employee Name"
-                  className="w-full bg-transparent border border-slate-300 dark:border-[#1F1F1F] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-medium outline-none"
+                  className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2 text-xs font-medium outline-none"
                 />
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                   Strict category: <strong className="text-jct-charcoal dark:text-white">Salary</strong> · Auto-fills as: Salary Payment - [Staff Name]
@@ -23360,7 +23360,7 @@ function StaffPayrollView({
                 <button
                   type="button"
                   onClick={() => setPaySalaryStaff(null)}
-                  className="rounded-lg border border-slate-200 dark:border-[#1F1F1F] bg-slate-50 dark:bg-[#111111] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
+                  className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#121817] px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-jct-charcoal dark:hover:text-jct-offwhite"
                 >
                   Cancel
                 </button>
@@ -23573,21 +23573,17 @@ function ProfileGate({ onSelect }: { onSelect: (p: UserProfile) => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-[#02080a] px-6 py-10 text-white select-none"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-[#060908] px-6 py-10 text-white select-none"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 80% 50% at 15% 15%, rgba(6,95,92,0.42), transparent 65%), radial-gradient(ellipse 70% 50% at 85% 25%, rgba(16,185,129,0.28), transparent 65%), radial-gradient(ellipse 90% 55% at 50% 90%, rgba(14,116,144,0.34), transparent 70%), linear-gradient(135deg, #02080a 0%, #04151a 40%, #062426 75%, #053834 100%)",
+          "radial-gradient(ellipse 80% 45% at 50% 0%, rgba(16, 185, 165, 0.14) 0%, rgba(10, 40, 36, 0.25) 38%, #060908 82%)",
       }}
     >
-      <div
-        className="pointer-events-none fixed inset-0 opacity-30 mix-blend-screen bg-cover bg-center"
-        style={{ backgroundImage: "url('/aurora-bg.jpg')" }}
-      />
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center">
         <BrandLogo variant="login" />
 
         {selectedForPin ? (
-          <div className="mt-8 w-full max-w-sm rounded-3xl border border-teal-400/25 bg-[#041216]/85 backdrop-blur-xl p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center animate-modal-scale-in">
+          <div className="mt-8 w-full max-w-sm rounded-3xl border border-teal-400/20 bg-[#0b100f]/95 backdrop-blur-xl p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center animate-modal-scale-in">
             <div
               className={`flex h-16 w-16 items-center justify-center rounded-2xl border ${
                 selectedForPin.isOwner
@@ -23642,7 +23638,7 @@ function ProfileGate({ onSelect }: { onSelect: (p: UserProfile) => void }) {
                   setPinError(null);
                 }}
                 placeholder="Type PIN or tap keypad..."
-                className="w-full rounded-xl border border-white/15 bg-[#070e24] px-3.5 py-2.5 text-center font-mono text-base font-bold tracking-widest text-white outline-none focus:border-jct-turquoise"
+                className="w-full rounded-xl border border-white/10 bg-[#090d0c] px-3.5 py-2.5 text-center font-mono text-base font-bold tracking-widest text-[#f8fafc] outline-none focus:border-[#18d4ce]"
               />
               {pinError && (
                 <p className="mt-2 text-xs font-bold text-rose-400">❌ {pinError}</p>
@@ -23665,7 +23661,7 @@ function ProfileGate({ onSelect }: { onSelect: (p: UserProfile) => void }) {
                         handleKeypadPress(k);
                       }
                     }}
-                    className={`h-12 rounded-xl border border-white/10 bg-[#070e24] font-bold text-white hover:border-jct-turquoise/50 active:bg-jct-turquoise/20 transition ${
+                    className={`h-12 rounded-xl border border-white/10 bg-[#090d0c] font-bold text-[#f8fafc] hover:border-[#18d4ce]/50 active:bg-[#18d4ce]/20 transition ${
                       k === "CLR" ? "text-xs text-slate-400" : "text-lg"
                     }`}
                   >
@@ -23719,7 +23715,7 @@ function ProfileGate({ onSelect }: { onSelect: (p: UserProfile) => void }) {
                     className="group flex flex-col items-center gap-3 text-center outline-none disabled:opacity-60"
                   >
                     <div
-                      className={`relative flex aspect-square w-full max-w-[160px] items-center justify-center bg-[#0B1633] shadow-lg border rounded-2xl p-6 transition-all duration-200 group-hover:scale-105 ${
+                      className={`relative flex aspect-square w-full max-w-[160px] items-center justify-center bg-[#0d1211]/95 shadow-lg border rounded-2xl p-6 transition-all duration-200 group-hover:scale-105 ${
                         p.isOwner
                           ? "border-jct-yellow/40 group-hover:border-jct-yellow group-hover:shadow-[0_0_25px_rgba(255,222,89,0.25)]"
                           : "border-white/10 group-hover:border-jct-turquoise group-hover:shadow-[0_0_25px_rgba(45,226,230,0.25)]"
@@ -23825,7 +23821,7 @@ function BranchAuditRadar() {
 
   return (
     <div className="w-full">
-      <div className="bg-white/50 dark:bg-[#0A0A0A]/50 backdrop-blur-md p-2 rounded-full border border-slate-200/50 dark:border-white/5 flex gap-2 items-center overflow-x-auto w-full hide-scrollbar shadow-sm">
+      <div className="bg-white/50 dark:bg-[#0d1211]/95/50 backdrop-blur-md p-2 rounded-full border border-slate-200/50 dark:border-white/5 flex gap-2 items-center overflow-x-auto w-full hide-scrollbar shadow-sm">
         <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
           <Eye size={13} className="text-jct-turquoise" />
           <span>Branch Radar</span>
@@ -25649,12 +25645,8 @@ export default function Page() {
       />
 
       <div className="relative flex flex-1 min-w-0 w-full flex-col overflow-hidden bg-slate-50 dark:bg-transparent print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
-        <div
-          className="pointer-events-none fixed inset-0 hidden dark:block opacity-30 bg-cover bg-center print:hidden"
-          style={{ backgroundImage: "url('/aurora-bg.jpg')" }}
-        />
         {/* Top Header */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-teal-500/20 bg-white/90 dark:bg-[#041216]/80 backdrop-blur-xl px-4 sm:px-6 py-3 sm:py-4 z-20 shadow-sm print:hidden">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-[#0d1211]/90 backdrop-blur-xl px-4 sm:px-6 py-3 sm:py-4 z-20 shadow-sm print:hidden">
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               type="button"
@@ -25681,7 +25673,7 @@ export default function Page() {
             <div className="h-4 w-px bg-slate-200 dark:bg-[#1F1F1F] hidden sm:block"></div>
             <label
               title="Select active working register date"
-              className="flex items-center gap-2 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] hover:border-jct-turquoise focus-within:border-jct-turquoise text-jct-charcoal dark:text-jct-offwhite text-xs font-medium px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-2 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] hover:border-jct-turquoise focus-within:border-jct-turquoise text-jct-charcoal dark:text-jct-offwhite text-xs font-medium px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
             >
               <CalendarDays size={14} className="text-jct-charcoal dark:text-jct-turquoise shrink-0" />
               <input
@@ -25706,7 +25698,7 @@ export default function Page() {
             <div className="h-4 w-px bg-slate-200 dark:bg-[#1F1F1F] hidden sm:block"></div>
             {profile.isOwner ? (
               <Dropdown.Root>
-                <Dropdown.Trigger className="flex items-center gap-2 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-jct-charcoal dark:text-jct-offwhite text-xs font-medium px-3 py-1.5 rounded-lg outline-none transition hover:border-jct-turquoise">
+                <Dropdown.Trigger className="flex items-center gap-2 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-jct-charcoal dark:text-jct-offwhite text-xs font-medium px-3 py-1.5 rounded-lg outline-none transition hover:border-jct-turquoise">
                   <Store size={14} className="text-jct-charcoal dark:text-jct-turquoise" />
                   {activeBranchLabel}
                   <ChevronDown size={12} className="text-slate-500 dark:text-slate-400" />
@@ -25715,7 +25707,7 @@ export default function Page() {
                   <Dropdown.Content
                     align="start"
                     sideOffset={6}
-                    className="z-[200] min-w-[200px] rounded-xl border border-slate-200 dark:border-[#1F1F1F] bg-white dark:bg-[#0A0A0A] p-1 shadow-xl"
+                    className="z-[200] min-w-[200px] rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 p-1 shadow-xl"
                   >
                     {OWNER_BRANCH_OPTIONS.map((b) => (
                       <Dropdown.Item
@@ -25733,7 +25725,7 @@ export default function Page() {
               <div
                 aria-disabled="true"
                 title="Branch locked to your profile"
-                className="flex cursor-not-allowed items-center gap-2 bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-[#1F1F1F] text-jct-charcoal dark:text-jct-offwhite text-xs font-medium px-3 py-1.5 rounded-lg"
+                className="flex cursor-not-allowed items-center gap-2 bg-slate-50 dark:bg-[#121817] border border-slate-200 dark:border-white/[0.08] text-jct-charcoal dark:text-jct-offwhite text-xs font-medium px-3 py-1.5 rounded-lg"
               >
                 <Store size={14} className="text-jct-charcoal dark:text-jct-turquoise" />
                 {activeBranchLabel}

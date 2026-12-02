@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#02080a",
+  themeColor: "#060908",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/pwa-icon/180" />
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className={`${jakarta.variable} font-sans min-h-full bg-slate-50 dark:bg-[#02080a] text-jct-charcoal dark:text-jct-offwhite selection:bg-jct-turquoise selection:text-jct-charcoal`}>
+      <body className={`${jakarta.variable} font-sans min-h-full bg-slate-50 dark:bg-[#060908] text-jct-charcoal dark:text-[#f8fafc] selection:bg-[#18d4ce] selection:text-[#041413]`}>
         <Providers>{children}</Providers>
       </body>
     </html>
