@@ -202,6 +202,10 @@ export interface SupplierBillItem {
   supplierName: string;
   amount: number;
   originalAmount?: number;
+  advancePaid?: number;
+  advanceMode?: string;
+  advanceDate?: string;
+  notes?: string;
   dueDate: string;
   followUpDate?: string;
   followUpStatus?: string;
@@ -825,6 +829,9 @@ export interface PreLoggedEntry {
   note?: string;
   amount: number;
   originalAmount?: number;
+  advancePaid?: number;
+  advanceMode?: string;
+  remainingBalance?: number;
   isReturned?: boolean;
   isEdited?: boolean;
   isInvoiceAdjustment?: boolean;
@@ -2255,7 +2262,13 @@ interface DailyRegisterViewProps {
     paymentMode?: UniversalPaymentMode | string,
     supplierInvoiceNum?: string,
     billPdfUrl?: string,
-    clientTxnId?: string
+    clientTxnId?: string,
+    advanceOpts?: {
+      advancePaid?: number;
+      advanceMode?: string;
+      advanceDate?: string;
+      notes?: string;
+    }
   ) => void;
   onSyncCreditCustomer: (
     customerName: string,
@@ -3495,6 +3508,9 @@ function DailyRegisterView({
   // Step 4 (Expenses & Purchases — Strict Categories) State
   const [step4Category, setStep4Category] = useState<StrictExpenseCategory>("Food");
   const [step4PurchaseMode, setStep4PurchaseMode] = useState<"CASH" | "CREDIT" | "BANK_TRANSFER" | "CARD">("CASH");
+  const [step4PurchaseAdvanceAmt, setStep4PurchaseAdvanceAmt] = useState("");
+  const [step4PurchaseAdvanceMode, setStep4PurchaseAdvanceMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
+  const [step4PurchaseAdvanceTerminal, setStep4PurchaseAdvanceTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
   const [step4LoanSubType, setStep4LoanSubType] = useState<"GENERAL" | "LOAN_OUT_ADVANCE">("GENERAL");
   const [step4LoanRecipient, setStep4LoanRecipient] = useState("");
   const [step4LoanReturnDate, setStep4LoanReturnDate] = useState("");
@@ -3507,6 +3523,7 @@ function DailyRegisterView({
     setStep3Terminal(bank);
     setStep3SplitTerminal(bank);
     setStep4Terminal(bank);
+    setStep4PurchaseAdvanceTerminal(bank);
     setMissingInflowTerminal(bank);
     setMissingExpenseTerminal(bank);
   }, [branchId]);
@@ -5627,14 +5644,40 @@ function DailyRegisterView({
       ? `${step4Category} (${step4Note.trim()})`
       : step4Category;
 
+    const advParsed = isCreditPurchase && step4PurchaseAdvanceAmt.trim()
+      ? parseFloat(step4PurchaseAdvanceAmt)
+      : 0;
+    if (isCreditPurchase && step4PurchaseAdvanceAmt.trim() && (!Number.isFinite(advParsed) || advParsed < 0 || advParsed > val + 0.001)) {
+      alert(`Advance Paid Today must be between SAR 0.00 and Total Purchase Amount (SAR ${fmt(val)}).`);
+      return;
+    }
+    const advVal = isCreditPurchase ? Math.min(val, Math.max(0, r2(advParsed || 0))) : 0;
+    const creditRemainingBalance = isCreditPurchase ? Math.max(0, r2(val - advVal)) : 0;
+
     const effectiveStep4Mode = isCreditPurchase
-      ? "CREDIT"
+      ? advVal > 0
+        ? step4PurchaseAdvanceMode
+        : "CREDIT"
       : isUnifiedPurchase
       ? step4PurchaseMode
       : step4PaymentMode;
 
     const isStep4Card = effectiveStep4Mode === "CARD";
     const isStep4Bank = effectiveStep4Mode === "BANK_TRANSFER";
+    const activeStep4Terminal =
+      isCreditPurchase && advVal > 0 ? step4PurchaseAdvanceTerminal : step4Terminal;
+    const entryAmount = isCreditPurchase && advVal > 0 ? advVal : val;
+    const todayDateStr = saudiCalendarDateStr();
+    const advanceNoteSummary =
+      isCreditPurchase && advVal > 0
+        ? `Advance SAR ${fmt(advVal)} paid via ${
+            step4PurchaseAdvanceMode === "CASH"
+              ? "Cash"
+              : step4PurchaseAdvanceMode === "CARD"
+              ? `Card (${step4PurchaseAdvanceTerminal})`
+              : `Bank Transfer (${step4PurchaseAdvanceTerminal})`
+          } on ${todayDateStr}`
+        : undefined;
     const clientTxnId = typeof crypto !== "undefined" ? crypto.randomUUID() : undefined;
     const uniqueSuffix = `${Date.now().toString().slice(-5)}-${Math.random().toString(36).slice(2, 5)}`;
     const step4EntryId = isSupplierPurchase
@@ -5664,11 +5707,15 @@ function DailyRegisterView({
       staffId: isStaffExpense ? step4StaffId : undefined,
       staffName: isStaffExpense ? staffName : undefined,
       paymentMode: effectiveStep4Mode,
-      terminal: (isStep4Card || isStep4Bank) ? step4Terminal : undefined,
+      terminal: (isStep4Card || isStep4Bank) ? activeStep4Terminal : undefined,
       network: isStep4Card ? step4Network : undefined,
       note: step4Note.trim() || undefined,
       title: displayTitle,
-      amount: val,
+      amount: entryAmount,
+      originalAmount: isCreditPurchase && advVal > 0 ? val : undefined,
+      advancePaid: advVal > 0 ? advVal : undefined,
+      advanceMode: advVal > 0 ? step4PurchaseAdvanceMode : undefined,
+      remainingBalance: isCreditPurchase ? creditRemainingBalance : undefined,
       time: nowHHMM(),
     });
 
@@ -5681,7 +5728,15 @@ function DailyRegisterView({
         effectiveStep4Mode,
         step4SupplierInvoiceNum.trim() || undefined,
         step4BillPdfUrl || undefined,
-        clientTxnId
+        clientTxnId,
+        isCreditPurchase && advVal > 0
+          ? {
+              advancePaid: advVal,
+              advanceMode: step4PurchaseAdvanceMode,
+              advanceDate: todayDateStr,
+              notes: advanceNoteSummary,
+            }
+          : undefined
       );
       void fetch("/api/parties", {
         method: "POST",
@@ -5702,11 +5757,11 @@ function DailyRegisterView({
           clientTxnId,
           branch: branchId || "JCT_HARDWARE_JOTUN",
           type: "EXPENSE",
-          amount: val,
+          amount: entryAmount,
           category: step4Category,
           recipientName: cleanSupplier,
           paymentSource:
-            isCreditPurchase
+            isCreditPurchase && advVal === 0
               ? "CREDIT"
               : effectiveStep4Mode === "CASH"
               ? "DRAWER_CASH"
@@ -5737,12 +5792,19 @@ function DailyRegisterView({
         .catch((e) => console.warn("Background pocket sync failed:", e));
 
       setSyncBannerMsg({
-        text: `${step4Category}: ${cleanSupplier}${step4SupplierInvoiceNum ? ` (#${step4SupplierInvoiceNum.trim()})` : ""} (SAR ${fmt(val)}${isCreditPurchase ? ` · Due: ${step4DueDate}` : ""}) synced live to Suppliers & Payables`,
+        text: `${step4Category}: ${cleanSupplier}${step4SupplierInvoiceNum ? ` (#${step4SupplierInvoiceNum.trim()})` : ""} (SAR ${fmt(val)}${
+          isCreditPurchase && advVal > 0
+            ? ` · Advance Paid: SAR ${fmt(advVal)} · Balance Due: SAR ${fmt(creditRemainingBalance)}`
+            : isCreditPurchase
+            ? ` · Due: ${step4DueDate}`
+            : ""
+        }) synced live to Suppliers & Payables`,
         targetTab: "suppliers",
         targetLabel: "View in Suppliers & Payables →",
       });
       setStep4SupplierName("");
       setStep4SupplierInvoiceNum("");
+      setStep4PurchaseAdvanceAmt("");
       setStep4BillPdfUrl(null);
       setStep4PdfFileName(null);
     }
@@ -11095,8 +11157,94 @@ function DailyRegisterView({
                           ))}
                         </div>
                         {step4PurchaseMode === "CREDIT" && (
-                          <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                            ⏳ Unpaid Supplier Credit — Does NOT deduct from Cash Drawer today; syncs directly to Supplier Hub.
+                          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 space-y-2.5">
+                            <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                              ⏳ Supplier Credit Purchase — Only any optional Advance Paid Today is deducted from today&apos;s drawer/bank; remaining balance syncs to Supplier Hub.
+                            </div>
+                            <div className="rounded-lg border border-amber-500/30 bg-white/60 dark:bg-black/35 p-2.5 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                                  Advance Paid Today (Optional)
+                                </span>
+                                {(() => {
+                                  const tot = parseFloat(step4Amount || "0") || 0;
+                                  const adv = parseFloat(step4PurchaseAdvanceAmt || "0") || 0;
+                                  if (tot > 0 && adv > 0 && adv <= tot) {
+                                    return (
+                                      <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                                        Balance Due Later: SAR {fmt(r2(tot - adv))}
+                                      </span>
+                                    );
+                                  }
+                                  return null;
+                                })()}
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                  <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
+                                    Advance Amount (SAR)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    value={step4PurchaseAdvanceAmt}
+                                    onChange={(e) => setStep4PurchaseAdvanceAmt(e.target.value)}
+                                    placeholder="0.00 (leave blank for full credit)"
+                                    className="w-full rounded-lg border border-amber-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold tabular-nums text-jct-charcoal dark:text-white focus:border-amber-400 focus:outline-none"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
+                                    Advance Payment Mode
+                                  </label>
+                                  <div className="grid grid-cols-3 gap-1">
+                                    {(
+                                      [
+                                        ["CASH", "💵 Cash"],
+                                        ["BANK_TRANSFER", "🏦 Bank"],
+                                        ["CARD", "💳 Card"],
+                                      ] as const
+                                    ).map(([m, lbl]) => (
+                                      <button
+                                        key={m}
+                                        type="button"
+                                        onClick={() => setStep4PurchaseAdvanceMode(m)}
+                                        className={`rounded-lg px-2 py-1.5 text-[10px] font-bold border transition ${
+                                          step4PurchaseAdvanceMode === m
+                                            ? "bg-amber-400 text-slate-950 border-amber-300 font-black"
+                                            : "bg-white/70 dark:bg-black/40 border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-300"
+                                        }`}
+                                      >
+                                        {lbl}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                              {(step4PurchaseAdvanceMode === "BANK_TRANSFER" || step4PurchaseAdvanceMode === "CARD") &&
+                                (parseFloat(step4PurchaseAdvanceAmt || "0") || 0) > 0 && (
+                                  <div className="flex items-center gap-1.5 pt-0.5">
+                                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                                      Bank / POS Terminal:
+                                    </span>
+                                    {(["SNB", "SAB", "AL_RAJHI"] as const).map((t) => (
+                                      <button
+                                        key={t}
+                                        type="button"
+                                        onClick={() => setStep4PurchaseAdvanceTerminal(t)}
+                                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold border transition ${
+                                          step4PurchaseAdvanceTerminal === t
+                                            ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-400"
+                                            : "border-slate-300 dark:border-white/15 text-slate-500 dark:text-slate-400"
+                                        }`}
+                                      >
+                                        {t.replace("_", " ")}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -11423,6 +11571,10 @@ function DailyRegisterView({
                                 {item.isReturned ? (
                                   <span className="rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 px-3 py-1 text-[10px] font-extrabold shrink-0">
                                     ↩ RETURNED BILL (Orig: SAR {fmt(item.originalAmount ?? 0)})
+                                  </span>
+                                ) : item.advancePaid && item.advancePaid > 0 && item.originalAmount ? (
+                                  <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-bold shrink-0">
+                                    Credit Purchase • Total: SAR {fmt(item.originalAmount)} | Advance Paid: SAR {fmt(item.advancePaid)} ({item.advanceMode === "CARD" ? "Card" : item.advanceMode === "BANK_TRANSFER" ? "Bank" : "Cash"}) | Balance Due: SAR {fmt(item.remainingBalance ?? Math.max(0, r2(item.originalAmount - item.advancePaid)))}
                                   </span>
                                 ) : outflowKind === "CREDIT" ? (
                                   <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-bold shrink-0">
@@ -15677,7 +15829,8 @@ function SupplierHubView({
   onSettleSupplierBill?: (
     bill: SupplierBillItem,
     amount: number,
-    mode: "CASH" | "BANK_TRANSFER" | "CARD"
+    mode: "CASH" | "BANK_TRANSFER" | "CARD",
+    note?: string
   ) => void;
   liveParties?: PartyItem[];
   advances?: AdvanceRecordItem[];
@@ -15693,6 +15846,7 @@ function SupplierHubView({
   const [settlingBillId, setSettlingBillId] = useState<string | null>(null);
   const [settleBillAmt, setSettleBillAmt] = useState("");
   const [settleBillMode, setSettleBillMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
+  const [settleBillNote, setSettleBillNote] = useState("");
   const [allowOverpayOverride, setAllowOverpayOverride] = useState(false);
   const [supplierSearchQuery, setSupplierSearchQuery] = useState("");
   const [supplierStatusFilter, setSupplierStatusFilter] = useState<"ALL" | "CREDIT" | "PAID" | "OPEN_DUE">("ALL");
@@ -16657,8 +16811,14 @@ function SupplierHubView({
                           SAR {fmt(bill.amount)}
                         </span>
                         {bill.originalAmount !== undefined && bill.originalAmount > bill.amount && (
-                          <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-300">
-                            Original Bill: SAR {fmt(bill.originalAmount)} · Advance Paid: -SAR {fmt(r2(bill.originalAmount - bill.amount))} · Net Remaining: SAR {fmt(bill.amount)}
+                          <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-300 text-right">
+                            Total Bill Amount: SAR {fmt(bill.originalAmount)} · Advance Paid: -SAR {fmt(bill.advancePaid ?? r2(bill.originalAmount - bill.amount))}
+                            {bill.advanceDate ? ` (${bill.advanceDate}${bill.advanceMode ? ` · ${bill.advanceMode}` : ""})` : ""} · Net Balance Due: SAR {fmt(bill.amount)}
+                          </span>
+                        )}
+                        {bill.notes && (
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 text-right max-w-xs truncate" title={bill.notes}>
+                            {bill.notes}
                           </span>
                         )}
                       </div>
@@ -16682,12 +16842,13 @@ function SupplierHubView({
                               setSettlingBillId(settlingBillId === bill.id ? null : bill.id);
                               setSettleBillAmt(String(netDue));
                               setSettleBillMode("CASH");
+                              setSettleBillNote("");
                               setAllowOverpayOverride(false);
                             }}
                             className="rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-2.5 py-1 text-xs shadow-sm transition active:scale-[0.97]"
-                            title="Settle Credit Bill & Apply Supplier Advances"
+                            title="Complete Payment / Settle Credit Bill & Auto-Deduct Advance"
                           >
-                            ✓ Payment Done
+                            ✓ Complete Payment / Settle
                           </button>
                         )}
                         {(bill.paymentMode === "SETTLED" || bill.amount <= 0) && (
@@ -16738,15 +16899,15 @@ function SupplierHubView({
                       <div className="w-full mt-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 p-3 flex flex-col gap-2 text-xs animate-fade-slide-up">
                         <div className="grid grid-cols-3 gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px]">
                           <div>
-                            <div className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300/80">Total Credit Bill</div>
+                            <div className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300/80">Full Purchase Amount</div>
                             <div className="font-mono font-black text-jct-charcoal dark:text-white">SAR {fmt(totalBillGross)}</div>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300/80">Advance Already Paid</div>
+                            <div className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300/80">Less: Advance Already Paid</div>
                             <div className="font-mono font-black text-amber-700 dark:text-amber-300">-SAR {fmt(totalAdvApplied)}</div>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300/90">Net Remaining Due</div>
+                            <div className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300/90">Final Settlement Amount Due Now</div>
                             <div className="font-mono font-black text-emerald-700 dark:text-emerald-300">SAR {fmt(netRemainingDue)}</div>
                           </div>
                         </div>
@@ -16766,7 +16927,7 @@ function SupplierHubView({
                         <div className="flex flex-wrap items-center gap-1">
                           {(
                             [
-                              ["CASH", "💵 Cash Drawer"],
+                              ["CASH", "💵 Cash from Drawer"],
                               ["BANK_TRANSFER", "🏦 Bank Transfer"],
                               ["CARD", "💳 Card"],
                             ] as const
@@ -16785,6 +16946,13 @@ function SupplierHubView({
                             </button>
                           ))}
                         </div>
+                        <input
+                          type="text"
+                          value={settleBillNote}
+                          onChange={(e) => setSettleBillNote(e.target.value)}
+                          placeholder="Receipt / reference note (optional)"
+                          className="rounded-lg border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-[#090d0c] px-2.5 py-1.5 text-[11px] font-medium text-jct-charcoal dark:text-white focus:border-emerald-400 focus:outline-none min-w-[180px]"
+                        />
                         <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
                           <input
                             type="checkbox"
@@ -16802,8 +16970,9 @@ function SupplierHubView({
                               alert(`Double-payment protection: Payment (SAR ${fmt(amt)}) cannot exceed Net Remaining Payable (SAR ${fmt(bill.amount)}). Enable 'Override Remaining Cap' if intentional.`);
                               return;
                             }
-                            onSettleSupplierBill(bill, amt, settleBillMode);
+                            onSettleSupplierBill(bill, amt, settleBillMode, settleBillNote.trim() || undefined);
                             setSettlingBillId(null);
+                            setSettleBillNote("");
                             setAllowOverpayOverride(false);
                           }}
                           className="rounded-lg bg-jct-turquoise text-jct-charcoal font-black px-3 py-1.5 text-[11px] hover:brightness-95 transition active:scale-[0.97]"
@@ -16812,7 +16981,7 @@ function SupplierHubView({
                         </button>
                         <button
                           type="button"
-                          onClick={() => { setSettlingBillId(null); setAllowOverpayOverride(false); }}
+                          onClick={() => { setSettlingBillId(null); setSettleBillNote(""); setAllowOverpayOverride(false); }}
                           className="rounded-lg border border-slate-300 dark:border-white/15 px-2 py-1 text-[10px] font-bold text-slate-500 dark:text-slate-300"
                         >
                           Cancel
@@ -24158,7 +24327,13 @@ export default function Page() {
     paymentMode?: UniversalPaymentMode | string,
     supplierInvoiceNum?: string,
     billPdfUrl?: string,
-    clientTxnId?: string
+    clientTxnId?: string,
+    advanceOpts?: {
+      advancePaid?: number;
+      advanceMode?: string;
+      advanceDate?: string;
+      notes?: string;
+    }
   ) => {
     const cleanName = supplierName.trim() || "Jotun";
     const resolvedDue = dueDate || addSaudiDays(14);
@@ -24166,15 +24341,30 @@ export default function Page() {
       clientTxnId ||
       (typeof crypto !== "undefined" ? crypto.randomUUID() : `cp-${Date.now()}`);
     const optimisticId = `sb-${resolvedTxnId}`;
+    const advPaid =
+      category === "Credit Purchase"
+        ? Math.min(amount, Math.max(0, r2(advanceOpts?.advancePaid || 0)))
+        : 0;
+    const remAmount =
+      category === "Cash Purchase"
+        ? 0
+        : category === "Credit Purchase"
+        ? Math.max(0, r2(amount - advPaid))
+        : amount;
+    const isFullyPaidByAdv = category === "Credit Purchase" && advPaid > 0 && remAmount <= 0.01;
     const newBill: SupplierBillItem = {
       id: optimisticId,
       clientTxnId: resolvedTxnId,
       supplierName: cleanName,
-      amount,
+      amount: remAmount,
       originalAmount: amount,
+      advancePaid: advPaid > 0 ? advPaid : undefined,
+      advanceMode: advPaid > 0 ? advanceOpts?.advanceMode : undefined,
+      advanceDate: advPaid > 0 ? advanceOpts?.advanceDate : undefined,
+      notes: advanceOpts?.notes,
       dueDate: resolvedDue,
       category: category === "Supplier Advance" ? "Cash Purchase" : category,
-      paymentMode: paymentMode || "CASH",
+      paymentMode: isFullyPaidByAdv ? "SETTLED" : (paymentMode || "CASH"),
       createdAt: saudiCalendarDateStr(),
       source: "Daily Register",
       supplierInvoiceNum: supplierInvoiceNum || undefined,
@@ -24183,7 +24373,7 @@ export default function Page() {
     setSupplierBills((prev) => deduplicateSupplierBills([newBill, ...prev]));
 
     if ((category === "Credit Purchase" || category === "Cash Purchase") && amount > 0) {
-      const isPaidPurchase = category === "Cash Purchase";
+      const isPaidPurchase = category === "Cash Purchase" || isFullyPaidByAdv;
       fetch("/api/suppliers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -24196,10 +24386,12 @@ export default function Page() {
           billPdfUrl: billPdfUrl || undefined,
           amount,
           originalAmount: amount,
-          remainingAmount: isPaidPurchase ? 0 : amount,
+          advancePaid: advPaid,
+          remainingAmount: isPaidPurchase ? 0 : remAmount,
           isPaid: isPaidPurchase,
           dueDate: resolvedDue,
-          paymentMode: paymentMode || (isPaidPurchase ? "CASH" : "CREDIT"),
+          paymentMode: isPaidPurchase ? (advanceOpts?.advanceMode || paymentMode || "CASH") : (paymentMode || "CREDIT"),
+          notes: advanceOpts?.notes || undefined,
         }),
       })
         .then((r) => (r.ok ? r.json() : null))
@@ -24641,6 +24833,10 @@ export default function Page() {
               b.originalAmount !== undefined && b.originalAmount !== null
                 ? Number(b.originalAmount)
                 : Number(b.amount) || 0;
+            const advPaid =
+              b.advancePaid !== undefined && b.advancePaid !== null
+                ? Number(b.advancePaid)
+                : Math.max(0, r2(orig - rem));
             const isPaid = Boolean(b.isPaid) || rem <= 0.01;
             const dueRaw = typeof b.dueDate === "string" ? b.dueDate.slice(0, 10) : addSaudiDays(14);
             const createdRaw = typeof b.createdAt === "string" ? b.createdAt.slice(0, 10) : saudiCalendarDateStr();
@@ -24650,6 +24846,10 @@ export default function Page() {
               supplierName: String(b.supplier || "Supplier"),
               amount: isPaid ? 0 : rem,
               originalAmount: orig,
+              advancePaid: advPaid > 0 ? advPaid : undefined,
+              advanceMode: b.paymentMode ? String(b.paymentMode) : undefined,
+              advanceDate: createdRaw,
+              notes: b.notes ? String(b.notes) : undefined,
               dueDate: dueRaw,
               category: "Credit Purchase",
               paymentMode: isPaid ? "SETTLED" : String(b.paymentMode || "CREDIT"),
@@ -25742,16 +25942,57 @@ export default function Page() {
         notes: description || undefined,
       });
     } else if (type === "PURCHASE" && (paymentMode === "CREDIT" || category === "Credit Purchase")) {
-      // Credit / Pay-Later Purchase: create SupplierBill in Neon + Supplier Hub WITHOUT deducting Cash Drawer or Bank
+      const advPaid = Math.min(amount, Math.max(0, r2(Number(payload.advancePaid) || 0)));
+      const advMode =
+        typeof payload.advancePaymentMode === "string"
+          ? payload.advancePaymentMode
+          : "CASH";
+      const advTerminal =
+        typeof payload.advanceTerminal === "string"
+          ? (payload.advanceTerminal as "SAB" | "AL_RAJHI" | "SNB")
+          : defaultTerminalForBranch;
+      const remBalance = Math.max(0, r2(amount - advPaid));
+      const todayDateStr = saudiCalendarDateStr();
+      if (advPaid > 0) {
+        const advEntry: PreLoggedEntry = {
+          id: clientTxnId || `exp-cp-adv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          clientTxnId,
+          type: "EXPENSE",
+          amount: advPaid,
+          originalAmount: amount,
+          advancePaid: advPaid,
+          advanceMode: advMode,
+          remainingBalance: remBalance,
+          expenseCategory: "Credit Purchase",
+          supplierName: supplierName || "Supplier",
+          supplierInvoiceNum: invoiceNo || undefined,
+          paymentMode: advMode,
+          terminal: advMode === "CARD" || advMode === "BANK_TRANSFER" ? advTerminal : undefined,
+          receiptUrl,
+          billPdfUrl: receiptUrl,
+          title: `Credit Purchase — ${supplierName || "Supplier"}${description ? ` (${description})` : ""}`,
+          time: nowHHMM(),
+        };
+        setPreLoggedEntries((prev) => deduplicatePreLoggedEntries([advEntry, ...prev]));
+      }
+      // Credit / Pay-Later Purchase: create SupplierBill in Neon + Supplier Hub with remainingBalance = amount - advPaid
       handleSyncCreditPurchase(
         supplierName || "Supplier",
         amount,
         addSaudiDays(14),
         "Credit Purchase",
-        "CREDIT",
+        advPaid > 0 ? advMode : "CREDIT",
         invoiceNo,
         receiptUrl,
-        clientTxnId
+        clientTxnId,
+        advPaid > 0
+          ? {
+              advancePaid: advPaid,
+              advanceMode: advMode,
+              advanceDate: todayDateStr,
+              notes: `Advance SAR ${fmt(advPaid)} paid via ${advMode} on ${todayDateStr}`,
+            }
+          : undefined
       );
     } else if (type === "EXPENSE" || type === "PURCHASE" || type === "SALES_RETURN") {
       const isBusComm = category === "Business Commission";
@@ -26245,7 +26486,7 @@ export default function Page() {
                 isOwner={Boolean(profile?.isOwner)}
                 onUpdateBill={handleUpdateSupplierBill}
                 onDeleteBill={handleDeleteSupplierBill}
-                onSettleSupplierBill={(bill, amt, mode) => {
+                onSettleSupplierBill={(bill, amt, mode, note) => {
                   executeUnifiedSupplierSettlement({
                     supplierName: bill.supplierName,
                     paymentAmount: amt,
@@ -26253,6 +26494,7 @@ export default function Page() {
                     billId: bill.id,
                     invoiceNo: bill.supplierInvoiceNum,
                     receiptUrl: bill.billPdfUrl,
+                    notes: note,
                   });
                 }}
                 liveParties={[

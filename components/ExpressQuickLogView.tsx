@@ -154,6 +154,9 @@ export function ExpressQuickLogView({
   const [purchaseSupplier, setPurchaseSupplier] = useState("");
   const [purchaseInvoiceRef, setPurchaseInvoiceRef] = useState("");
   const [purchasePaymentMode, setPurchasePaymentMode] = useState<"CASH" | "CARD" | "BANK_TRANSFER" | "CREDIT">("CASH");
+  const [purchaseAdvanceAmt, setPurchaseAdvanceAmt] = useState("");
+  const [purchaseAdvanceMode, setPurchaseAdvanceMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
+  const [purchaseAdvanceTerminal, setPurchaseAdvanceTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
   const [purchaseFollowUpDate, setPurchaseFollowUpDate] = useState<string | null>(null);
 
   // Sales Bill specific
@@ -175,6 +178,7 @@ export function ExpressQuickLogView({
     const defaultBank = getDefaultBankForBranch(branchId);
     setPosTerminal(defaultBank);
     setSalesTerminal(defaultBank);
+    setPurchaseAdvanceTerminal(defaultBank);
   }, [branchId]);
 
   // Sales Return specific
@@ -514,11 +518,24 @@ export function ExpressQuickLogView({
         supplierInvoiceNum = creditInvoiceRef.trim() || null;
         finalNote = `Supplier Credit Payment (${creditPaymentMode})${finalNote ? ` · ${finalNote}` : ""}`;
       } else if (activeType === "PURCHASE") {
+        const advRaw = purchasePaymentMode === "CREDIT" && purchaseAdvanceAmt.trim() ? parseFloat(purchaseAdvanceAmt) : 0;
+        if (purchasePaymentMode === "CREDIT" && purchaseAdvanceAmt.trim() && (!Number.isFinite(advRaw) || advRaw < 0 || advRaw > numAmt + 0.001)) {
+          setErrorMsg(`Advance Paid Today must be between SAR 0.00 and Total Purchase Amount (SAR ${numAmt.toFixed(2)}).`);
+          setSubmitting(false);
+          return;
+        }
+        const purchaseAdvVal = purchasePaymentMode === "CREDIT" ? Math.min(numAmt, Math.max(0, Number(advRaw.toFixed(2)) || 0)) : 0;
         pocketType = "PURCHASE";
         category = purchasePaymentMode === "CREDIT" ? "Credit Purchase" : "Cash Purchase";
         recipientName = purchaseSupplier.trim() || "Supplier Purchase";
-        paymentSource = purchasePaymentMode === "CREDIT" ? "SUPPLIER_CREDIT" : purchasePaymentMode === "BANK_TRANSFER" ? "BANK_TRANSFER" : "DRAWER_CASH";
-        paymentMode = purchasePaymentMode;
+        if (purchasePaymentMode === "CREDIT" && purchaseAdvVal > 0) {
+          paymentSource = purchaseAdvanceMode === "CASH" ? "DRAWER_CASH" : "BANK_TRANSFER";
+          paymentMode = purchaseAdvanceMode;
+          finalNote = `Credit Purchase Total SAR ${numAmt.toFixed(2)} · Advance Paid SAR ${purchaseAdvVal.toFixed(2)} (${purchaseAdvanceMode}${purchaseAdvanceMode !== "CASH" ? ` · ${purchaseAdvanceTerminal}` : ""})${finalNote ? ` · ${finalNote}` : ""}`;
+        } else {
+          paymentSource = purchasePaymentMode === "CREDIT" ? "SUPPLIER_CREDIT" : purchasePaymentMode === "BANK_TRANSFER" ? "BANK_TRANSFER" : "DRAWER_CASH";
+          paymentMode = purchasePaymentMode;
+        }
         supplierInvoiceNum = purchaseInvoiceRef.trim() || null;
       } else if (activeType === "SALES_BILL") {
         pocketType = "POS_SALE"; // Mapped into pocket
@@ -588,7 +605,10 @@ export function ExpressQuickLogView({
           clientTxnId,
           branch: branchId,
           type: pocketType,
-          amount: numAmt,
+          amount:
+            activeType === "PURCHASE" && purchasePaymentMode === "CREDIT" && (Number(purchaseAdvanceAmt) || 0) > 0
+              ? Math.min(numAmt, Math.max(0, Number(purchaseAdvanceAmt) || 0))
+              : numAmt,
           category,
           recipientName,
           paymentSource,
@@ -682,6 +702,16 @@ export function ExpressQuickLogView({
               advancePaymentMode:
                 activeType === "SALES_BILL" && salesPaymentMode === "CREDIT_SALE"
                   ? salesAdvanceMode
+                  : activeType === "PURCHASE" && purchasePaymentMode === "CREDIT" && (Number(purchaseAdvanceAmt) || 0) > 0
+                  ? purchaseAdvanceMode
+                  : undefined,
+              advancePaid:
+                activeType === "PURCHASE" && purchasePaymentMode === "CREDIT"
+                  ? Math.min(numAmt, Math.max(0, Number(purchaseAdvanceAmt) || 0))
+                  : 0,
+              advanceTerminal:
+                activeType === "PURCHASE" && purchasePaymentMode === "CREDIT" && purchaseAdvanceMode !== "CASH"
+                  ? purchaseAdvanceTerminal
                   : undefined,
             },
           });
@@ -699,6 +729,8 @@ export function ExpressQuickLogView({
         setSalesAdvanceMode("CASH");
         setPurchaseSupplier("");
         setPurchaseInvoiceRef("");
+        setPurchaseAdvanceAmt("");
+        setPurchaseAdvanceMode("CASH");
         setPurchaseFollowUpDate(null);
         setSalesCustomer("");
         setCreditSupplier("");
@@ -1092,8 +1124,82 @@ export function ExpressQuickLogView({
 
                 {purchasePaymentMode === "CREDIT" && (
                   <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">
-                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                      ⏳ Unpaid Credit Entry — Payment Mode will be recorded when settled
+                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-[11px] font-bold text-amber-700 dark:text-amber-300 space-y-2">
+                      <div>
+                        ⏳ Supplier Credit Purchase — Only any optional Advance Paid Today is deducted from today&apos;s drawer/bank; remaining balance syncs to Supplier Hub.
+                      </div>
+                      <div className="rounded-lg border border-amber-500/30 bg-black/30 p-2.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                            Advance Paid Today (Optional)
+                          </span>
+                          {(() => {
+                            const tot = parseFloat(amount || "0") || 0;
+                            const adv = parseFloat(purchaseAdvanceAmt || "0") || 0;
+                            if (tot > 0 && adv > 0 && adv <= tot) {
+                              return (
+                                <span className="text-[10px] font-mono font-bold text-emerald-300">
+                                  Balance Due Later: SAR {(tot - adv).toFixed(2)}
+                                </span>
+                              );
+                            }
+                            return null;
+                          })()}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={purchaseAdvanceAmt}
+                            onChange={(e) => setPurchaseAdvanceAmt(e.target.value)}
+                            placeholder="Advance SAR (optional)"
+                            className="w-full rounded-lg border border-amber-500/40 bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold tabular-nums text-white focus:border-amber-400 focus:outline-none"
+                          />
+                          <div className="grid grid-cols-3 gap-1">
+                            {(
+                              [
+                                ["CASH", "💵 Cash"],
+                                ["BANK_TRANSFER", "🏦 Bank"],
+                                ["CARD", "💳 Card"],
+                              ] as const
+                            ).map(([m, lbl]) => (
+                              <button
+                                key={m}
+                                type="button"
+                                onClick={() => setPurchaseAdvanceMode(m)}
+                                className={`rounded-lg px-2 py-1 text-[10px] font-bold border transition ${
+                                  purchaseAdvanceMode === m
+                                    ? "bg-amber-400 text-slate-950 border-amber-300 font-black"
+                                    : "bg-black/40 border-white/15 text-slate-300"
+                                }`}
+                              >
+                                {lbl}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        {(purchaseAdvanceMode === "BANK_TRANSFER" || purchaseAdvanceMode === "CARD") &&
+                          (parseFloat(purchaseAdvanceAmt || "0") || 0) > 0 && (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-bold text-slate-300">Terminal:</span>
+                              {(["SNB", "SAB", "AL_RAJHI"] as const).map((t) => (
+                                <button
+                                  key={t}
+                                  type="button"
+                                  onClick={() => setPurchaseAdvanceTerminal(t)}
+                                  className={`rounded-md px-2 py-0.5 text-[10px] font-bold border transition ${
+                                    purchaseAdvanceTerminal === t
+                                      ? "bg-cyan-500/25 text-cyan-300 border-cyan-400"
+                                      : "border-white/15 text-slate-400"
+                                  }`}
+                                >
+                                  {t.replace("_", " ")}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                      </div>
                     </div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 block">
                       Quick Follow-Up Due Date:
