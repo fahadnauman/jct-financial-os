@@ -21691,106 +21691,192 @@ function AuditLibraryView({
                       onReopenPendingDraft(r);
                     }
                   }}
-                  className={`bg-white dark:bg-[#0d1211]/95 shadow-sm border rounded-xl p-6 transition-all duration-300 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                  className={`bg-white dark:bg-[#0d1211]/95 shadow-sm border rounded-xl p-5 sm:p-6 transition-all duration-300 flex flex-col gap-3 ${
                     isPending
                       ? "border-jct-yellow bg-jct-yellow/5 hover:shadow-[0_0_20px_rgba(255,222,89,0.15)] cursor-pointer"
                       : "border-jct-turquoise/20 dark:border-jct-turquoise/30 hover:border-jct-turquoise/80 hover:shadow-[0_0_15px_rgba(45,226,230,0.1)]"
                   }`}
                 >
-                  {/* Left Column: Date & Branch & Status */}
-                  <div className="flex flex-wrap items-center gap-3 min-w-[200px]">
-                    <div className="flex flex-col">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <CalendarDays size={14} className={isPending ? "text-jct-yellow" : "text-jct-turquoise"} />
-                        <span className="font-mono text-sm font-black text-jct-charcoal dark:text-jct-offwhite">{r.date}</span>
-                        {isPending ? (
-                          <span className="rounded-full bg-jct-yellow text-jct-charcoal px-2.5 py-0.5 text-[10px] font-black">
-                            📝 PENDING AUDIT (DRAFT)
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-jct-turquoise text-jct-charcoal px-2 py-0.5 text-[10px] font-bold">
-                            {r.status || "LOCKED"}
-                          </span>
-                        )}
-                        {hasVariance && (
-                          <span className="rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 px-2.5 py-0.5 text-[10px] font-mono font-bold">
-                            ⚠️ {r.varianceType === "EXCESS" ? "Excess +" : "Shortage -"}SAR {fmt(r.varianceAmount || 0)}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        {isPending ? `Saved as draft by ${r.lockedBy} at ${lockTime}` : `Locked by ${r.lockedBy} at ${lockTime}`}
-                      </span>
-                    </div>
-
-                    <span className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${bInfo.color}`}>
-                      {bInfo.name}
-                    </span>
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex flex-wrap items-center gap-1.5"
-                    >
-                      <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[11px] font-mono font-black">
-                        💵 Owner Taken Home: SAR {fmt(Number(r.ownerTakeHomeAmount) || Number(r.takeHomeAmount) || 0)}
-                      </span>
-                      {inlineEditTakeHomeId === r.id ? (
-                        <div className="inline-flex flex-wrap items-center gap-1.5">
-                          <div className="inline-flex items-center overflow-hidden rounded-lg border-2 border-cyan-400/70 bg-[#090d0c]">
-                            <span className="px-2 py-1 bg-cyan-500/15 text-[10px] font-black text-cyan-300">SAR</span>
-                            <input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              value={inlineEditTakeHomeVal}
-                              onChange={(e) => setInlineEditTakeHomeVal(e.target.value)}
-                              className="w-24 bg-transparent px-2 py-1 text-xs font-bold text-white text-right focus:outline-none"
-                            />
-                          </div>
-                          {!isOwner && (
-                            <input
-                              type="password"
-                              value={inlineEditPinVal}
-                              onChange={(e) => setInlineEditPinVal(e.target.value)}
-                              placeholder="Owner PIN"
-                              className="w-20 rounded border border-amber-500/40 bg-black px-2 py-1 text-[10px] text-white outline-none"
-                            />
+                  {/* Tier 1: Header Metadata & Action Buttons */}
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    {/* Left: Date & Branch & Status & Owner Receiving */}
+                    <div className="flex flex-wrap items-center gap-3 min-w-0">
+                      <div className="flex flex-col">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <CalendarDays size={14} className={isPending ? "text-jct-yellow" : "text-jct-turquoise"} />
+                          <span className="font-mono text-sm font-black text-jct-charcoal dark:text-jct-offwhite">{r.date}</span>
+                          {isPending ? (
+                            <span className="rounded-full bg-jct-yellow text-jct-charcoal px-2.5 py-0.5 text-[10px] font-black">
+                              📝 PENDING AUDIT (DRAFT)
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-jct-turquoise text-jct-charcoal px-2 py-0.5 text-[10px] font-bold">
+                              {r.status || "LOCKED"}
+                            </span>
                           )}
-                          <button
-                            type="button"
-                            disabled={savingInlineTakeHome}
-                            onClick={() => void handleSaveInlineTakeHome(r)}
-                            className="rounded bg-jct-turquoise text-jct-charcoal px-2.5 py-1 text-[10px] font-black"
-                          >
-                            {savingInlineTakeHome ? "…" : "Save"}
-                          </button>
+                          {hasVariance && (
+                            <span className="rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 px-2.5 py-0.5 text-[10px] font-mono font-bold">
+                              ⚠️ {r.varianceType === "EXCESS" ? "Excess +" : "Shortage -"}SAR {fmt(r.varianceAmount || 0)}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                          {isPending ? `Saved as draft by ${r.lockedBy} at ${lockTime}` : `Locked by ${r.lockedBy} at ${lockTime}`}
+                        </span>
+                      </div>
+
+                      <span className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${bInfo.color}`}>
+                        {bInfo.name}
+                      </span>
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex flex-wrap items-center gap-1.5"
+                      >
+                        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-[11px] font-mono font-black">
+                          💵 Owner Taken Home: SAR {fmt(Number(r.ownerTakeHomeAmount) || Number(r.takeHomeAmount) || 0)}
+                        </span>
+                        {inlineEditTakeHomeId === r.id ? (
+                          <div className="inline-flex flex-wrap items-center gap-1.5">
+                            <div className="inline-flex items-center overflow-hidden rounded-lg border-2 border-cyan-400/70 bg-[#090d0c]">
+                              <span className="px-2 py-1 bg-cyan-500/15 text-[10px] font-black text-cyan-300">SAR</span>
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                value={inlineEditTakeHomeVal}
+                                onChange={(e) => setInlineEditTakeHomeVal(e.target.value)}
+                                className="w-24 bg-transparent px-2 py-1 text-xs font-bold text-white text-right focus:outline-none"
+                              />
+                            </div>
+                            {!isOwner && (
+                              <input
+                                type="password"
+                                value={inlineEditPinVal}
+                                onChange={(e) => setInlineEditPinVal(e.target.value)}
+                                placeholder="Owner PIN"
+                                className="w-20 rounded border border-amber-500/40 bg-black px-2 py-1 text-[10px] text-white outline-none"
+                              />
+                            )}
+                            <button
+                              type="button"
+                              disabled={savingInlineTakeHome}
+                              onClick={() => void handleSaveInlineTakeHome(r)}
+                              className="rounded bg-jct-turquoise text-jct-charcoal px-2.5 py-1 text-[10px] font-black"
+                            >
+                              {savingInlineTakeHome ? "…" : "Save"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInlineEditTakeHomeId(null);
+                                setInlineEditPinVal("");
+                              }}
+                              className="rounded border border-slate-300 dark:border-white/15 px-2 py-1 text-[10px] font-bold text-slate-500"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
                           <button
                             type="button"
                             onClick={() => {
-                              setInlineEditTakeHomeId(null);
+                              setInlineEditTakeHomeId(r.id);
+                              setInlineEditTakeHomeVal(String(Number(r.ownerTakeHomeAmount) || Number(r.takeHomeAmount) || 0));
                               setInlineEditPinVal("");
                             }}
-                            className="rounded border border-slate-300 dark:border-white/15 px-2 py-1 text-[10px] font-bold text-slate-500"
+                            className="rounded-full border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-2.5 py-1 text-[10px] font-bold text-cyan-700 dark:text-cyan-300 transition"
                           >
-                            Cancel
+                            ✏️ Set / Edit Receiving Amount
                           </button>
-                        </div>
-                      ) : (
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right: Action Buttons (Role-Based CRUD) */}
+                    <div
+                      className="flex flex-wrap items-center justify-end gap-2 shrink-0 print:hidden"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {onReopenPendingDraft && (
                         <button
                           type="button"
-                          onClick={() => {
-                            setInlineEditTakeHomeId(r.id);
-                            setInlineEditTakeHomeVal(String(Number(r.ownerTakeHomeAmount) || Number(r.takeHomeAmount) || 0));
-                            setInlineEditPinVal("");
-                          }}
-                          className="rounded-full border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-2.5 py-1 text-[10px] font-bold text-cyan-700 dark:text-cyan-300 transition"
+                          disabled={reopeningId === r.id}
+                          onClick={() => void handleReopenAuditInTrackSale(r)}
+                          className={`inline-flex items-center gap-2 font-black hover:brightness-95 transition-all shadow-sm rounded-lg text-xs px-3.5 py-2 whitespace-nowrap disabled:opacity-50 ${
+                            isPending
+                              ? "bg-jct-yellow text-jct-charcoal"
+                              : "bg-[#18d4ce] text-[#041413]"
+                          }`}
                         >
-                          ✏️ Set / Edit Receiving Amount
+                          {reopeningId === r.id ? (
+                            <>
+                              <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                              <span>Reopening Audit...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>✏️ Reopen &amp; Edit in Track Sale</span>
+                              <ArrowRight size={13} />
+                            </>
+                          )}
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleOpenSnapshot(r);
+                          setTimeout(() => window.print(), 100);
+                        }}
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 hover:border-slate-400 bg-jct-charcoal dark:bg-slate-800 text-white px-3 py-2 text-xs font-bold hover:brightness-110 transition-all duration-300 inline-flex items-center gap-1.5 shadow-sm"
+                        title="Print Daily Report"
+                      >
+                        <Printer size={13} />
+                        <span>🖨️ Print</span>
+                      </button>
+                      {isOwner && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReDateRecord(r);
+                              setReDateInput(normalizeSessionDateToIso(r.date) || saudiTodayIso());
+                            }}
+                            className="rounded-lg border border-amber-500/50 hover:border-amber-400 bg-amber-500/15 hover:bg-amber-500 text-amber-800 dark:text-amber-300 hover:text-slate-950 font-bold px-3 py-2 text-xs transition-all duration-300 inline-flex items-center gap-1.5"
+                            title="Owner: Change Audit Date"
+                          >
+                            <Calendar size={13} />
+                            <span>Change Date</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenSnapshot(r)}
+                            className="rounded-lg border border-jct-yellow/50 hover:border-jct-yellow bg-jct-yellow/15 hover:bg-jct-yellow text-jct-charcoal dark:text-jct-yellow hover:dark:text-jct-charcoal font-bold px-3 py-2 text-xs transition-all duration-300 inline-flex items-center gap-1.5"
+                          >
+                            <Edit3 size={13} />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteArchiveRecord(r.id)}
+                            className="rounded-lg border border-rose-500/40 hover:border-rose-500 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-500 transition-all duration-300 inline-flex items-center gap-1.5"
+                          >
+                            <Trash2 size={13} />
+                            <span>Remove</span>
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenSnapshot(r)}
+                        className="inline-flex items-center gap-2 bg-jct-turquoise text-jct-charcoal font-bold hover:brightness-95 border border-jct-turquoise/40 hover:border-jct-turquoise hover:shadow-[0_0_15px_rgba(45,226,230,0.2)] transition-all duration-300 shadow-sm rounded-lg text-xs px-3.5 py-2 whitespace-nowrap"
+                      >
+                        <span>{isOwner ? "Inspect Snapshot" : "Open Audit Snapshot"}</span>
+                        <ArrowRight size={13} />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Middle Column: Total Sales + Bank/Credit Sub-Badges + 4 Financial Columns */}
+                  {/* Tier 2: Full-Width Financial Summary Bar (Zero Cramping / Zero Overlap) */}
                   {(() => {
                     const recBreakdown = computeWholeSalesBreakdown(r as unknown as Record<string, unknown>);
                     const carriedForwardClosing =
@@ -21800,40 +21886,42 @@ function AuditLibraryView({
                         ? Number(r.nextDayOpeningCash)
                         : Number(r.closingCash) || 0;
                     return (
-                      <div className="flex flex-col xl:flex-row xl:items-center gap-4 min-w-0">
-                        <div className="rounded-xl border border-[#18d4ce]/40 bg-[#0c1816]/90 px-3 py-2 shrink-0">
+                      <div className="w-full pt-3 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+                        {/* Total Sales Highlight Box */}
+                        <div className="lg:col-span-4 rounded-xl border border-[#18d4ce]/40 bg-[#0c1816]/95 px-4 py-2.5 flex flex-col justify-center min-w-0">
                           <span className="text-[10px] text-[#18d4ce] uppercase font-black tracking-wider block whitespace-nowrap">
-                            📊 Total Sales
+                            📊 TOTAL SALES
                           </span>
-                          <span className="font-mono text-base sm:text-lg font-black text-white tabular-nums whitespace-nowrap">
+                          <span className="font-mono text-lg xl:text-xl font-black text-white tabular-nums whitespace-nowrap mt-0.5">
                             SAR {fmt(recBreakdown.totalWholeSales)}
                           </span>
-                          <div className="flex flex-wrap gap-1.5 mt-1 text-[10px] font-mono">
-                            <span className="rounded bg-[#18d4ce]/15 border border-[#18d4ce]/35 px-1.5 py-0.5 text-[#18d4ce] font-bold whitespace-nowrap">
+                          <div className="flex flex-wrap gap-1.5 mt-1.5 text-[10px] font-mono">
+                            <span className="rounded bg-[#18d4ce]/15 border border-[#18d4ce]/35 px-2 py-0.5 text-[#18d4ce] font-bold whitespace-nowrap">
                               🏦 Bank: SAR {fmt(recBreakdown.totalBankSales)}
                             </span>
-                            <span className="rounded bg-[#f5c542]/15 border border-[#f5c542]/35 px-1.5 py-0.5 text-[#f5c542] font-bold whitespace-nowrap">
+                            <span className="rounded bg-[#f5c542]/15 border border-[#f5c542]/35 px-2 py-0.5 text-[#f5c542] font-bold whitespace-nowrap">
                               🧾 Credit: SAR {fmt(recBreakdown.totalCreditSales)}
                             </span>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-start text-left">
-                          <div>
+                        {/* 4-Metric Financial Grid */}
+                        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
+                          <div className="bg-slate-50 dark:bg-[#090d0c] border border-slate-200/80 dark:border-white/[0.06] rounded-xl px-3.5 py-2.5 min-w-0 flex flex-col justify-center">
                             <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block whitespace-nowrap">
                               Net Cash Drawer
                             </span>
-                            <span className="font-mono text-sm sm:text-base font-black text-jct-charcoal dark:text-jct-offwhite tabular-nums whitespace-nowrap">
+                            <span className="font-mono text-base xl:text-lg font-bold text-jct-charcoal dark:text-white tabular-nums whitespace-nowrap mt-0.5">
                               SAR {fmt(r.closingCash)}
                             </span>
                           </div>
 
-                          <div>
+                          <div className="bg-slate-50 dark:bg-[#090d0c] border border-slate-200/80 dark:border-white/[0.06] rounded-xl px-3.5 py-2.5 min-w-0 flex flex-col justify-center">
                             <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block whitespace-nowrap">
                               Inflows / Swipes
                             </span>
-                            <div className="flex flex-col text-xs font-mono tabular-nums">
-                              <span className="text-jct-charcoal dark:text-jct-offwhite font-bold whitespace-nowrap">
+                            <div className="flex flex-col text-xs font-mono tabular-nums mt-0.5">
+                              <span className="text-jct-charcoal dark:text-white font-bold whitespace-nowrap">
                                 +SAR {fmt(r.inflows)} Inflows
                               </span>
                               <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
@@ -21842,20 +21930,20 @@ function AuditLibraryView({
                             </div>
                           </div>
 
-                          <div>
+                          <div className="bg-slate-50 dark:bg-[#090d0c] border border-slate-200/80 dark:border-white/[0.06] rounded-xl px-3.5 py-2.5 min-w-0 flex flex-col justify-center">
                             <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block whitespace-nowrap">
                               Outflows / Expenses
                             </span>
-                            <span className="font-mono text-xs sm:text-sm font-bold text-rose-500 tabular-nums whitespace-nowrap">
+                            <span className="font-mono text-base xl:text-lg font-bold text-rose-500 tabular-nums whitespace-nowrap mt-0.5">
                               -SAR {fmt(r.outflows)}
                             </span>
                           </div>
 
-                          <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5">
+                          <div className="bg-emerald-500/10 dark:bg-[#090d0c] border border-emerald-500/35 rounded-xl px-3.5 py-2.5 min-w-0 flex flex-col justify-center">
                             <span className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-black tracking-wider block whitespace-nowrap">
                               Closing Balance
                             </span>
-                            <span className="font-mono text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-300 tabular-nums whitespace-nowrap">
+                            <span className="font-mono text-base xl:text-lg font-bold text-emerald-700 dark:text-emerald-300 tabular-nums whitespace-nowrap mt-0.5">
                               SAR {fmt(carriedForwardClosing)}
                             </span>
                             <span className="text-[9px] font-semibold text-emerald-600/80 dark:text-emerald-300/75 block whitespace-nowrap">
@@ -21866,89 +21954,6 @@ function AuditLibraryView({
                       </div>
                     );
                   })()}
-
-                  {/* Right Column: Action Buttons (Role-Based CRUD) */}
-                  <div
-                    className="flex flex-wrap items-center justify-end gap-2 print:hidden"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {onReopenPendingDraft && (
-                      <button
-                        type="button"
-                        disabled={reopeningId === r.id}
-                        onClick={() => void handleReopenAuditInTrackSale(r)}
-                        className={`inline-flex items-center gap-2 font-black hover:brightness-95 transition-all shadow-sm rounded-lg text-xs px-4 py-2.5 whitespace-nowrap disabled:opacity-50 ${
-                          isPending
-                            ? "bg-jct-yellow text-jct-charcoal"
-                            : "bg-[#18d4ce] text-[#041413]"
-                        }`}
-                      >
-                        {reopeningId === r.id ? (
-                          <>
-                            <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                            <span>Reopening Audit...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>✏️ Reopen &amp; Edit in Track Sale</span>
-                            <ArrowRight size={13} />
-                          </>
-                        )}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleOpenSnapshot(r);
-                        setTimeout(() => window.print(), 100);
-                      }}
-                      className="rounded-lg border border-slate-300 dark:border-slate-700 hover:border-slate-400 bg-jct-charcoal dark:bg-slate-800 text-white px-3 py-2 text-xs font-bold hover:brightness-110 transition-all duration-300 inline-flex items-center gap-1.5 shadow-sm"
-                      title="Print Daily Report"
-                    >
-                      <Printer size={13} />
-                      <span>🖨️ Print</span>
-                    </button>
-                    {isOwner && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReDateRecord(r);
-                            setReDateInput(normalizeSessionDateToIso(r.date) || saudiTodayIso());
-                          }}
-                          className="rounded-lg border border-amber-500/50 hover:border-amber-400 bg-amber-500/15 hover:bg-amber-500 text-amber-800 dark:text-amber-300 hover:text-slate-950 font-bold px-3 py-2 text-xs transition-all duration-300 inline-flex items-center gap-1.5"
-                          title="Owner: Change Audit Date"
-                        >
-                          <Calendar size={13} />
-                          <span>Change Date</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenSnapshot(r)}
-                          className="rounded-lg border border-jct-yellow/50 hover:border-jct-yellow bg-jct-yellow/15 hover:bg-jct-yellow text-jct-charcoal dark:text-jct-yellow hover:dark:text-jct-charcoal font-bold px-3 py-2 text-xs transition-all duration-300 inline-flex items-center gap-1.5"
-                        >
-                          <Edit3 size={13} />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteArchiveRecord(r.id)}
-                          className="rounded-lg border border-rose-500/40 hover:border-rose-500 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-500 transition-all duration-300 inline-flex items-center gap-1.5"
-                        >
-                          <Trash2 size={13} />
-                          <span>Remove</span>
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenSnapshot(r)}
-                      className="inline-flex items-center gap-2 bg-jct-turquoise text-jct-charcoal font-bold hover:brightness-95 border border-jct-turquoise/40 hover:border-jct-turquoise hover:shadow-[0_0_15px_rgba(45,226,230,0.2)] transition-all duration-300 shadow-sm rounded-lg text-xs px-4 py-2.5 whitespace-nowrap"
-                    >
-                      <span>{isOwner ? "Inspect Snapshot" : "Open Audit Snapshot"}</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
                 </div>
               );
             })}
