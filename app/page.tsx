@@ -24205,50 +24205,54 @@ function ProfileGate({ onSelect }: { onSelect: (p: UserProfile) => void }) {
             <p className="text-xs sm:text-sm text-slate-400 mt-2 text-center">
               Select your profile and enter your Security PIN to launch your terminal session
             </p>
-            <div className="mt-10 grid w-full grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-10 max-w-5xl mx-auto px-6 grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 items-stretch">
               {USER_PROFILES.map((p) => {
                 const Icon = p.icon;
                 const isBusy = signingInId === p.id;
+                const displayTitle = p.id === "JCT_HARDWARE_JOTUN" ? "JCT Hardware" : p.name;
+                const displaySubtitle = p.id === "JCT_HARDWARE_JOTUN" ? "Jotun & Hardware Main" : p.label;
                 return (
                   <button
                     key={p.id}
                     type="button"
                     disabled={signingInId !== null}
                     onClick={() => handleProfileClick(p)}
-                    className="group flex flex-col items-center gap-3 text-center outline-none disabled:opacity-60"
+                    className="group flex flex-col items-center justify-between gap-3.5 text-center outline-none disabled:opacity-60 h-full"
                   >
                     <div
-                      className={`relative flex aspect-square w-full max-w-[160px] items-center justify-center bg-[#0d1211]/95 shadow-lg border rounded-2xl p-6 transition-all duration-200 group-hover:scale-105 ${
+                      className={`relative flex aspect-square w-full max-w-[164px] items-center justify-center bg-gradient-to-b from-[#111716] to-[#0b0f0e] rounded-2xl p-6 transition-all duration-200 group-hover:-translate-y-1 ${
                         p.isOwner
-                          ? "border-jct-yellow/40 group-hover:border-jct-yellow group-hover:shadow-[0_0_25px_rgba(255,222,89,0.25)]"
-                          : "border-white/10 group-hover:border-jct-turquoise group-hover:shadow-[0_0_25px_rgba(45,226,230,0.25)]"
+                          ? "border border-amber-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_24px_rgba(0,0,0,0.5)] group-hover:border-amber-400/75 group-hover:shadow-[0_12px_30px_rgba(245,197,66,0.2)]"
+                          : "border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_24px_rgba(0,0,0,0.5)] group-hover:border-[#18d4ce]/50 group-hover:shadow-[0_12px_30px_rgba(24,212,206,0.14)]"
                       }`}
                     >
-                      <span className="absolute top-3 right-3 rounded-full bg-white/10 p-1.5 text-slate-300">
+                      <span className="absolute top-3 right-3 rounded-full bg-white/[0.08] p-1.5 text-slate-300">
                         <Lock size={12} />
                       </span>
                       {isBusy ? (
                         <Sparkles
                           size={48}
                           className={`animate-spin ${
-                            p.isOwner ? "text-jct-yellow" : "text-jct-turquoise"
+                            p.isOwner ? "text-amber-300" : "text-[#18d4ce]"
                           }`}
                         />
                       ) : (
                         <Icon
-                          size={54}
+                          size={52}
                           strokeWidth={1.5}
-                          className={p.isOwner ? "text-jct-yellow" : "text-jct-turquoise"}
+                          className={p.isOwner ? "text-amber-300" : "text-[#18d4ce]"}
                         />
                       )}
                     </div>
-                    <div>
-                      <p className="text-base font-extrabold text-white group-hover:text-jct-turquoise transition-colors">
-                        {p.emoji} {p.name}
+                    <div className="flex flex-col items-center w-full">
+                      <p className="whitespace-nowrap text-[15px] font-semibold text-white group-hover:text-[#18d4ce] transition-colors">
+                        {displayTitle}
                       </p>
-                      <p className="text-xs text-slate-400 mt-0.5">{p.label}</p>
+                      <p className="text-xs text-slate-400 mt-0.5 whitespace-nowrap">
+                        {displaySubtitle}
+                      </p>
                       <span
-                        className={`mt-2 inline-block rounded-full px-3 py-0.5 text-[10px] font-extrabold ${
+                        className={`mt-2.5 inline-block rounded-full px-3 py-0.5 text-[10px] font-extrabold whitespace-nowrap ${
                           p.isOwner
                             ? "bg-jct-yellow text-jct-charcoal"
                             : "bg-jct-turquoise text-jct-charcoal"

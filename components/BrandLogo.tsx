@@ -16,15 +16,20 @@ export function BrandLogo({
   if (variant === "login") {
     return (
       <div className={`flex flex-col items-center justify-center text-center ${className}`}>
-        <div className="relative flex items-center justify-center rounded-3xl border border-teal-400/25 bg-[#041216]/65 px-8 py-5 backdrop-blur-xl shadow-[0_18px_50px_rgba(6,182,212,0.22),0_0_32px_rgba(16,185,129,0.18)]">
-          <img
-            src="/jct-3d-logo.png"
-            alt="JCT Operating Service — A Symbol of Quality"
-            className="h-24 sm:h-28 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)]"
-          />
-        </div>
-        <p className="mt-3 text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-300/95">
-          JCT OPERATING SERVICE • A SYMBOL OF QUALITY
+        <img
+          src="/jct-3d-logo.png"
+          alt="JCT Operating Service — A Symbol of Quality"
+          style={{
+            maskImage: "radial-gradient(circle, black 62%, transparent 96%)",
+            WebkitMaskImage: "radial-gradient(circle, black 62%, transparent 96%)",
+          }}
+          className="h-28 sm:h-32 w-auto object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.85)] select-none"
+        />
+        <p className="mt-3 text-xs font-semibold tracking-[0.28em] text-amber-400/95 uppercase">
+          JCT OPERATING SERVICE
+        </p>
+        <p className="mt-1 text-[10px] font-medium tracking-[0.34em] text-teal-300/70 uppercase">
+          A SYMBOL OF QUALITY
         </p>
       </div>
     );
