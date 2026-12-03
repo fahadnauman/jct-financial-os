@@ -24331,7 +24331,7 @@ function BranchAuditRadar() {
         name: b.name,
         status: "⚪ NO RECORDS",
         detail: "SAR 0.00",
-        cls: "bg-slate-500/10 border-slate-500/20 text-slate-600 dark:text-slate-400",
+        cls: "bg-white/[0.04] border-white/10 text-slate-400",
       };
     }
     const isPending = latest.auditStatus === "PENDING_AUDIT" || latest.status === "PENDING_AUDIT";
@@ -24340,36 +24340,36 @@ function BranchAuditRadar() {
         name: b.name,
         status: "🟡 PENDING AUDIT",
         detail: `SAR ${fmt(latest.closingCash)} (${latest.date})`,
-        cls: "bg-jct-yellow/15 border-jct-yellow/30 text-amber-800 dark:text-jct-yellow",
+        cls: "bg-amber-950/50 border-amber-500/30 text-amber-300",
       };
     }
     return {
       name: b.name,
       status: "🟢 AUDITED & LOCKED",
       detail: `SAR ${fmt(latest.closingCash)} (${latest.date})`,
-      cls: "bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300",
+      cls: "bg-emerald-950/60 border-emerald-500/30 text-emerald-300",
     };
   });
 
   return (
     <div className="w-full">
-      <div className="bg-white/50 dark:bg-[#0d1211]/95/50 backdrop-blur-md p-2 rounded-full border border-slate-200/50 dark:border-white/5 flex gap-2 items-center overflow-x-auto w-full hide-scrollbar shadow-sm">
-        <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
-          <Eye size={13} className="text-jct-turquoise" />
+      <div className="w-full rounded-2xl bg-[#0c1211]/95 border border-white/[0.08] px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] text-teal-400/80 uppercase shrink-0">
+          <Eye size={13} className="text-[#18d4ce]" />
           <span>Branch Radar</span>
         </div>
-        {branches.map((b) => (
-          <div
-            key={b.name}
-            title={`${b.name} · ${b.status} (${b.detail})`}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs transition-all hover:scale-[1.02] cursor-default shrink-0 ${b.cls}`}
-          >
-            <span className="font-bold text-jct-charcoal dark:text-jct-offwhite">{b.name}</span>
-            <span className="opacity-30">·</span>
-            <span className="font-extrabold text-[11px]">{b.status}</span>
-            <span className="text-[10px] opacity-75 hidden 2xl:inline font-mono">({b.detail})</span>
-          </div>
-        ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 flex-1 min-w-0">
+          {branches.map((b) => (
+            <div
+              key={b.name}
+              title={`${b.name} · ${b.status} (${b.detail})`}
+              className={`rounded-xl border px-3 py-1.5 text-xs flex items-center justify-between gap-2 min-w-0 transition-all hover:brightness-110 cursor-default ${b.cls}`}
+            >
+              <span className="font-bold text-white truncate">{b.name}</span>
+              <span className="font-extrabold text-[11px] whitespace-nowrap shrink-0">{b.status}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -26252,8 +26252,8 @@ export default function Page() {
 
       <div className="relative flex flex-1 min-w-0 w-full flex-col overflow-hidden bg-slate-50 dark:bg-transparent print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
         {/* Top Header */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-[#0d1211]/90 backdrop-blur-xl px-4 sm:px-6 py-3 sm:py-4 z-20 shadow-sm print:hidden">
-          <div className="flex items-center gap-2 sm:gap-4">
+        <header className="flex shrink-0 flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3 border-b border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-[#0d1211]/90 backdrop-blur-xl px-4 sm:px-5 py-3 z-20 shadow-sm print:hidden">
+          <div className="flex items-center gap-2 text-xs min-w-0 flex-wrap lg:flex-nowrap">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
@@ -26263,13 +26263,13 @@ export default function Page() {
               <Menu size={20} />
             </button>
             <BrandLogo variant="header" className="lg:hidden" />
-            <h1 className="text-jct-charcoal dark:text-jct-offwhite font-semibold text-sm sm:text-base hidden sm:block">
+            <h1 className="text-jct-charcoal dark:text-jct-offwhite font-semibold text-sm hidden sm:block whitespace-nowrap">
               Good afternoon, {profile.greeting}
             </h1>
             <button
               type="button"
               onClick={handleSwitchProfile}
-              className="flex items-center gap-1.5 rounded-lg bg-jct-yellow text-jct-charcoal font-bold hover:brightness-95 transition-all px-2.5 py-1.5 text-xs shadow-sm"
+              className="flex items-center gap-1.5 rounded-lg bg-jct-yellow text-jct-charcoal font-bold hover:brightness-95 transition-all px-2.5 py-1.5 text-xs shadow-sm whitespace-nowrap shrink-0"
               title="Lock current session and require PIN to switch profiles"
             >
               <Lock size={12} />
@@ -26340,7 +26340,7 @@ export default function Page() {
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <PwaInstallButton />
             <ThemeToggle dark={dark} onToggle={() => setDark(!dark)} />
           </div>
