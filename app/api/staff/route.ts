@@ -11,6 +11,7 @@ export async function GET(req: Request) {
   const includeArchived = searchParams.get("includeArchived") === "true";
 
   try {
+    const isOwner = checkIsOwner(req);
     const staffList = await prisma.staff.findMany({
       where: {
         ...(includeArchived ? {} : { status: "ACTIVE" }),
@@ -25,7 +26,17 @@ export async function GET(req: Request) {
       orderBy: { createdAt: "asc" },
     });
 
-    return NextResponse.json({ staff: staffList });
+    const sanitizedStaff = isOwner
+      ? staffList
+      : staffList.map((st) => ({
+          ...st,
+          baseSalary: null,
+          payrollLogs: (st.payrollLogs || []).filter(
+            (l) => l.type !== "SALARY" && l.type !== "SALARY_PAYOUT"
+          ),
+        }));
+
+    return NextResponse.json({ staff: sanitizedStaff });
   } catch (err) {
     console.error("GET /api/staff failed", err);
     return NextResponse.json({ error: "Failed to fetch staff" }, { status: 500 });

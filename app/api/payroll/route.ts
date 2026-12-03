@@ -24,12 +24,15 @@ export async function GET(req: Request) {
   const rawBranch = searchParams.get("branch") || searchParams.get("branchId");
   const branch = rawBranch && rawBranch !== "ALL" ? normalizeBranch(rawBranch) : rawBranch;
 
+  const isOwner = checkIsOwner(req);
+
   try {
     const logs = await prisma.payrollLog.findMany({
       where: {
         ...(staffId ? { staffId } : {}),
         ...(branch && branch !== "ALL" ? { branch } : {}),
         ...(month ? { date: { startsWith: month } } : {}),
+        ...(!isOwner ? { type: { notIn: ["SALARY", "SALARY_PAYOUT"] } } : {}),
       },
       include: {
         staff: {
@@ -38,7 +41,7 @@ export async function GET(req: Request) {
             name: true,
             branch: true,
             role: true,
-            baseSalary: true,
+            baseSalary: isOwner,
           },
         },
       },
@@ -46,7 +49,14 @@ export async function GET(req: Request) {
       take: 500,
     });
 
-    return NextResponse.json({ logs });
+    const sanitizedLogs = isOwner
+      ? logs
+      : logs.map((l) => ({
+          ...l,
+          staff: l.staff ? { ...l.staff, baseSalary: null } : l.staff,
+        }));
+
+    return NextResponse.json({ logs: sanitizedLogs });
   } catch (err) {
     console.error("GET /api/payroll failed", err);
     return NextResponse.json({ error: "Failed to fetch payroll logs" }, { status: 500 });
@@ -90,6 +100,12 @@ export async function POST(req: Request) {
   }
   if (!VALID_TYPES.includes(type)) {
     return NextResponse.json({ error: `type must be one of: ${VALID_TYPES.join(", ")}` }, { status: 400 });
+  }
+  if ((type === "SALARY" || type === "SALARY_PAYOUT") && !checkIsOwner(req, body)) {
+    return NextResponse.json(
+      { error: "Owner authorization required to record salary payouts" },
+      { status: 403 }
+    );
   }
   if (amount <= 0 && netAmount <= 0) {
     return NextResponse.json({ error: "Amount must be greater than 0" }, { status: 400 });

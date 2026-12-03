@@ -171,7 +171,13 @@ export function ExpressQuickLogView({
 
   const fetchOwnerStaff = async () => {
     try {
-      const res = await fetch("/api/staff", { cache: "no-store" });
+      const res = await fetch("/api/staff", {
+        cache: "no-store",
+        headers: {
+          "x-user-is-owner": String(Boolean(isOwner)),
+          "x-user-role": isOwner ? "OWNER" : currentUserRole,
+        },
+      });
       const data = await res.json();
       if (Array.isArray(data?.staff)) {
         const sorted = [...data.staff].sort((a, b) => {
@@ -200,6 +206,7 @@ export function ExpressQuickLogView({
   const [purchaseSupplier, setPurchaseSupplier] = useState("");
   const [purchaseInvoiceRef, setPurchaseInvoiceRef] = useState("");
   const [purchasePaymentMode, setPurchasePaymentMode] = useState<"CASH" | "CARD" | "BANK_TRANSFER" | "CREDIT">("CASH");
+  const [purchaseTerminal, setPurchaseTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
   const [purchaseAdvanceAmt, setPurchaseAdvanceAmt] = useState("");
   const [purchaseAdvanceMode, setPurchaseAdvanceMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
   const [purchaseAdvanceTerminal, setPurchaseAdvanceTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
@@ -225,6 +232,7 @@ export function ExpressQuickLogView({
     setPosTerminal(defaultBank);
     setSalesTerminal(defaultBank);
     setPurchaseAdvanceTerminal(defaultBank);
+    setPurchaseTerminal(defaultBank);
     setLoanInTerminal(defaultBank);
   }, [branchId]);
 
@@ -731,6 +739,8 @@ export function ExpressQuickLogView({
               ? posTerminal
               : activeType === "SALES_BILL" && salesPaymentMode === "CARD"
               ? salesTerminal
+              : activeType === "PURCHASE" && (purchasePaymentMode === "BANK_TRANSFER" || purchasePaymentMode === "CARD")
+              ? purchaseTerminal
               : activeType === "LOAN_IN" && loanInPaymentMode !== "CASH"
               ? loanInTerminal
               : undefined,
@@ -832,6 +842,8 @@ export function ExpressQuickLogView({
               advanceTerminal:
                 activeType === "PURCHASE" && purchasePaymentMode === "CREDIT" && purchaseAdvanceMode !== "CASH"
                   ? purchaseAdvanceTerminal
+                  : activeType === "PURCHASE" && (purchasePaymentMode === "BANK_TRANSFER" || purchasePaymentMode === "CARD")
+                  ? purchaseTerminal
                   : activeType === "LOAN_IN" && loanInPaymentMode !== "CASH"
                   ? loanInTerminal
                   : undefined,
@@ -1108,7 +1120,7 @@ export function ExpressQuickLogView({
                     Category *
                   </label>
                   <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 bg-slate-50 dark:bg-black rounded-xl border border-slate-200 dark:border-[#222]">
-                    {EXPENSE_CATEGORIES.map((cat) => (
+                    {EXPENSE_CATEGORIES.filter((cat) => isOwner || cat !== "Salary").map((cat) => (
                       <button
                         key={cat}
                         type="button"
@@ -1382,6 +1394,41 @@ export function ExpressQuickLogView({
                     </select>
                   </div>
                 </div>
+
+                {(purchasePaymentMode === "BANK_TRANSFER" || purchasePaymentMode === "CARD") && (
+                  <div className="rounded-xl border border-[#18d4ce]/40 bg-[#090d0c]/85 p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-[#18d4ce]">
+                        🏦 Bank Account *
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        Default: {getDefaultBankForBranch(branchId)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(
+                        [
+                          ["SNB", "SNB"],
+                          ["SAB", "SAB"],
+                          ["AL_RAJHI", "Al Rajhi"],
+                        ] as const
+                      ).map(([bk, bl]) => (
+                        <button
+                          key={bk}
+                          type="button"
+                          onClick={() => setPurchaseTerminal(bk)}
+                          className={`rounded-lg px-3 py-2 text-xs font-bold border transition ${
+                            purchaseTerminal === bk
+                              ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black"
+                              : "bg-black/40 border-white/15 text-slate-300 hover:border-[#18d4ce]/50"
+                          }`}
+                        >
+                          {bl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {purchasePaymentMode === "CREDIT" && (
                   <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">

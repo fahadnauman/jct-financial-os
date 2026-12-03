@@ -3296,7 +3296,7 @@ function DailyRegisterView({
   const setActiveSessionDate = propSetSessionDate || setLocalSessionDate;
   const [activeLoggerTab, setActiveLoggerTab] = useState<"bank" | "expense">("bank");
   const [showManualEntry, setShowManualEntry] = useState(false);
-  const [trackPosFees, setTrackPosFees] = useState(false);
+  const [trackPosFees, setTrackPosFees] = useState(true);
   const [bankSettlementMode, setBankSettlementMode] = useState<"GROSS" | "NET">("GROSS");
   const [isDatasheetView, setIsDatasheetView] = useState(false);
   const [printMode] = useState<"summary" | "datasheet">("summary");
@@ -3377,8 +3377,12 @@ function DailyRegisterView({
   const [step4StaffId, setStep4StaffId] = useState<string>("");
 
   const refreshStaffRoster = useCallback(() => {
+    const staffHeaders = {
+      "x-user-is-owner": String(Boolean(isOwner)),
+      "x-user-role": isOwner ? "OWNER" : "STAFF",
+    };
     const query = branchId && branchId !== "ALL" ? `?branch=${branchId}` : "";
-    fetch(`/api/staff${query}`, { cache: "no-store" })
+    fetch(`/api/staff${query}`, { cache: "no-store", headers: staffHeaders })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data.staff)) {
@@ -3390,7 +3394,7 @@ function DailyRegisterView({
       })
       .catch((err) => console.error("Error loading branch staff:", err));
 
-    fetch("/api/staff", { cache: "no-store" })
+    fetch("/api/staff", { cache: "no-store", headers: staffHeaders })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data.staff)) {
@@ -11184,7 +11188,7 @@ function DailyRegisterView({
                   </span>
 
                   <div className="flex flex-wrap gap-2">
-                    {STRICT_EXPENSE_CATEGORIES.map((category) => {
+                    {STRICT_EXPENSE_CATEGORIES.filter((c) => isOwner || c !== "Salary").map((category) => {
                       const active = !step4IsSalesReturn && step4Category === category;
                       const existing = expenseEntries.find(
                         (e) =>
@@ -11612,6 +11616,40 @@ function DailyRegisterView({
                             </button>
                           ))}
                         </div>
+                        {(step4PurchaseMode === "BANK_TRANSFER" || step4PurchaseMode === "CARD") && (
+                          <div className="rounded-xl border border-[#18d4ce]/40 bg-[#090d0c]/85 p-3 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-black uppercase tracking-wider text-[#18d4ce]">
+                                🏦 Select Company Bank Account *
+                              </span>
+                              <span className="text-[10px] font-mono text-slate-400">
+                                Default for branch: {getDefaultBankForBranch(branchId)}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                              {(
+                                [
+                                  ["SNB", "SNB"],
+                                  ["SAB", "SAB"],
+                                  ["AL_RAJHI", "Al Rajhi"],
+                                ] as const
+                              ).map(([bankKey, bankLabel]) => (
+                                <button
+                                  key={bankKey}
+                                  type="button"
+                                  onClick={() => setStep4Terminal(bankKey)}
+                                  className={`rounded-lg px-3 py-2 text-xs font-bold border transition ${
+                                    step4Terminal === bankKey
+                                      ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black shadow-sm"
+                                      : "bg-black/40 border-white/15 text-slate-300 hover:border-[#18d4ce]/50"
+                                  }`}
+                                >
+                                  {bankLabel}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                         {step4PurchaseMode === "CREDIT" && (
                           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 space-y-2.5">
                             <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
@@ -11840,7 +11878,7 @@ function DailyRegisterView({
                           >
                             {staffList.map((st) => (
                               <option key={st.id} value={st.id} className="bg-white dark:bg-[#0d1211]/95 text-jct-charcoal dark:text-jct-offwhite">
-                                {st.name} {st.role ? `· ${st.role}` : ""} (Base: SAR {fmt(st.baseSalary)})
+                                {st.name} {st.role ? `· ${st.role}` : ""} {isOwner ? `(Base: SAR ${fmt(st.baseSalary || 0)})` : ""}
                               </option>
                             ))}
                           </select>
@@ -12051,7 +12089,9 @@ function DailyRegisterView({
                                 )}
                                 {(item.paymentMode === "CARD" || item.terminal || item.network) && (
                                   <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-bold shrink-0">
-                                    {item.network === "visa" ? "Visa" : "mada"} · {item.terminal || "SAB"}
+                                    {item.paymentMode === "BANK_TRANSFER" || item.paymentMode === "BANK"
+                                      ? `🏦 Bank: ${item.terminal === "AL_RAJHI" ? "Al Rajhi" : item.terminal || "SAB"}`
+                                      : `💳 Card: ${item.terminal === "AL_RAJHI" ? "Al Rajhi" : item.terminal || "SAB"} (${item.network === "visa" ? "Visa" : "mada"})`}
                                     {(() => {
                                       const fb = calcEntryPosFeeBreakdown(item);
                                       return fb.totalFee > 0 ? ` (-SAR ${fmt(fb.totalFee)})` : "";
@@ -22619,7 +22659,12 @@ function StaffPayrollView({
     setLoading(true);
     try {
       const q = branchFilter !== "ALL" ? `?branch=${branchFilter}&includeArchived=true` : "?includeArchived=true";
-      const res = await fetch(`/api/staff${q}`);
+      const res = await fetch(`/api/staff${q}`, {
+        headers: {
+          "x-user-is-owner": String(Boolean(isOwner)),
+          "x-user-role": isOwner ? "OWNER" : "STAFF",
+        },
+      });
       const data = await res.json();
       if (Array.isArray(data.staff)) {
         setStaffList(data.staff);
@@ -22634,7 +22679,12 @@ function StaffPayrollView({
   useEffect(() => {
     let ignore = false;
     const q = branchFilter !== "ALL" ? `?branch=${branchFilter}&includeArchived=true` : "?includeArchived=true";
-    fetch(`/api/staff${q}`)
+    fetch(`/api/staff${q}`, {
+      headers: {
+        "x-user-is-owner": String(Boolean(isOwner)),
+        "x-user-role": isOwner ? "OWNER" : "STAFF",
+      },
+    })
       .then((res) => res.json())
       .then((data) => {
         if (!ignore && Array.isArray(data.staff)) {
@@ -22649,7 +22699,7 @@ function StaffPayrollView({
     return () => {
       ignore = true;
     };
-  }, [branchFilter]);
+  }, [branchFilter, isOwner]);
 
   // Load detailed logs when viewing ledger
   const openStaffLedger = async (staff: StaffMember) => {
@@ -22657,7 +22707,12 @@ function StaffPayrollView({
     setLoadingLedgerLogs(true);
     setShowAdjustmentForm(false);
     try {
-      const res = await fetch(`/api/payroll?staffId=${staff.id}`);
+      const res = await fetch(`/api/payroll?staffId=${staff.id}`, {
+        headers: {
+          "x-user-is-owner": String(Boolean(isOwner)),
+          "x-user-role": isOwner ? "OWNER" : "STAFF",
+        },
+      });
       const data = await res.json();
       if (Array.isArray(data.logs)) {
         setLedgerLogs(data.logs);
@@ -23087,10 +23142,10 @@ function StaffPayrollView({
             <Banknote size={16} />
           </div>
           <span className="text-xl sm:text-2xl font-black text-jct-charcoal dark:text-jct-offwhite mt-1.5 block font-mono">
-            SAR {fmt(totalBasePayroll)}
+            {isOwner ? `SAR ${fmt(totalBasePayroll)}` : "🔒 Owner Restricted"}
           </span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">
-            Gross contractual monthly liability
+            {isOwner ? "Gross contractual monthly liability" : "Visible to Owner profile only"}
           </span>
         </div>
 
@@ -23115,7 +23170,7 @@ function StaffPayrollView({
             <UserCheck size={16} />
           </div>
           <span className="text-xl sm:text-2xl font-black text-jct-charcoal dark:text-jct-yellow mt-1.5 block font-mono">
-            SAR {fmt(totalNetDue)}
+            {isOwner ? `SAR ${fmt(totalNetDue)}` : "🔒 Owner Restricted"}
           </span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">
             Base minus advances &amp; payouts
@@ -23220,7 +23275,11 @@ function StaffPayrollView({
 
                       {/* Base Salary */}
                       <td className="py-3.5 px-4 text-right font-mono font-bold text-jct-charcoal dark:text-jct-offwhite">
-                        SAR {fmt(staff.baseSalary)}
+                        {isOwner ? (
+                          `SAR ${fmt(staff.baseSalary || 0)}`
+                        ) : (
+                          <span className="text-[11px] font-semibold text-slate-400">🔒 Owner Restricted</span>
+                        )}
                       </td>
 
                       {/* Advances Taken This Month */}
@@ -23249,13 +23308,17 @@ function StaffPayrollView({
 
                       {/* Net Remaining Due */}
                       <td className="py-3.5 px-4 text-right font-mono">
-                        <span
-                          className={`text-sm font-extrabold ${
-                            stats.netRemaining > 0 ? "text-jct-charcoal dark:text-jct-yellow" : "text-emerald-600 dark:text-emerald-400"
-                          }`}
-                        >
-                          SAR {fmt(stats.netRemaining)}
-                        </span>
+                        {isOwner ? (
+                          <span
+                            className={`text-sm font-extrabold ${
+                              stats.netRemaining > 0 ? "text-jct-charcoal dark:text-jct-yellow" : "text-emerald-600 dark:text-emerald-400"
+                            }`}
+                          >
+                            SAR {fmt(stats.netRemaining)}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-semibold text-slate-400">🔒 Owner Restricted</span>
+                        )}
                       </td>
 
                       {/* Status */}
@@ -23274,14 +23337,16 @@ function StaffPayrollView({
                       {/* Actions */}
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenPaySalaryModal(staff)}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-sm rounded-lg px-2.5 py-1.5 text-xs flex items-center gap-1 shrink-0"
-                            title="Disburse salary and sync to Daily Register Expenses"
-                          >
-                            <span>💸 Pay Salary</span>
-                          </button>
+                          {isOwner && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenPaySalaryModal(staff)}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-sm rounded-lg px-2.5 py-1.5 text-xs flex items-center gap-1 shrink-0"
+                              title="Disburse salary and sync to Daily Register Expenses"
+                            >
+                              <span>💸 Pay Salary</span>
+                            </button>
+                          )}
 
                           <button
                             type="button"
@@ -23661,7 +23726,7 @@ function StaffPayrollView({
                         {selectedMonth} Base Salary
                       </span>
                       <span className="font-mono text-lg font-black text-jct-charcoal dark:text-jct-offwhite mt-0.5">
-                        SAR {fmt(selectedStaffForLedger.baseSalary)}
+                        {isOwner ? `SAR ${fmt(selectedStaffForLedger.baseSalary || 0)}` : "🔒 Owner Restricted"}
                       </span>
                     </div>
 
@@ -23674,7 +23739,7 @@ function StaffPayrollView({
                       </span>
                     </div>
 
-                    {stats.payouts > 0 && (
+                    {isOwner && stats.payouts > 0 && (
                       <div className="flex flex-col">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                           Disbursed So Far
@@ -23690,7 +23755,7 @@ function StaffPayrollView({
                         Net Balance Due
                       </span>
                       <span className="font-mono text-xl font-black text-jct-charcoal dark:text-jct-yellow mt-0.5">
-                        SAR {fmt(stats.netRemaining)}
+                        {isOwner ? `SAR ${fmt(stats.netRemaining)}` : "🔒 Owner Restricted"}
                       </span>
                     </div>
                   </div>
@@ -23712,14 +23777,16 @@ function StaffPayrollView({
                     {showAdjustmentForm ? "Cancel Adjustment" : "+ Record Advance / Adjustment"}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleOpenPaySalaryModal(selectedStaffForLedger)}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all rounded-lg px-3.5 py-1.5 text-xs shadow-sm flex items-center gap-1.5"
-                    title="Disburse salary with cascading payment modes & sync to register"
-                  >
-                    <span>💸 Pay Salary</span>
-                  </button>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPaySalaryModal(selectedStaffForLedger)}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all rounded-lg px-3.5 py-1.5 text-xs shadow-sm flex items-center gap-1.5"
+                      title="Disburse salary with cascading payment modes & sync to register"
+                    >
+                      <span>💸 Pay Salary</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -26794,6 +26861,10 @@ export default function Page() {
             : paymentMode === "CARD"
             ? "CARD"
             : "CASH",
+        terminal:
+          paymentMode !== "CASH" && typeof payload.advanceTerminal === "string"
+            ? (payload.advanceTerminal as "SAB" | "AL_RAJHI" | "SNB")
+            : undefined,
         receiptUrl,
         hasBill: Boolean(receiptUrl),
         time: nowHHMM(),
