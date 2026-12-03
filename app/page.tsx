@@ -861,6 +861,7 @@ export type OverrideReason =
   | "DISCOUNT"
   | "ROUND_OFF"
   | "BILL_MISTAKE"
+  | "PRIOR_ADVANCE"
   | "CUSTOM";
 
 export interface ErpInvoiceItem {
@@ -1669,8 +1670,10 @@ export const calcInvoiceFeeBreakdown = (inv: ErpInvoiceItem): PosFeeBreakdown =>
 };
 
 export const calcEntryPosFeeBreakdown = (entry: PreLoggedEntry): PosFeeBreakdown => {
-  if (entry.isReturned) {
-    return { gross: 0, mdrBase: 0, vatOnFee: 0, totalFee: 0, net: 0, isMada: false };
+  // Zero MDR fee on non-sale outflows, returns, and adjustments
+  if (entry.isReturned || entry.type === "EXPENSE" || entry.isInvoiceAdjustment) {
+    const gross = r2(Math.max(0, entry.amount));
+    return { gross, mdrBase: 0, vatOnFee: 0, totalFee: 0, net: gross, isMada: false };
   }
   const isBankTransfer =
     entry.paymentMode === "BANK_TRANSFER" ||
@@ -6626,6 +6629,127 @@ function DailyRegisterView({
     });
   };
 
+  // ── Clubbed Invoice: Deduct Prior Customer Advance State & Handler ──
+  const [advDeductRowKey, setAdvDeductRowKey] = useState<string | null>(null);
+  const [advDeductSelectedId, setAdvDeductSelectedId] = useState<string>("");
+  const [advDeductAmount, setAdvDeductAmount] = useState<string>("");
+  const [advDeductOrigDate, setAdvDeductOrigDate] = useState<string>("");
+  const [advDeductNote, setAdvDeductNote] = useState<string>("");
+
+  // Step 4 Standalone "Deduct Prior Customer Advance" Panel State
+  const [step4PriorAdvOpen, setStep4PriorAdvOpen] = useState(false);
+  const [step4PriorAdvSelectedId, setStep4PriorAdvSelectedId] = useState("");
+  const [step4PriorAdvCustomer, setStep4PriorAdvCustomer] = useState("");
+  const [step4PriorAdvAmt, setStep4PriorAdvAmt] = useState("");
+  const [step4PriorAdvOrigDate, setStep4PriorAdvOrigDate] = useState("");
+  const [step4PriorAdvMode, setStep4PriorAdvMode] = useState<"CASH" | "CARD" | "BANK_TRANSFER">("CARD");
+  const [step4PriorAdvTerminal, setStep4PriorAdvTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
+
+  const handleOpenAdvDeductBar = (inv: ErpInvoiceItem, rowKey: string) => {
+    if (advDeductRowKey === rowKey) {
+      setAdvDeductRowKey(null);
+      return;
+    }
+    setAdvDeductRowKey(rowKey);
+    const invCust = (inv.customerName || inv.customer || "").trim().toLowerCase();
+    const openCustAdvs = (advances || []).filter(
+      (a) => a.direction === "CUSTOMER_ADVANCE_IN" && a.status === "ACTIVE" && a.remainingBalance > 0
+    );
+    const matched = openCustAdvs.find(
+      (a) =>
+        invCust &&
+        (a.partyName.trim().toLowerCase().includes(invCust) ||
+          invCust.includes(a.partyName.trim().toLowerCase()))
+    );
+    if (matched) {
+      setAdvDeductSelectedId(matched.id);
+      setAdvDeductAmount(String(Math.min(inv.originalAmount ?? inv.amount, matched.remainingBalance)));
+      setAdvDeductOrigDate(matched.date || "");
+    } else {
+      setAdvDeductSelectedId("");
+      setAdvDeductAmount("");
+      setAdvDeductOrigDate("");
+    }
+    setAdvDeductNote("");
+  };
+
+  const handleApplyPriorAdvanceToInvoice = async (rowKey: string) => {
+    const deductVal = r2(parseFloat(advDeductAmount));
+    if (!Number.isFinite(deductVal) || deductVal <= 0) {
+      alert("Enter a valid Prior Customer Advance amount (> SAR 0.00).");
+      return;
+    }
+    const targetInv = activeErpList.find(
+      (inv) => (inv.internalId || inv.id || inv.invoiceNo) === rowKey
+    );
+    if (!targetInv) return;
+
+    const grossTotal = r2(targetInv.originalAmount ?? targetInv.amount);
+    if (deductVal > grossTotal + 0.01) {
+      alert(`Prior Advance (SAR ${fmt(deductVal)}) cannot exceed Clubbed Invoice Gross Total (SAR ${fmt(grossTotal)}).`);
+      return;
+    }
+
+    const netNewSale = Math.max(0, r2(grossTotal - deductVal));
+    const invRef = targetInv.branchInvNo || targetInv.invoiceNo || "Clubbed Invoice";
+    const selectedAdv = (advances || []).find((a) => a.id === advDeductSelectedId);
+
+    setErpInvoices((prev) =>
+      prev.map((inv) => {
+        const k = inv.internalId || inv.id || inv.invoiceNo;
+        if (k !== rowKey) return inv;
+        const ratio = grossTotal > 0 ? netNewSale / grossTotal : 0;
+        const nextSplitCash =
+          inv.paymentMode === "SPLIT" && inv.splitCashAmount
+            ? r2(inv.splitCashAmount * ratio)
+            : inv.splitCashAmount;
+        const nextSplitBank =
+          inv.paymentMode === "SPLIT" && inv.splitBankAmount
+            ? r2(netNewSale - (nextSplitCash || 0))
+            : inv.splitBankAmount;
+        return {
+          ...inv,
+          originalAmount: grossTotal,
+          amount: netNewSale,
+          netPayableAmount: netNewSale,
+          splitCashAmount: nextSplitCash,
+          splitBankAmount: nextSplitBank,
+          overrideReason: "PRIOR_ADVANCE",
+          overrideNote: `Less Prior Customer Advance -SAR ${fmt(deductVal)}${
+            advDeductOrigDate ? ` (${advDeductOrigDate})` : ""
+          }${advDeductNote.trim() ? ` · ${advDeductNote.trim()}` : ""}`,
+        };
+      })
+    );
+
+    if (selectedAdv) {
+      try {
+        await fetch("/api/advances", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: selectedAdv.id,
+            deductAmount: deductVal,
+            invoiceRef: invRef,
+            adjustmentNote: `APPLIED TO INVOICE ${invRef} (Clubbed Gross: SAR ${fmt(grossTotal)}, Net New Sale: SAR ${fmt(netNewSale)})`,
+          }),
+        });
+        onRefreshAdvances?.();
+      } catch (err) {
+        console.warn("Failed to mark Customer Advance as applied:", err);
+      }
+    }
+
+    setSyncBannerMsg({
+      text: `Deducted Prior Customer Advance (-SAR ${fmt(deductVal)}) from ${invRef} · Net New Sale Today: SAR ${fmt(netNewSale)}`,
+      targetTab: "radar",
+      targetLabel: "View Advances →",
+    });
+    setAdvDeductRowKey(null);
+    setAdvDeductAmount("");
+    setAdvDeductSelectedId("");
+  };
+
   // ── Cross-Tender "💵 Cash Comm." State & Handlers ──
   const [cashCommRowKey, setCashCommRowKey] = useState<string | null>(null);
   const [cashCommAmtInput, setCashCommAmtInput] = useState<string>("");
@@ -7254,7 +7378,29 @@ function DailyRegisterView({
     () => calcSessionPosBreakdown(activeErpList, preLoggedBankInvoices, preLoggedEntries),
     [activeErpList, preLoggedBankInvoices, preLoggedEntries]
   );
-  const bankSwipeGrossTotal = r2(sessionPosBreakdown.totalNonCashAmount);
+  const bankReturnOffsetFromEntries = r2(
+    preLoggedEntries
+      .filter((e) => {
+        if (e.isReturned || e.type !== "EXPENSE") return false;
+        const pm = (e.paymentMode || "CASH").toUpperCase();
+        const isBankMode =
+          pm === "CARD" || pm === "POS_SWIPE" || pm === "BANK_TRANSFER" || pm === "BANK";
+        if (!isBankMode) return false;
+        const cat = ((e.expenseCategory || "") as string).toLowerCase();
+        const title = (e.title || "").toLowerCase();
+        return (
+          cat.includes("sales return") ||
+          title.includes("sales return") ||
+          (e.overrideReason as string) === "PRIOR_ADVANCE" ||
+          cat.includes("prior advance") ||
+          title.includes("prior customer advance")
+        );
+      })
+      .reduce((a, b) => a + (b.amount || 0), 0)
+  );
+  const bankSwipeGrossTotal = r2(
+    Math.max(0, sessionPosBreakdown.totalNonCashAmount - bankReturnOffsetFromEntries)
+  );
   const totalMadaFees = r2(
     activeErpList.reduce((sum, inv) => {
       const fb = calcInvoiceFeeBreakdown(inv);
@@ -7280,12 +7426,30 @@ function DailyRegisterView({
   );
   const expenseEntries = preLoggedEntries.filter((e) => e.type === "EXPENSE");
 
+  const isReturnOrAdvanceOffset = (e: PreLoggedEntry): boolean => {
+    if (e.isReturned || e.type !== "EXPENSE") return false;
+    const cat = ((e.expenseCategory || "") as string).toLowerCase();
+    const title = (e.title || "").toLowerCase();
+    return (
+      cat.includes("sales return") ||
+      title.includes("sales return") ||
+      (e.overrideReason as string) === "PRIOR_ADVANCE" ||
+      cat.includes("prior advance") ||
+      title.includes("prior customer advance")
+    );
+  };
+
   // Strict Accounting Separation: Cash Outflows vs Bank/Card Outflows vs Credit/Pay Later vs Invoice Net Adjustments
   const cashExpenseEntries = expenseEntries.filter(
     (e) => classifyExpenseOutflow(e) === "CASH"
   );
   const bankExpenseEntries = expenseEntries.filter(
     (e) => classifyExpenseOutflow(e) === "BANK"
+  );
+  const bankReturnAndAdvanceOffsetsTotal = r2(
+    bankExpenseEntries
+      .filter((e) => isReturnOrAdvanceOffset(e))
+      .reduce((a, b) => a + (b.isReturned ? 0 : b.amount), 0)
   );
   const creditPurchaseEntries = expenseEntries.filter(
     (e) => classifyExpenseOutflow(e) === "CREDIT"
@@ -7298,7 +7462,9 @@ function DailyRegisterView({
     cashExpenseEntries.reduce((a, b) => a + (b.isReturned ? 0 : b.amount), 0)
   );
   const totalBankOutflows = r2(
-    bankExpenseEntries.reduce((a, b) => a + (b.isReturned ? 0 : b.amount), 0)
+    bankExpenseEntries
+      .filter((e) => !isReturnOrAdvanceOffset(e))
+      .reduce((a, b) => a + (b.isReturned ? 0 : b.amount), 0)
   );
   const totalCreditOutflows = r2(
     creditPurchaseEntries.reduce((a, b) => a + (b.isReturned ? 0 : b.amount), 0)
@@ -9422,6 +9588,7 @@ function DailyRegisterView({
                     DISCOUNT: "Discount",
                     ROUND_OFF: "Round Off",
                     BILL_MISTAKE: "Bill Mistake / Correction",
+                    PRIOR_ADVANCE: "Prior Customer Advance",
                     CUSTOM: inv.overrideNote?.trim() || "Other",
                   };
                   const activeReason: OverrideReason = inv.overrideReason || "BUSINESS_COMMISSION";
@@ -9610,6 +9777,23 @@ function DailyRegisterView({
                                     ? `💵 Cash Comm. (-${fmt(inv.cashCommissionAmount || 0)})`
                                     : "💵 Cash Comm."}
                                 </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenAdvDeductBar(inv, rowKey)}
+                                  className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 ${
+                                    inv.overrideReason === "PRIOR_ADVANCE"
+                                      ? "bg-[#18d4ce] text-[#041413] border border-[#18d4ce] shadow-sm font-extrabold"
+                                      : advDeductRowKey === rowKey
+                                      ? "bg-[#18d4ce]/25 text-[#18d4ce] border border-[#18d4ce]/60"
+                                      : "bg-[#18d4ce]/15 hover:bg-[#18d4ce]/25 text-cyan-700 dark:text-[#18d4ce] border border-[#18d4ce]/40"
+                                  }`}
+                                  title="Deduct an uninvoiced Prior Customer Advance from this Clubbed Invoice so yesterday's advance is never double-counted"
+                                >
+                                  {inv.overrideReason === "PRIOR_ADVANCE"
+                                    ? "🎟️ Prior Adv Applied"
+                                    : "🎟️ Deduct Advance"}
+                                </button>
                               </>
                             )}
                           </div>
@@ -9719,6 +9903,111 @@ function DailyRegisterView({
                           </div>
                         </div>
                       </div>
+
+                      {/* ── Clubbed Invoice: "🎟️ Deduct Prior Customer Advance" Inline Bar ── */}
+                      {!inv.isReturned && advDeductRowKey === rowKey && (() => {
+                        const openCustAdvs = (advances || []).filter(
+                          (a) =>
+                            a.direction === "CUSTOMER_ADVANCE_IN" &&
+                            a.status === "ACTIVE" &&
+                            a.remainingBalance > 0
+                        );
+                        const grossTotal = r2(inv.originalAmount ?? inv.amount);
+                        const advVal = Math.min(grossTotal, Math.max(0, r2(parseFloat(advDeductAmount || "0") || 0)));
+                        const netNewSale = Math.max(0, r2(grossTotal - advVal));
+                        return (
+                          <div className="mt-2.5 rounded-xl border-2 border-[#18d4ce]/60 bg-[#0c1816]/95 p-3.5 text-xs text-white space-y-2.5 animate-fade-slide-up">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-black uppercase tracking-wider text-[#18d4ce]">
+                                🎟️ Clubbed Invoice — Deduct Prior Customer Advance
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setAdvDeductRowKey(null)}
+                                className="text-[11px] font-bold text-slate-400 hover:text-white"
+                              >
+                                ✕ Close
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                  Open Customer Advance
+                                </label>
+                                <select
+                                  value={advDeductSelectedId}
+                                  onChange={(e) => {
+                                    const id = e.target.value;
+                                    setAdvDeductSelectedId(id);
+                                    const found = openCustAdvs.find((a) => a.id === id);
+                                    if (found) {
+                                      setAdvDeductAmount(String(Math.min(grossTotal, found.remainingBalance)));
+                                      setAdvDeductOrigDate(found.date || "");
+                                    }
+                                  }}
+                                  className="w-full rounded-lg border border-white/15 bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-[#18d4ce]"
+                                >
+                                  <option value="">-- Enter Manually or Pick Advance --</option>
+                                  {openCustAdvs.map((a) => (
+                                    <option key={a.id} value={a.id}>
+                                      {a.partyName} · SAR {fmt(a.remainingBalance)} ({a.date})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                  Prior Advance Amount (SAR) *
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0.01"
+                                  value={advDeductAmount}
+                                  onChange={(e) => setAdvDeductAmount(e.target.value)}
+                                  placeholder="e.g. 262.70"
+                                  className="w-full rounded-lg border border-[#18d4ce]/50 bg-[#090d0c] px-2.5 py-1.5 font-mono text-xs font-black text-white outline-none focus:border-[#18d4ce]"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                  Original Advance Date
+                                </label>
+                                <input
+                                  type="text"
+                                  value={advDeductOrigDate}
+                                  onChange={(e) => setAdvDeductOrigDate(e.target.value)}
+                                  placeholder="e.g. Yesterday / 2026-12-03"
+                                  className="w-full rounded-lg border border-white/15 bg-[#090d0c] px-2.5 py-1.5 text-xs font-mono text-white outline-none focus:border-[#18d4ce]"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 rounded-lg border border-white/10 bg-black/40 p-2.5 text-[11px] font-mono">
+                              <div>
+                                <span className="text-[10px] text-slate-400 block uppercase">Clubbed Invoice Gross</span>
+                                <strong className="text-white">SAR {fmt(grossTotal)}</strong>
+                              </div>
+                              <div>
+                                <span className="text-[10px] text-amber-300 block uppercase">Less: Prior Advance</span>
+                                <strong className="text-amber-300">- SAR {fmt(advVal)}</strong>
+                              </div>
+                              <div>
+                                <span className="text-[10px] text-[#18d4ce] block uppercase">Net New Sale Today</span>
+                                <strong className="text-[#18d4ce]">SAR {fmt(netNewSale)}</strong>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => void handleApplyPriorAdvanceToInvoice(rowKey)}
+                                className="rounded-lg bg-[#18d4ce] hover:brightness-95 text-[#041413] font-black px-3.5 py-1.5 text-xs shadow-sm transition"
+                              >
+                                ✓ Apply Deduction &amp; Mark Advance Used
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* ── Cross-Tender "💵 Cash Comm." Inline Adjustment Bar ── */}
                       {!inv.isReturned && cashCommRowKey === rowKey && (
@@ -10412,7 +10701,7 @@ function DailyRegisterView({
                         className="w-full bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md px-3.5 py-2.5 text-sm font-medium outline-none"
                       >
                         <option value="CREDIT_RECD" className="bg-white dark:bg-[#0d1211]/95">Credit Sale Amt Recd</option>
-                        <option value="CUSTOMER_ADVANCE" className="bg-white dark:bg-[#0d1211]/95">📥 Customer Advance (Pre-Paid Deposit)</option>
+                        <option value="CUSTOMER_ADVANCE" className="bg-white dark:bg-[#0d1211]/95">🎟️ Customer Advance (No Invoice Yet)</option>
                         <option value="CREDIT_SALE" className="bg-white dark:bg-[#0d1211]/95">Credit Sale (New Customer Credit)</option>
                         <option value="LOAN_IN" className="bg-white dark:bg-[#0d1211]/95">Loan In</option>
                         <option value="OTHER_IN" className="bg-white dark:bg-[#0d1211]/95">Other Amt Recd</option>
@@ -12023,7 +12312,15 @@ function DailyRegisterView({
                       <span className="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
                         Logged Expenses &amp; Supplier Purchases ({expenseEntries.length})
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setStep4PriorAdvOpen((prev) => !prev)}
+                          className="rounded-lg border border-[#18d4ce]/50 bg-[#18d4ce]/15 hover:bg-[#18d4ce]/25 px-2.5 py-1 text-[11px] font-bold text-cyan-700 dark:text-[#18d4ce] transition shadow-sm flex items-center gap-1"
+                          title="Deduct an uninvoiced Prior Customer Advance collected on an earlier day from today's Cash or Card/Bank inflows"
+                        >
+                          <span>🎟️ Deduct Prior Customer Advance</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => setIsReturnBillModalOpen(true)}
@@ -12038,6 +12335,201 @@ function DailyRegisterView({
                         </span>
                       </div>
                     </div>
+
+                    {step4PriorAdvOpen && (() => {
+                      const openCustAdvs = (advances || []).filter(
+                        (a) =>
+                          a.direction === "CUSTOMER_ADVANCE_IN" &&
+                          a.status === "ACTIVE" &&
+                          a.remainingBalance > 0
+                      );
+                      return (
+                        <div className="mt-3 rounded-xl border-2 border-[#18d4ce]/50 bg-[#0c1816]/95 p-4 text-xs text-white space-y-3 animate-fade-slide-up">
+                          <div className="flex items-center justify-between">
+                            <span className="font-black uppercase tracking-wider text-[#18d4ce]">
+                              🎟️ Deduct Prior Customer Advance (Nets Today&apos;s Inflows &amp; Total Sales)
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setStep4PriorAdvOpen(false)}
+                              className="text-[11px] text-slate-400 hover:text-white font-bold"
+                            >
+                              ✕ Close
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                Select Open Customer Advance
+                              </label>
+                              <select
+                                value={step4PriorAdvSelectedId}
+                                onChange={(e) => {
+                                  const id = e.target.value;
+                                  setStep4PriorAdvSelectedId(id);
+                                  const found = openCustAdvs.find((a) => a.id === id);
+                                  if (found) {
+                                    setStep4PriorAdvCustomer(found.partyName);
+                                    setStep4PriorAdvAmt(String(found.remainingBalance));
+                                    setStep4PriorAdvOrigDate(found.date || "");
+                                  }
+                                }}
+                                className="w-full rounded-lg border border-white/15 bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-[#18d4ce]"
+                              >
+                                <option value="">-- Pick Advance or Enter Below --</option>
+                                {openCustAdvs.map((a) => (
+                                  <option key={a.id} value={a.id}>
+                                    {a.partyName} · SAR {fmt(a.remainingBalance)} ({a.date})
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                Customer Name *
+                              </label>
+                              <input
+                                type="text"
+                                value={step4PriorAdvCustomer}
+                                onChange={(e) => setStep4PriorAdvCustomer(e.target.value)}
+                                placeholder="Customer name..."
+                                className="w-full rounded-lg border border-white/15 bg-[#090d0c] px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-[#18d4ce]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                Prior Advance Amount (SAR) *
+                              </label>
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                value={step4PriorAdvAmt}
+                                onChange={(e) => setStep4PriorAdvAmt(e.target.value)}
+                                placeholder="262.70"
+                                className="w-full rounded-lg border border-[#18d4ce]/50 bg-[#090d0c] px-2.5 py-1.5 text-xs font-mono font-black text-white outline-none focus:border-[#18d4ce]"
+                              />
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                Original Date (e.g. Yesterday)
+                              </label>
+                              <input
+                                type="text"
+                                value={step4PriorAdvOrigDate}
+                                onChange={(e) => setStep4PriorAdvOrigDate(e.target.value)}
+                                placeholder="2026-12-03"
+                                className="w-full rounded-lg border border-white/15 bg-[#090d0c] px-2.5 py-1.5 text-xs font-mono text-white outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                Deduct From Tender
+                              </label>
+                              <div className="grid grid-cols-3 gap-1">
+                                {(
+                                  [
+                                    ["CARD", "💳 Card"],
+                                    ["BANK_TRANSFER", "🏦 Bank"],
+                                    ["CASH", "💵 Cash"],
+                                  ] as const
+                                ).map(([m, lbl]) => (
+                                  <button
+                                    key={m}
+                                    type="button"
+                                    onClick={() => setStep4PriorAdvMode(m)}
+                                    className={`rounded-lg px-2 py-1.5 text-[10px] font-bold border ${
+                                      step4PriorAdvMode === m
+                                        ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black"
+                                        : "bg-black/40 border-white/15 text-slate-300"
+                                    }`}
+                                  >
+                                    {lbl}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            {step4PriorAdvMode !== "CASH" && (
+                              <div>
+                                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                                  Bank Account
+                                </label>
+                                <div className="grid grid-cols-3 gap-1">
+                                  {(["SNB", "SAB", "AL_RAJHI"] as const).map((bk) => (
+                                    <button
+                                      key={bk}
+                                      type="button"
+                                      onClick={() => setStep4PriorAdvTerminal(bk)}
+                                      className={`rounded-lg px-2 py-1.5 text-[10px] font-bold border ${
+                                        step4PriorAdvTerminal === bk
+                                          ? "bg-amber-400 text-slate-950 border-amber-300 font-black"
+                                          : "bg-black/40 border-white/15 text-slate-300"
+                                      }`}
+                                    >
+                                      {bk === "AL_RAJHI" ? "Al Rajhi" : bk}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const amt = r2(parseFloat(step4PriorAdvAmt));
+                                const cust = step4PriorAdvCustomer.trim();
+                                if (!cust || !Number.isFinite(amt) || amt <= 0) {
+                                  alert("Customer Name and positive Prior Advance Amount are required.");
+                                  return;
+                                }
+                                const txnId = typeof crypto !== "undefined" ? crypto.randomUUID() : `pa-${Date.now()}`;
+                                upsertEntry({
+                                  id: `ple-prior-adv-${txnId}`,
+                                  clientTxnId: txnId,
+                                  type: "EXPENSE",
+                                  expenseCategory: "Other Expenses",
+                                  overrideReason: "PRIOR_ADVANCE",
+                                  customerName: cust,
+                                  originalDate: step4PriorAdvOrigDate || undefined,
+                                  paymentMode: step4PriorAdvMode,
+                                  terminal: step4PriorAdvMode !== "CASH" ? step4PriorAdvTerminal : undefined,
+                                  title: `Prior Customer Advance Deduction — ${cust}${step4PriorAdvOrigDate ? ` (${step4PriorAdvOrigDate})` : ""}`,
+                                  amount: amt,
+                                  time: nowHHMM(),
+                                });
+                                if (step4PriorAdvSelectedId) {
+                                  try {
+                                    await fetch("/api/advances", {
+                                      method: "PUT",
+                                      headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({
+                                        id: step4PriorAdvSelectedId,
+                                        deductAmount: amt,
+                                        adjustmentNote: `APPLIED TO INVOICE (Deducted in Daily Register via ${step4PriorAdvMode})`,
+                                      }),
+                                    });
+                                    onRefreshAdvances?.();
+                                  } catch {
+                                    // ignore
+                                  }
+                                }
+                                setStep4PriorAdvOpen(false);
+                                setStep4PriorAdvSelectedId("");
+                                setStep4PriorAdvCustomer("");
+                                setStep4PriorAdvAmt("");
+                                setStep4PriorAdvOrigDate("");
+                              }}
+                              className="rounded-lg bg-[#18d4ce] hover:brightness-95 text-[#041413] font-black px-4 py-2 text-xs shadow-sm transition"
+                            >
+                              ✓ Deduct Prior Advance &amp; Mark Applied
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="w-full overflow-x-auto hide-scrollbar">
                       <div className="min-w-[480px] divide-y divide-slate-200 dark:divide-[#1F1F1F] mt-2">
@@ -26783,6 +27275,30 @@ export default function Page() {
             }
           : undefined
       );
+    } else if (type === "CUSTOMER_ADVANCE") {
+      const custName = customerName || "Customer";
+      const term =
+        typeof payload.advanceTerminal === "string"
+          ? (payload.advanceTerminal as "SAB" | "AL_RAJHI" | "SNB")
+          : defaultTerminalForBranch;
+      const entry: PreLoggedEntry = {
+        id: clientTxnId || `ple-customer_advance-${Date.now()}`,
+        clientTxnId,
+        type: "CUSTOMER_ADVANCE",
+        customerName: custName,
+        title: description || `Uninvoiced Customer Advance — ${custName}`,
+        paymentMode:
+          paymentMode === "BANK" || paymentMode === "BANK_TRANSFER"
+            ? "BANK_TRANSFER"
+            : paymentMode === "CARD"
+            ? "CARD"
+            : "CASH",
+        terminal: paymentMode !== "CASH" ? term : undefined,
+        amount,
+        time: nowHHMM(),
+      };
+      setPreLoggedEntries((prev) => deduplicatePreLoggedEntries([entry, ...prev]));
+      setAdvancesRefresh((n) => n + 1);
     } else if (type === "LOAN_IN") {
       const staffId = typeof payload.staffId === "string" ? payload.staffId : undefined;
       const staffName = typeof payload.staffName === "string" ? payload.staffName : undefined;

@@ -108,17 +108,40 @@ export function computeWholeSalesBreakdown(dayData: Record<string, unknown> | nu
   const hasSplitBankInputs =
     Number.isFinite(explicitBankTransfer) || Number.isFinite(explicitCardPos);
 
+  const bankReturnOffsetsFromEntries = preLoggedEntries
+    .filter((e) => {
+      if (!e || e.isReturned || String(e.type || "").toUpperCase() !== "EXPENSE") return false;
+      const pm = String(e.paymentMode || "CASH").toUpperCase();
+      const isBankMode = pm === "CARD" || pm === "POS_SWIPE" || pm === "BANK_TRANSFER" || pm === "BANK";
+      if (!isBankMode) return false;
+      const cat = String(e.expenseCategory || "").toLowerCase();
+      const title = String(e.title || "").toLowerCase();
+      const reason = String(e.overrideReason || "").toUpperCase();
+      return (
+        cat.includes("sales return") ||
+        title.includes("sales return") ||
+        reason === "PRIOR_ADVANCE" ||
+        cat.includes("prior advance") ||
+        title.includes("prior customer advance")
+      );
+    })
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
   const totalBankSales = r2(
-    dayData.totalBankSales !== undefined && dayData.totalBankSales !== null
-      ? Number(dayData.totalBankSales) || 0
-      : hasSplitBankInputs
-      ? (Number.isFinite(explicitBankTransfer) ? explicitBankTransfer : 0) +
-        (Number.isFinite(explicitCardPos) ? explicitCardPos : 0)
-      : dayData.bankSwipes !== undefined && dayData.bankSwipes !== null
-      ? Math.max(0, Number(dayData.bankSwipes) || 0)
-      : invBank > 0 || bankEntryTotal > 0
-      ? r2(invBank + bankEntryTotal)
-      : Number(parsedJson?.bankSwipes) || 0
+    Math.max(
+      0,
+      dayData.totalBankSales !== undefined && dayData.totalBankSales !== null
+        ? Number(dayData.totalBankSales) || 0
+        : hasSplitBankInputs
+        ? (Number.isFinite(explicitBankTransfer) ? explicitBankTransfer : 0) +
+          (Number.isFinite(explicitCardPos) ? explicitCardPos : 0) -
+          bankReturnOffsetsFromEntries
+        : dayData.bankSwipes !== undefined && dayData.bankSwipes !== null
+        ? Math.max(0, Number(dayData.bankSwipes) || 0)
+        : invBank > 0 || bankEntryTotal > 0
+        ? r2(invBank + bankEntryTotal - bankReturnOffsetsFromEntries)
+        : Number(parsedJson?.bankSwipes) || 0
+    )
   );
 
   const totalCreditSales = r2(

@@ -28,7 +28,7 @@ import { getDefaultBankForBranch, normalizeBranch } from "../lib/auth-audit";
 import { computeStaffAdvanceBalance, type StaffLoanLogLike } from "../lib/staff-loan-metrics";
 import type { BranchId, PocketTransaction, PocketType } from "../lib/pocket-bridge";
 
-export type QuickLogType = "EXPENSE" | "PURCHASE" | "SALES_BILL" | "POS_SWIPE" | "CREDIT_SUPPLIER" | "SALES_RETURN" | "LOAN_IN";
+export type QuickLogType = "EXPENSE" | "PURCHASE" | "SALES_BILL" | "POS_SWIPE" | "CREDIT_SUPPLIER" | "SALES_RETURN" | "LOAN_IN" | "CUSTOMER_ADVANCE";
 
 interface ExpressQuickLogViewProps {
   branchId: string;
@@ -164,6 +164,11 @@ export function ExpressQuickLogView({
   const [loanInPaymentMode, setLoanInPaymentMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
   const [loanInTerminal, setLoanInTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
 
+  // Uninvoiced Customer Advance specific
+  const [custAdvCustomer, setCustAdvCustomer] = useState("");
+  const [custAdvMode, setCustAdvMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
+  const [custAdvTerminal, setCustAdvTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
+
   // Owner Staff Roster (all branches) for Loan In / Loan Out
   const [ownerStaffList, setOwnerStaffList] = useState<
     Array<{ id: string; name: string; branch: string; role?: string | null; payrollLogs?: StaffLoanLogLike[] }>
@@ -234,6 +239,7 @@ export function ExpressQuickLogView({
     setPurchaseAdvanceTerminal(defaultBank);
     setPurchaseTerminal(defaultBank);
     setLoanInTerminal(defaultBank);
+    setCustAdvTerminal(defaultBank);
   }, [branchId]);
 
   // Sales Return specific
@@ -581,6 +587,31 @@ export function ExpressQuickLogView({
             expenseCommRecipient.trim() ? ` (${expenseCommRecipient.trim()})` : ""
           }${finalNote ? ` · ${finalNote}` : ""}`;
         }
+      } else if (activeType === "CUSTOMER_ADVANCE") {
+        if (!custAdvCustomer.trim()) {
+          setErrorMsg("Customer Name is required for Customer Advance.");
+          setSubmitting(false);
+          return;
+        }
+        pocketType = "CUSTOMER_ADVANCE";
+        category = "Customer Advance (No Invoice Yet)";
+        recipientName = custAdvCustomer.trim();
+        paymentSource = custAdvMode === "CASH" ? "DRAWER_CASH" : "BANK_TRANSFER";
+        paymentMode = custAdvMode;
+        finalNote = `Uninvoiced Customer Advance — ${recipientName}${finalNote ? ` · ${finalNote}` : ""}`;
+        void fetch("/api/advances", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientTxnId,
+            branch: branchId,
+            direction: "CUSTOMER_ADVANCE_IN",
+            partyName: recipientName,
+            totalAdvanceAmount: numAmt,
+            paymentMode: custAdvMode === "CASH" ? "CASH" : custAdvTerminal,
+            notes: finalNote,
+          }),
+        }).catch(() => {});
       } else if (activeType === "LOAN_IN") {
         const staffMatch =
           loanInPartyType === "STAFF"
@@ -743,6 +774,8 @@ export function ExpressQuickLogView({
               ? purchaseTerminal
               : activeType === "LOAN_IN" && loanInPaymentMode !== "CASH"
               ? loanInTerminal
+              : activeType === "CUSTOMER_ADVANCE" && custAdvMode !== "CASH"
+              ? custAdvTerminal
               : undefined,
           cardNetwork: activeType === "POS_SWIPE" ? posNetwork : activeType === "SALES_BILL" && salesPaymentMode === "CARD" ? salesNetwork : undefined,
           isManualPos: activeType === "POS_SWIPE",
@@ -846,6 +879,8 @@ export function ExpressQuickLogView({
                   ? purchaseTerminal
                   : activeType === "LOAN_IN" && loanInPaymentMode !== "CASH"
                   ? loanInTerminal
+                  : activeType === "CUSTOMER_ADVANCE" && custAdvMode !== "CASH"
+                  ? custAdvTerminal
                   : undefined,
               partyType:
                 activeType === "LOAN_IN"
@@ -884,6 +919,7 @@ export function ExpressQuickLogView({
         setLoanReturnDate("");
         setLoanSubType("GENERAL");
         setLoanInPartyName("");
+        setCustAdvCustomer("");
         setSalesAdvanceAmount("");
         setSalesAdvanceMode("CASH");
         setPurchaseSupplier("");
@@ -993,7 +1029,7 @@ export function ExpressQuickLogView({
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
               Select Transaction Type
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-7 gap-1.5">
               <button
                 type="button"
                 onClick={() => setActiveType("EXPENSE")}
@@ -1070,6 +1106,19 @@ export function ExpressQuickLogView({
               >
                 <span className="text-sm">📥</span>
                 <span className="mt-1">Loan In</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveType("CUSTOMER_ADVANCE")}
+                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.97] ${
+                  activeType === "CUSTOMER_ADVANCE"
+                    ? "bg-amber-400 text-slate-950 border-amber-300 shadow-sm font-extrabold"
+                    : "bg-slate-50 dark:bg-[#121212] border-slate-200 dark:border-[#222] text-slate-600 dark:text-slate-300 hover:border-amber-400"
+                }`}
+              >
+                <span className="text-sm">🎟️</span>
+                <span className="mt-1">Cust. Adv</span>
               </button>
             </div>
           </div>
@@ -2025,6 +2074,73 @@ export function ExpressQuickLogView({
                         }`}
                       >
                         {t.replace("_", " ")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 3D. Contextual Fields: UNINVOICED CUSTOMER ADVANCE */}
+            {activeType === "CUSTOMER_ADVANCE" && (
+              <div className="space-y-3 rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 animate-in fade-in">
+                <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                  🎟️ Customer Advance (No Invoice Yet)
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Customer Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={custAdvCustomer}
+                    onChange={(e) => setCustAdvCustomer(e.target.value)}
+                    placeholder="Enter customer / contractor name..."
+                    className="w-full rounded-xl border border-amber-400/40 bg-[#090d0c] px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-300"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Payment Mode
+                  </label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(
+                      [
+                        ["CASH", "💵 Cash"],
+                        ["BANK_TRANSFER", "🏦 Bank Transfer"],
+                        ["CARD", "💳 Card"],
+                      ] as const
+                    ).map(([m, lbl]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setCustAdvMode(m)}
+                        className={`rounded-lg px-2.5 py-2 text-xs font-bold border transition ${
+                          custAdvMode === m
+                            ? "bg-amber-400 text-slate-950 border-amber-300 font-black"
+                            : "bg-black/40 border-white/15 text-slate-300"
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {custAdvMode !== "CASH" && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-300">Bank Account:</span>
+                    {(["SNB", "SAB", "AL_RAJHI"] as const).map((bk) => (
+                      <button
+                        key={bk}
+                        type="button"
+                        onClick={() => setCustAdvTerminal(bk)}
+                        className={`rounded-md px-2.5 py-1 text-[10px] font-bold border transition ${
+                          custAdvTerminal === bk
+                            ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black"
+                            : "border-white/15 text-slate-300"
+                        }`}
+                      >
+                        {bk === "AL_RAJHI" ? "Al Rajhi" : bk}
                       </button>
                     ))}
                   </div>
