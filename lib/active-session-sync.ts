@@ -113,7 +113,7 @@ export function useActiveSessionSync<I, B, E>({
   enabled,
   snapshot,
   onRemoteSnapshot,
-  pollMs = 25000,
+  pollMs = 30000,
   debounceMs = 700,
 }: UseActiveSessionSyncOptions<I, B, E>) {
   const [status, setStatus] = useState<ActiveSessionSyncStatus>({
@@ -368,14 +368,15 @@ export function useActiveSessionSync<I, B, E>({
     const markActive = () => {
       lastActivityRef.current = Date.now();
     };
+    window.addEventListener("mousemove", markActive, { passive: true });
     window.addEventListener("pointerdown", markActive, { passive: true });
     window.addEventListener("keydown", markActive, { passive: true });
     window.addEventListener("touchstart", markActive, { passive: true });
 
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-      // Pause background polling after >3 minutes of inactivity so Neon scales to zero
-      if (Date.now() - lastActivityRef.current > 180_000) return;
+      // Pause background polling after >4 minutes of inactivity so Neon scales to zero
+      if (Date.now() - lastActivityRef.current > 240_000) return;
       if (hydratedRef.current && isUserTyping()) return;
       void poll(!hydratedRef.current);
     }, pollMs);
@@ -400,6 +401,7 @@ export function useActiveSessionSync<I, B, E>({
         clearTimeout(retryTimerRef.current);
         retryTimerRef.current = null;
       }
+      window.removeEventListener("mousemove", markActive);
       window.removeEventListener("pointerdown", markActive);
       window.removeEventListener("keydown", markActive);
       window.removeEventListener("touchstart", markActive);

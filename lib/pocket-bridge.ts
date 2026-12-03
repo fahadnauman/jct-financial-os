@@ -70,7 +70,7 @@ export interface PocketTransaction {
 export type NewPocketTransaction = Omit<PocketTransaction, "id" | "createdAt">;
 
 export const POCKET_CUSTOMERS_KEY = "jct_credit_customers";
-export const POCKET_POLL_MS = 5000;
+export const POCKET_POLL_MS = 30000;
 
 export const pocketTag = (type: PocketType): string =>
   type === "CREDIT_COLLECTION"
@@ -138,19 +138,36 @@ export function usePocketTransactions(branch: BranchId | "ALL", enabled = true, 
 
   useEffect(() => {
     if (!enabled) return;
+    let lastActivityMs = Date.now();
+    const markActive = () => {
+      lastActivityMs = Date.now();
+    };
+    window.addEventListener("mousemove", markActive, { passive: true });
+    window.addEventListener("pointerdown", markActive, { passive: true });
+    window.addEventListener("keydown", markActive, { passive: true });
+    window.addEventListener("touchstart", markActive, { passive: true });
+
     const first = window.setTimeout(refresh, 0);
     const timer = window.setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (Date.now() - lastActivityMs > 240_000) return;
       void refresh();
     }, POCKET_POLL_MS);
     const onFocus = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") {
+        lastActivityMs = Date.now();
+        void refresh();
+      }
     };
     document.addEventListener("visibilitychange", onFocus);
     window.addEventListener("focus", onFocus);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(timer);
+      window.removeEventListener("mousemove", markActive);
+      window.removeEventListener("pointerdown", markActive);
+      window.removeEventListener("keydown", markActive);
+      window.removeEventListener("touchstart", markActive);
       document.removeEventListener("visibilitychange", onFocus);
       window.removeEventListener("focus", onFocus);
     };

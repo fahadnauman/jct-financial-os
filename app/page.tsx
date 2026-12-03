@@ -401,7 +401,7 @@ if (typeof window !== "undefined") {
 function shouldPauseBackgroundPolling(): boolean {
   if (typeof document === "undefined") return false;
   if (document.hidden || document.visibilityState === "hidden") return true;
-  if (lastGlobalUserActivityMs > 0 && Date.now() - lastGlobalUserActivityMs > 180_000) {
+  if (lastGlobalUserActivityMs > 0 && Date.now() - lastGlobalUserActivityMs > 240_000) {
     return true;
   }
   const active = document.activeElement as HTMLElement | null;

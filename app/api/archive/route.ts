@@ -180,7 +180,6 @@ export async function GET(req: Request) {
       hasDiscrepancy: true,
       varianceAmount: true,
       varianceType: true,
-      dataJson: true,
     } as const;
 
     const rows = includeDetails
