@@ -7194,7 +7194,8 @@ function DailyRegisterView({
   );
   const totalCreditSalesAll = r2(creditSalesInvoicesTotal + totalCreditInvAmount);
   const nonDoubleCountedBankPosTotal = r2(bankSwipeGrossTotal);
-  const totalGrossSales = r2(cashSalesTotal + nonDoubleCountedBankPosTotal + totalCreditSalesAll);
+  // TOTAL SALES = Cash Sales + Total Bank/Card Sales (strictly excluding Credit Sales)
+  const totalGrossSales = r2(cashSalesTotal + nonDoubleCountedBankPosTotal);
 
   // Intelligent Drawer Closing: Lock or Save Pending Audit Draft with Discrepancy, Overwrite Shield & Float Sync
   const handleConfirmLockWithFloat = async (
@@ -7981,7 +7982,7 @@ function DailyRegisterView({
                 totalBankSales={hubWholeSales.totalBankSales}
                 totalCreditSales={hubWholeSales.totalCreditSales}
                 cashSales={hubWholeSales.cashSales}
-                subtitle={`Cash Sales + Uploaded Card + Direct Bank Transfers + Credit Sales${
+                subtitle={`Cash Sales + Uploaded Card + Direct Bank Transfers (Credit Sales tracked separately)${
                   isManualPosReclassificationActive ? " · JCT HQ zero-double-count active" : ""
                 }`}
                 rightSlot={
@@ -11838,7 +11839,7 @@ function DailyRegisterView({
                       totalBankSales={step5WholeSales.totalBankSales}
                       totalCreditSales={step5WholeSales.totalCreditSales}
                       cashSales={step5WholeSales.cashSales}
-                      subtitle={`Cash Sale (SAR ${fmt(cashSalesTotal)}) + POS Card Swipes (SAR ${fmt(sessionPosBreakdown.posSwipesTotal)}) + Bank Transfers (SAR ${fmt(sessionPosBreakdown.bankTransferTotal)}) + Credit Sales (SAR ${fmt(totalCreditSalesAll)})`}
+                      subtitle={`Cash Sale (SAR ${fmt(cashSalesTotal)}) + POS Card Swipes (SAR ${fmt(sessionPosBreakdown.posSwipesTotal)}) + Bank Transfers (SAR ${fmt(sessionPosBreakdown.bankTransferTotal)}) · Credit Sales tracked separately (SAR ${fmt(totalCreditSalesAll)})`}
                       className="mb-2"
                     >
                       <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3 print:border-black">
@@ -17579,7 +17580,7 @@ function FinancialPulseView({
         </div>
       </div>
 
-      {/* Highlighted Period Aggregate TOTAL WHOLE SALES Hero KPI Card */}
+      {/* Highlighted Period Aggregate TOTAL SALES Hero KPI Card */}
       {(() => {
         const archiveAgg = pulseArchiveRecords.reduce(
           (acc, rec) => {
@@ -17594,18 +17595,18 @@ function FinancialPulseView({
           { cash: 0, bank: 0, credit: 0, whole: 0 }
         );
         const liveBankToday = Math.max(0, r2(metrics.todayBankNet - manualPosOffset));
-        const totalPeriodWholeSales = r2(archiveAgg.whole + liveGrossSalesToday);
+        const totalPeriodSales = r2(archiveAgg.whole + metrics.todayCashSales + liveBankToday);
         const totalPeriodBankSales = r2(archiveAgg.bank + liveBankToday);
         const totalPeriodCreditSales = r2(archiveAgg.credit + liveCreditSalesToday);
         const totalPeriodCashSales = r2(archiveAgg.cash + metrics.todayCashSales);
         return (
           <TotalWholeSalesHeroCard
-            totalWholeSales={totalPeriodWholeSales}
+            totalWholeSales={totalPeriodSales}
             totalBankSales={totalPeriodBankSales}
             totalCreditSales={totalPeriodCreditSales}
             cashSales={totalPeriodCashSales}
             badgeText={`ARCHIVE (${pulseArchiveRecords.length} AUDITS) + LIVE TODAY`}
-            subtitle="Aggregated Total Whole Sales, Total Bank & Card Sales, and Uncollected Credit Sales across all archived days + live session."
+            subtitle="Aggregated Total Sales (Cash + Bank/Card), Total Bank & Card Sales, and Uncollected Credit Sales across all archived days + live session."
           />
         );
       })()}
@@ -18225,7 +18226,7 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
         </span>
       </div>
 
-      {/* Highlighted TOTAL WHOLE SALES Hero Card (All 4 Branches Combined) */}
+      {/* Highlighted TOTAL SALES Hero Card (All 4 Branches Combined) */}
       {(() => {
         const archiveTotals = archiveRecords.reduce(
           (acc, rec) => {
@@ -18248,15 +18249,15 @@ function BranchConsolidationView({ metrics }: { metrics: LiveCrossModuleMetrics 
         const combinedCashSales = r2(
           archiveTotals.cash + metrics.todayCashSales + hempelLive.cashSales + dammamLive.cashSales + sigmaLive.cashSales
         );
-        const combinedWholeSales = r2(Math.max(allBranchesSales, combinedCashSales + combinedBankSales + combinedCreditSales));
+        const combinedTotalSales = r2(combinedCashSales + combinedBankSales);
         return (
           <TotalWholeSalesHeroCard
-            totalWholeSales={combinedWholeSales}
+            totalWholeSales={combinedTotalSales}
             totalBankSales={combinedBankSales}
             totalCreditSales={combinedCreditSales}
             cashSales={combinedCashSales}
             badgeText="ALL 4 BRANCHES COMBINED"
-            subtitle="Consolidated Whole Sales, Bank/POS Sales, and Uncollected Credit Sales across JCT HQ, Hempel, Dammam Jotun, and Sigma."
+            subtitle="Consolidated Total Sales (Cash + Bank/Card), Bank/POS Sales, and Uncollected Credit Sales across JCT HQ, Hempel, Dammam Jotun, and Sigma."
           />
         );
       })()}
@@ -20880,7 +20881,7 @@ function AuditLibraryView({
             return (
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 pt-3 border-t-2 border-slate-800 dark:border-white/20 text-xs font-mono print:border-black">
                 <div>
-                  <div className="text-[10px] text-slate-500 uppercase print:text-black">Total Whole Sales</div>
+                  <div className="text-[10px] text-slate-500 uppercase print:text-black">Total Sales</div>
                   <div className="font-black tabular-nums">SAR {fmt(sheetBreakdown.totalWholeSales)}</div>
                 </div>
                 <div>
@@ -21789,54 +21790,78 @@ function AuditLibraryView({
                     </div>
                   </div>
 
-                  {/* Middle Column: Total Whole Sales + Bank/Credit Sub-Badges + Drawer Metrics */}
+                  {/* Middle Column: Total Sales + Bank/Credit Sub-Badges + 4 Financial Columns */}
                   {(() => {
                     const recBreakdown = computeWholeSalesBreakdown(r as unknown as Record<string, unknown>);
+                    const carriedForwardClosing =
+                      r.remainingFloatForTomorrow !== null && r.remainingFloatForTomorrow !== undefined
+                        ? Number(r.remainingFloatForTomorrow)
+                        : r.nextDayOpeningCash !== null && r.nextDayOpeningCash !== undefined
+                        ? Number(r.nextDayOpeningCash)
+                        : Number(r.closingCash) || 0;
                     return (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 lg:gap-6 items-center text-left">
-                        <div className="rounded-xl border border-[#18d4ce]/40 bg-[#0c1816]/90 px-3 py-2">
-                          <span className="text-[10px] text-[#18d4ce] uppercase font-black tracking-wider block">
-                            📊 Total Whole Sales
+                      <div className="flex flex-col xl:flex-row xl:items-center gap-4 min-w-0">
+                        <div className="rounded-xl border border-[#18d4ce]/40 bg-[#0c1816]/90 px-3 py-2 shrink-0">
+                          <span className="text-[10px] text-[#18d4ce] uppercase font-black tracking-wider block whitespace-nowrap">
+                            📊 Total Sales
                           </span>
-                          <span className="font-mono text-base sm:text-lg font-black text-white tabular-nums">
+                          <span className="font-mono text-base sm:text-lg font-black text-white tabular-nums whitespace-nowrap">
                             SAR {fmt(recBreakdown.totalWholeSales)}
                           </span>
                           <div className="flex flex-wrap gap-1.5 mt-1 text-[10px] font-mono">
-                            <span className="rounded bg-[#18d4ce]/15 border border-[#18d4ce]/35 px-1.5 py-0.5 text-[#18d4ce] font-bold">
+                            <span className="rounded bg-[#18d4ce]/15 border border-[#18d4ce]/35 px-1.5 py-0.5 text-[#18d4ce] font-bold whitespace-nowrap">
                               🏦 Bank: SAR {fmt(recBreakdown.totalBankSales)}
                             </span>
-                            <span className="rounded bg-[#f5c542]/15 border border-[#f5c542]/35 px-1.5 py-0.5 text-[#f5c542] font-bold">
+                            <span className="rounded bg-[#f5c542]/15 border border-[#f5c542]/35 px-1.5 py-0.5 text-[#f5c542] font-bold whitespace-nowrap">
                               🧾 Credit: SAR {fmt(recBreakdown.totalCreditSales)}
                             </span>
                           </div>
                         </div>
 
-                        <div>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block">
-                            Net Cash Drawer
-                          </span>
-                          <span className="font-mono text-base sm:text-lg font-black text-jct-charcoal dark:text-jct-offwhite">
-                            SAR {fmt(r.closingCash)}
-                          </span>
-                        </div>
-
-                        <div>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block">
-                            Inflows / Swipes
-                          </span>
-                          <div className="flex flex-col text-xs font-mono">
-                            <span className="text-jct-charcoal dark:text-jct-offwhite font-bold">+SAR {fmt(r.inflows)} Inflows</span>
-                            <span className="text-slate-500 dark:text-slate-400">SAR {fmt(r.bankSwipes)} Bank</span>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-start text-left">
+                          <div>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block whitespace-nowrap">
+                              Net Cash Drawer
+                            </span>
+                            <span className="font-mono text-sm sm:text-base font-black text-jct-charcoal dark:text-jct-offwhite tabular-nums whitespace-nowrap">
+                              SAR {fmt(r.closingCash)}
+                            </span>
                           </div>
-                        </div>
 
-                        <div>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block">
-                            Outflows / Expenses
-                          </span>
-                          <span className="font-mono text-xs sm:text-sm font-bold text-rose-500">
-                            -SAR {fmt(r.outflows)}
-                          </span>
+                          <div>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block whitespace-nowrap">
+                              Inflows / Swipes
+                            </span>
+                            <div className="flex flex-col text-xs font-mono tabular-nums">
+                              <span className="text-jct-charcoal dark:text-jct-offwhite font-bold whitespace-nowrap">
+                                +SAR {fmt(r.inflows)} Inflows
+                              </span>
+                              <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                SAR {fmt(r.bankSwipes)} Bank
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider block whitespace-nowrap">
+                              Outflows / Expenses
+                            </span>
+                            <span className="font-mono text-xs sm:text-sm font-bold text-rose-500 tabular-nums whitespace-nowrap">
+                              -SAR {fmt(r.outflows)}
+                            </span>
+                          </div>
+
+                          <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5">
+                            <span className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-black tracking-wider block whitespace-nowrap">
+                              Closing Balance
+                            </span>
+                            <span className="font-mono text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-300 tabular-nums whitespace-nowrap">
+                              SAR {fmt(carriedForwardClosing)}
+                            </span>
+                            <span className="text-[9px] font-semibold text-emerald-600/80 dark:text-emerald-300/75 block whitespace-nowrap">
+                              Carried Forward
+                            </span>
+                          </div>
                         </div>
                       </div>
                     );

@@ -27,7 +27,7 @@ export function TotalWholeSalesHeroCard({
   totalCreditSales,
   cashSales,
   subtitle,
-  badgeText = "ALL CHANNELS COMBINED",
+  badgeText = "CASH + BANK & CARD",
   rightSlot,
   children,
   className = "",
@@ -43,7 +43,7 @@ export function TotalWholeSalesHeroCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-black uppercase tracking-wider text-[#18d4ce] print:text-black">
-              📊 TOTAL WHOLE SALES
+              📊 TOTAL SALES
             </span>
             <span className="rounded-full border border-[#f5c542]/45 bg-[#f5c542]/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#f5c542] print:border-black print:bg-white print:text-black">
               {badgeText}

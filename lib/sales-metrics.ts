@@ -5,7 +5,7 @@
  * Formulas:
  * - totalBankSales = bankTransferSales + cardPosSales (SAB, Al Rajhi, SNB, mada, Visa, Mastercard, split bank portions)
  * - totalCreditSales = uncollected Credit / Pay-Later customer sales for that day (excluding prior-day credit collections)
- * - totalWholeSales = round2(cashSales + totalBankSales + totalCreditSales - salesReturns)
+ * - totalWholeSales (TOTAL SALES) = round2(cashSales + totalBankSales - salesReturns)  [excludes Credit Sales]
  */
 
 export interface WholeSalesBreakdown {
@@ -151,11 +151,8 @@ export function computeWholeSalesBreakdown(dayData: Record<string, unknown> | nu
       : 0
   );
 
-  const computedTotal = r2(Math.max(0, cashSales + totalBankSales + totalCreditSales - salesReturns));
-  const totalWholeSales =
-    dayData.totalWholeSales !== undefined && dayData.totalWholeSales !== null
-      ? r2(Number(dayData.totalWholeSales) || 0)
-      : computedTotal;
+  const computedTotal = r2(Math.max(0, cashSales + totalBankSales - salesReturns));
+  const totalWholeSales = computedTotal;
 
   return {
     cashSales,
