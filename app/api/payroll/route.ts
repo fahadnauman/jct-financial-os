@@ -10,6 +10,8 @@ const VALID_TYPES = [
   "ADVANCE_SALARY",
   "ADVANCE",
   "STAFF_LOAN",
+  "LOAN_OUT",
+  "LOAN_IN",
   "BONUS",
   "DEDUCTION",
 ];
@@ -104,17 +106,38 @@ export async function POST(req: Request) {
 
     const rawBranch = body.branch || body.branchId || req.headers.get("x-branch-id") || staff.branch;
     const branch = normalizeBranch(rawBranch, normalizeBranch(staff.branch));
-    const effectiveNote = note || (
+    const clientTxnId = typeof body.clientTxnId === "string" && body.clientTxnId.trim() ? body.clientTxnId.trim() : "";
+    const skipPocketSync = Boolean(body.skipPocketSync);
+
+    if (clientTxnId) {
+      const existingByTxn = await prisma.payrollLog.findFirst({
+        where: {
+          staffId,
+          note: { contains: `[txn:${clientTxnId}]` },
+        },
+        include: { staff: true },
+      });
+      if (existingByTxn) {
+        return NextResponse.json({ log: existingByTxn, deduplicated: true });
+      }
+    }
+
+    const baseNote = note || (
       type === "SALARY" || type === "SALARY_PAYOUT"
         ? (deductionAmount > 0
             ? `Salary Payment - ${staff.name} (Gross: SAR ${amount}, Deduction: -SAR ${deductionAmount}, Net: SAR ${netAmount})`
             : `Salary Payment - ${staff.name}`)
         : type === "ADVANCE_SALARY" || type === "ADVANCE"
         ? `Advance Salary - ${staff.name}`
-        : type === "STAFF_LOAN"
-        ? `Staff Loan - ${staff.name}`
+        : type === "STAFF_LOAN" || type === "LOAN_OUT"
+        ? `Loan Out (Advance) - ${staff.name}`
+        : type === "LOAN_IN"
+        ? `Loan In (Repayment) - ${staff.name}`
         : undefined
     );
+    const effectiveNote = clientTxnId
+      ? `${baseNote ? `${baseNote} ` : ""}[txn:${clientTxnId}]`
+      : baseNote;
 
     // Dual-write atomic transaction: Staff & Payroll Ledger + Daily Register Expense
     const [log, pocketTx] = await prisma.$transaction(async (tx) => {
@@ -141,7 +164,7 @@ export async function POST(req: Request) {
       const isAdvance = type === "ADVANCE_SALARY" || type === "ADVANCE";
       const isLoan = type === "STAFF_LOAN";
 
-      if (isSalary || isAdvance || isLoan) {
+      if (!skipPocketSync && (isSalary || isAdvance || isLoan)) {
         const payoutAmount = isSalary ? (netAmount > 0 ? netAmount : amount) : amount;
         const categoryLabel = isSalary
           ? "Salary"
@@ -238,13 +261,27 @@ export async function DELETE(req: Request) {
   let body: Record<string, unknown> | null = null;
   const { searchParams } = new URL(req.url);
   let id = searchParams.get("id") || "";
+  let clientTxnId = searchParams.get("clientTxnId") || "";
 
-  if (!id) {
+  if (!id && !clientTxnId) {
     try {
       body = await req.json();
       if (typeof body?.id === "string") id = body.id.trim();
+      if (typeof body?.clientTxnId === "string") clientTxnId = body.clientTxnId.trim();
     } catch {
       // ignore
+    }
+  }
+
+  if (clientTxnId && !id) {
+    try {
+      const res = await prisma.payrollLog.deleteMany({
+        where: { note: { contains: `[txn:${clientTxnId}]` } },
+      });
+      return NextResponse.json({ deleted: true, count: res.count, clientTxnId });
+    } catch (err) {
+      console.error("DELETE /api/payroll by clientTxnId failed", err);
+      return NextResponse.json({ error: "Failed to delete linked payroll log" }, { status: 500 });
     }
   }
 

@@ -23,11 +23,12 @@ import {
   Search,
 } from "lucide-react";
 import { PartyDropdownSelector, type PartyItem } from "./PartyDropdownSelector";
-import { saudiTodayIso, saudiParts, addSaudiDays, saudiTime12 } from "../lib/saudi-time";
-import { getDefaultBankForBranch } from "../lib/auth-audit";
+import { saudiTodayIso, saudiParts, addSaudiDays, saudiTime12, normalizeSessionDateToIso } from "../lib/saudi-time";
+import { getDefaultBankForBranch, normalizeBranch } from "../lib/auth-audit";
+import { computeStaffAdvanceBalance, type StaffLoanLogLike } from "../lib/staff-loan-metrics";
 import type { BranchId, PocketTransaction, PocketType } from "../lib/pocket-bridge";
 
-export type QuickLogType = "EXPENSE" | "PURCHASE" | "SALES_BILL" | "POS_SWIPE" | "CREDIT_SUPPLIER" | "SALES_RETURN";
+export type QuickLogType = "EXPENSE" | "PURCHASE" | "SALES_BILL" | "POS_SWIPE" | "CREDIT_SUPPLIER" | "SALES_RETURN" | "LOAN_IN";
 
 interface ExpressQuickLogViewProps {
   branchId: string;
@@ -147,8 +148,53 @@ export function ExpressQuickLogView({
   const [expenseCommInvNo, setExpenseCommInvNo] = useState("");
   const [expenseCommRecipient, setExpenseCommRecipient] = useState("");
   const [loanSubType, setLoanSubType] = useState<"GENERAL" | "LOAN_OUT_ADVANCE">("GENERAL");
+  const [loanPartyType, setLoanPartyType] = useState<"STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL">("STAFF");
+  const [loanStaffId, setLoanStaffId] = useState("");
+  const [loanStaffSearch, setLoanStaffSearch] = useState("");
+  const [loanDate, setLoanDate] = useState(() => activeSessionDate || saudiTodayIso());
   const [loanRecipient, setLoanRecipient] = useState("");
   const [loanReturnDate, setLoanReturnDate] = useState("");
+
+  // Loan In specific
+  const [loanInPartyType, setLoanInPartyType] = useState<"STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL">("STAFF");
+  const [loanInStaffId, setLoanInStaffId] = useState("");
+  const [loanInStaffSearch, setLoanInStaffSearch] = useState("");
+  const [loanInPartyName, setLoanInPartyName] = useState("");
+  const [loanInDate, setLoanInDate] = useState(() => activeSessionDate || saudiTodayIso());
+  const [loanInPaymentMode, setLoanInPaymentMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
+  const [loanInTerminal, setLoanInTerminal] = useState<string>(() => getDefaultBankForBranch(branchId));
+
+  // Owner Staff Roster (all branches) for Loan In / Loan Out
+  const [ownerStaffList, setOwnerStaffList] = useState<
+    Array<{ id: string; name: string; branch: string; role?: string | null; payrollLogs?: StaffLoanLogLike[] }>
+  >([]);
+
+  const fetchOwnerStaff = async () => {
+    try {
+      const res = await fetch("/api/staff", { cache: "no-store" });
+      const data = await res.json();
+      if (Array.isArray(data?.staff)) {
+        const sorted = [...data.staff].sort((a, b) => {
+          const aMatch = normalizeBranch(a.branch) === normalizeBranch(branchId) ? 0 : 1;
+          const bMatch = normalizeBranch(b.branch) === normalizeBranch(branchId) ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          return String(a.name).localeCompare(String(b.name));
+        });
+        setOwnerStaffList(sorted);
+        if (sorted.length > 0) {
+          setLoanStaffId((prev) => (sorted.some((s) => s.id === prev) ? prev : sorted[0].id));
+          setLoanInStaffId((prev) => (sorted.some((s) => s.id === prev) ? prev : sorted[0].id));
+        }
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    void fetchOwnerStaff();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branchId]);
 
   // Purchase specific
   const [purchaseSupplier, setPurchaseSupplier] = useState("");
@@ -179,6 +225,7 @@ export function ExpressQuickLogView({
     setPosTerminal(defaultBank);
     setSalesTerminal(defaultBank);
     setPurchaseAdvanceTerminal(defaultBank);
+    setLoanInTerminal(defaultBank);
   }, [branchId]);
 
   // Sales Return specific
@@ -472,16 +519,43 @@ export function ExpressQuickLogView({
       if (activeType === "EXPENSE") {
         pocketType = "EXPENSE";
         if (expenseCategory === "🤝 Loan Out") {
-          if (!loanRecipient.trim()) {
+          const staffMatch =
+            loanPartyType === "STAFF"
+              ? ownerStaffList.find((s) => s.id === (loanStaffId || ownerStaffList[0]?.id)) || null
+              : null;
+          if (loanPartyType === "STAFF" && !staffMatch) {
+            setErrorMsg("Please select a Staff Member from Owner Staff Profiles.");
+            setSubmitting(false);
+            return;
+          }
+          if (loanPartyType !== "STAFF" && !loanRecipient.trim()) {
             setErrorMsg("Recipient / Party Name is required for Loan Out.");
             setSubmitting(false);
             return;
           }
           category = loanSubType === "LOAN_OUT_ADVANCE" ? "Loan Out Advance" : "Loan Out";
-          recipientName = loanRecipient.trim();
-          finalNote = `${category} — ${loanRecipient.trim()}${
+          recipientName = staffMatch ? staffMatch.name : loanRecipient.trim();
+          finalNote = `${category} — ${recipientName}${
             loanReturnDate ? ` (Return by ${loanReturnDate})` : ""
           }${finalNote ? ` · ${finalNote}` : ""}`;
+          if (staffMatch) {
+            void fetch("/api/payroll", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                staffId: staffMatch.id,
+                type: "LOAN_OUT",
+                amount: numAmt,
+                branch: branchId,
+                date: normalizeSessionDateToIso(loanDate) || effectiveDate,
+                note: notes.trim() || `${category} — ${staffMatch.name}`,
+                source: expensePaymentMode === "CASH" ? "REGISTER_DRAWER" : "BANK_TRANSFER",
+                paymentMode: expensePaymentMode,
+                clientTxnId,
+                skipPocketSync: true,
+              }),
+            }).then(() => fetchOwnerStaff()).catch(() => {});
+          }
         } else {
           category = expenseCategory;
           recipientName =
@@ -498,6 +572,45 @@ export function ExpressQuickLogView({
           }${
             expenseCommRecipient.trim() ? ` (${expenseCommRecipient.trim()})` : ""
           }${finalNote ? ` · ${finalNote}` : ""}`;
+        }
+      } else if (activeType === "LOAN_IN") {
+        const staffMatch =
+          loanInPartyType === "STAFF"
+            ? ownerStaffList.find((s) => s.id === (loanInStaffId || ownerStaffList[0]?.id)) || null
+            : null;
+        if (loanInPartyType === "STAFF" && !staffMatch) {
+          setErrorMsg("Please select a Staff Member from Owner Staff Profiles.");
+          setSubmitting(false);
+          return;
+        }
+        if (loanInPartyType !== "STAFF" && !loanInPartyName.trim()) {
+          setErrorMsg("Party / Source Name is required for Loan In.");
+          setSubmitting(false);
+          return;
+        }
+        pocketType = "CREDIT_COLLECTION";
+        category = "Loan In";
+        recipientName = staffMatch ? staffMatch.name : loanInPartyName.trim();
+        paymentSource = loanInPaymentMode === "CASH" ? "DRAWER_CASH" : "BANK_TRANSFER";
+        paymentMode = loanInPaymentMode;
+        finalNote = `Loan In — ${recipientName}${finalNote ? ` · ${finalNote}` : ""}`;
+        if (staffMatch) {
+          void fetch("/api/payroll", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              staffId: staffMatch.id,
+              type: "LOAN_IN",
+              amount: numAmt,
+              branch: branchId,
+              date: normalizeSessionDateToIso(loanInDate) || effectiveDate,
+              note: notes.trim() || `Loan In (Repayment) — ${staffMatch.name}`,
+              source: loanInPaymentMode === "CASH" ? "REGISTER_DRAWER" : "BANK_TRANSFER",
+              paymentMode: loanInPaymentMode === "CASH" ? "CASH" : loanInTerminal,
+              clientTxnId,
+              skipPocketSync: true,
+            }),
+          }).then(() => fetchOwnerStaff()).catch(() => {});
         }
       } else if (activeType === "CREDIT_SUPPLIER") {
         if (!creditSupplier.trim()) {
@@ -613,7 +726,14 @@ export function ExpressQuickLogView({
           recipientName,
           paymentSource,
           paymentMode,
-          terminal: activeType === "POS_SWIPE" ? posTerminal : activeType === "SALES_BILL" && salesPaymentMode === "CARD" ? salesTerminal : undefined,
+          terminal:
+            activeType === "POS_SWIPE"
+              ? posTerminal
+              : activeType === "SALES_BILL" && salesPaymentMode === "CARD"
+              ? salesTerminal
+              : activeType === "LOAN_IN" && loanInPaymentMode !== "CASH"
+              ? loanInTerminal
+              : undefined,
           cardNetwork: activeType === "POS_SWIPE" ? posNetwork : activeType === "SALES_BILL" && salesPaymentMode === "CARD" ? salesNetwork : undefined,
           isManualPos: activeType === "POS_SWIPE",
           supplierInvoiceNum,
@@ -712,6 +832,32 @@ export function ExpressQuickLogView({
               advanceTerminal:
                 activeType === "PURCHASE" && purchasePaymentMode === "CREDIT" && purchaseAdvanceMode !== "CASH"
                   ? purchaseAdvanceTerminal
+                  : activeType === "LOAN_IN" && loanInPaymentMode !== "CASH"
+                  ? loanInTerminal
+                  : undefined,
+              partyType:
+                activeType === "LOAN_IN"
+                  ? loanInPartyType
+                  : activeType === "EXPENSE" && expenseCategory === "🤝 Loan Out"
+                  ? loanPartyType
+                  : undefined,
+              staffId:
+                activeType === "LOAN_IN" && loanInPartyType === "STAFF"
+                  ? loanInStaffId || ownerStaffList[0]?.id
+                  : activeType === "EXPENSE" && expenseCategory === "🤝 Loan Out" && loanPartyType === "STAFF"
+                  ? loanStaffId || ownerStaffList[0]?.id
+                  : undefined,
+              staffName:
+                activeType === "LOAN_IN" && loanInPartyType === "STAFF"
+                  ? recipientName
+                  : activeType === "EXPENSE" && expenseCategory === "🤝 Loan Out" && loanPartyType === "STAFF"
+                  ? recipientName
+                  : undefined,
+              loanDate:
+                activeType === "LOAN_IN"
+                  ? loanInDate
+                  : activeType === "EXPENSE" && expenseCategory === "🤝 Loan Out"
+                  ? loanDate
                   : undefined,
             },
           });
@@ -725,6 +871,7 @@ export function ExpressQuickLogView({
         setLoanRecipient("");
         setLoanReturnDate("");
         setLoanSubType("GENERAL");
+        setLoanInPartyName("");
         setSalesAdvanceAmount("");
         setSalesAdvanceMode("CASH");
         setPurchaseSupplier("");
@@ -834,7 +981,7 @@ export function ExpressQuickLogView({
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
               Select Transaction Type
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
               <button
                 type="button"
                 onClick={() => setActiveType("EXPENSE")}
@@ -890,14 +1037,27 @@ export function ExpressQuickLogView({
               <button
                 type="button"
                 onClick={() => setActiveType("CREDIT_SUPPLIER")}
-                className={`col-span-2 sm:col-span-1 flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.97] ${
+                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.97] ${
                   activeType === "CREDIT_SUPPLIER"
                     ? "bg-purple-600 text-white border-purple-500 shadow-sm font-extrabold"
                     : "bg-slate-50 dark:bg-[#121212] border-slate-200 dark:border-[#222] text-slate-600 dark:text-slate-300 hover:border-purple-400"
                 }`}
               >
                 <span className="text-sm">🏢</span>
-                <span className="mt-1">Credit Purchase Payment</span>
+                <span className="mt-1">Credit Pay</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveType("LOAN_IN")}
+                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.97] ${
+                  activeType === "LOAN_IN"
+                    ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] shadow-sm font-extrabold"
+                    : "bg-slate-50 dark:bg-[#121212] border-slate-200 dark:border-[#222] text-slate-600 dark:text-slate-300 hover:border-[#18d4ce]"
+                }`}
+              >
+                <span className="text-sm">📥</span>
+                <span className="mt-1">Loan In</span>
               </button>
             </div>
           </div>
@@ -995,60 +1155,161 @@ export function ExpressQuickLogView({
                 )}
 
                 {expenseCategory === "🤝 Loan Out" && (
-                  <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3 space-y-2.5 animate-fade-slide-up">
-                    <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                      🤝 Loan Out Sub-Type
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setLoanSubType("GENERAL")}
-                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                          loanSubType === "GENERAL"
-                            ? "bg-indigo-500 text-white border-indigo-400 font-black"
-                            : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
-                        }`}
-                      >
-                        Loan Out (General)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLoanSubType("LOAN_OUT_ADVANCE")}
-                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                          loanSubType === "LOAN_OUT_ADVANCE"
-                            ? "bg-indigo-500 text-white border-indigo-400 font-black"
-                            : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
-                        }`}
-                      >
-                        Loan Out Advance
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
-                          Recipient / Party Name *
-                        </label>
-                        <input
-                          type="text"
-                          value={loanRecipient}
-                          onChange={(e) => setLoanRecipient(e.target.value)}
-                          placeholder="Enter recipient / party name..."
-                          className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-3 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
-                          required
-                        />
+                  <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3.5 space-y-2.5 animate-fade-slide-up">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                        🤝 Loan Out — Recipient &amp; Sub-Type
                       </div>
-                      <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
-                          Expected Return Date (Optional)
-                        </label>
-                        <input
-                          type="date"
-                          value={loanReturnDate}
-                          onChange={(e) => setLoanReturnDate(e.target.value)}
-                          className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-3 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
-                        />
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setLoanSubType("GENERAL")}
+                          className={`py-1 px-2.5 rounded-lg text-[10px] font-bold border transition ${
+                            loanSubType === "GENERAL"
+                              ? "bg-indigo-500 text-white border-indigo-400 font-black"
+                              : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          Loan Out (General)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLoanSubType("LOAN_OUT_ADVANCE")}
+                          className={`py-1 px-2.5 rounded-lg text-[10px] font-bold border transition ${
+                            loanSubType === "LOAN_OUT_ADVANCE"
+                              ? "bg-indigo-500 text-white border-indigo-400 font-black"
+                              : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          Loan Out Advance
+                        </button>
                       </div>
                     </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                      {(
+                        [
+                          ["STAFF", "👤 Staff Member"],
+                          ["SUPPLIER", "📦 Supplier"],
+                          ["CUSTOMER", "🧾 Sale / Customer"],
+                          ["GENERAL", "📋 General / Other"],
+                        ] as const
+                      ).map(([pt, lbl]) => (
+                        <button
+                          key={pt}
+                          type="button"
+                          onClick={() => setLoanPartyType(pt)}
+                          className={`rounded-lg px-2 py-1.5 text-[10px] font-bold border transition ${
+                            loanPartyType === pt
+                              ? "bg-amber-400 text-slate-950 border-amber-300 font-black"
+                              : "bg-white/60 dark:bg-[#090d0c] border-indigo-500/30 text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+
+                    {loanPartyType === "STAFF" ? (() => {
+                      const filteredStaff = ownerStaffList.filter((st) =>
+                        !loanStaffSearch.trim() ||
+                        st.name.toLowerCase().includes(loanStaffSearch.trim().toLowerCase()) ||
+                        (st.role || "").toLowerCase().includes(loanStaffSearch.trim().toLowerCase())
+                      );
+                      const activeStaffId = loanStaffId || filteredStaff[0]?.id || ownerStaffList[0]?.id || "";
+                      const activeStaffObj = ownerStaffList.find((s) => s.id === activeStaffId) || null;
+                      const staffBal = activeStaffObj
+                        ? computeStaffAdvanceBalance(activeStaffObj.payrollLogs || []).netAdvanceBalance
+                        : 0;
+                      return (
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                              Owner Staff Roster
+                            </span>
+                            {activeStaffObj && (
+                              <span className="rounded-full bg-amber-500/15 border border-amber-500/40 px-2 py-0.5 text-[10px] font-mono font-black text-amber-700 dark:text-amber-300">
+                                Advance Due: SAR {staffBal.toFixed(2)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input
+                              type="text"
+                              value={loanStaffSearch}
+                              onChange={(e) => setLoanStaffSearch(e.target.value)}
+                              placeholder="Search staff..."
+                              className="rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-medium text-jct-charcoal dark:text-white outline-none"
+                            />
+                            <select
+                              value={activeStaffId}
+                              onChange={(e) => setLoanStaffId(e.target.value)}
+                              className="sm:col-span-2 rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none"
+                            >
+                              {filteredStaff.map((st) => {
+                                const bal = computeStaffAdvanceBalance(st.payrollLogs || []).netAdvanceBalance;
+                                return (
+                                  <option key={st.id} value={st.id}>
+                                    {st.name} {st.role ? `(${st.role})` : ""} · Bal: SAR {bal.toFixed(2)}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                Date Given
+                              </label>
+                              <input
+                                type="text"
+                                value={loanDate}
+                                onChange={(e) => setLoanDate(e.target.value)}
+                                className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-mono font-semibold text-jct-charcoal dark:text-white outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                Expected Return Date (Optional)
+                              </label>
+                              <input
+                                type="date"
+                                value={loanReturnDate}
+                                onChange={(e) => setLoanReturnDate(e.target.value)}
+                                className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })() : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                            Recipient / Party Name *
+                          </label>
+                          <input
+                            type="text"
+                            value={loanRecipient}
+                            onChange={(e) => setLoanRecipient(e.target.value)}
+                            placeholder="Enter recipient / party name..."
+                            className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-3 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                            Expected Return Date (Optional)
+                          </label>
+                          <input
+                            type="date"
+                            value={loanReturnDate}
+                            onChange={(e) => setLoanReturnDate(e.target.value)}
+                            className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-3 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1554,6 +1815,173 @@ export function ExpressQuickLogView({
                     className="w-full rounded-xl border border-slate-300 dark:border-[#222] bg-slate-50 dark:bg-black px-3.5 py-2 text-xs font-mono font-bold text-jct-charcoal dark:text-white outline-none focus:border-purple-500"
                   />
                 </div>
+              </div>
+            )}
+
+            {/* 3C. Contextual Fields: LOAN IN (Repayment / Staff Loan Recovery) */}
+            {activeType === "LOAN_IN" && (
+              <div className="space-y-3 rounded-xl border border-[#18d4ce]/40 bg-[#18d4ce]/5 p-4 animate-in fade-in">
+                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-[#18d4ce]">
+                  📥 Loan In — Involved Party Type
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      ["STAFF", "👤 Staff Member"],
+                      ["SUPPLIER", "📦 Supplier"],
+                      ["CUSTOMER", "🧾 Sale / Customer"],
+                      ["GENERAL", "📋 General / Other"],
+                    ] as const
+                  ).map(([pt, lbl]) => (
+                    <button
+                      key={pt}
+                      type="button"
+                      onClick={() => setLoanInPartyType(pt)}
+                      className={`rounded-lg px-2 py-1.5 text-[10px] font-bold border transition ${
+                        loanInPartyType === pt
+                          ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black"
+                          : "bg-white/60 dark:bg-[#090d0c] border-white/15 text-slate-600 dark:text-slate-300"
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+
+                {loanInPartyType === "STAFF" ? (() => {
+                  const filteredStaff = ownerStaffList.filter((st) =>
+                    !loanInStaffSearch.trim() ||
+                    st.name.toLowerCase().includes(loanInStaffSearch.trim().toLowerCase()) ||
+                    (st.role || "").toLowerCase().includes(loanInStaffSearch.trim().toLowerCase())
+                  );
+                  const activeStaffId = loanInStaffId || filteredStaff[0]?.id || ownerStaffList[0]?.id || "";
+                  const activeStaffObj = ownerStaffList.find((s) => s.id === activeStaffId) || null;
+                  const staffBal = activeStaffObj
+                    ? computeStaffAdvanceBalance(activeStaffObj.payrollLogs || []).netAdvanceBalance
+                    : 0;
+                  return (
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                          Owner Staff Roster
+                        </span>
+                        {activeStaffObj && (
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-mono font-black text-amber-700 dark:text-amber-300">
+                              Outstanding: SAR {staffBal.toFixed(2)}
+                            </span>
+                            {staffBal > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setAmount(String(staffBal))}
+                                className="rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 px-2 py-0.5 text-[10px] font-black"
+                              >
+                                ⚡ Full Balance
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={loanInStaffSearch}
+                          onChange={(e) => setLoanInStaffSearch(e.target.value)}
+                          placeholder="Search staff..."
+                          className="rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs text-jct-charcoal dark:text-white outline-none"
+                        />
+                        <select
+                          value={activeStaffId}
+                          onChange={(e) => setLoanInStaffId(e.target.value)}
+                          className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none"
+                        >
+                          {filteredStaff.map((st) => {
+                            const bal = computeStaffAdvanceBalance(st.payrollLogs || []).netAdvanceBalance;
+                            return (
+                              <option key={st.id} value={st.id}>
+                                {st.name} {st.role ? `(${st.role})` : ""} · Bal: SAR {bal.toFixed(2)}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    </div>
+                  );
+                })() : (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                      Party / Source Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={loanInPartyName}
+                      onChange={(e) => setLoanInPartyName(e.target.value)}
+                      placeholder="Enter Supplier, Customer, or Party name..."
+                      className="w-full rounded-xl border border-slate-300 dark:border-[#222] bg-white dark:bg-[#090d0c] px-3 py-2 text-xs font-semibold text-jct-charcoal dark:text-white outline-none"
+                    />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                      Repayment Date
+                    </label>
+                    <input
+                      type="text"
+                      value={loanInDate}
+                      onChange={(e) => setLoanInDate(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-mono font-semibold text-jct-charcoal dark:text-white outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                      Payment Mode
+                    </label>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(
+                        [
+                          ["CASH", "💵 Cash"],
+                          ["BANK_TRANSFER", "🏦 Bank"],
+                          ["CARD", "💳 Card"],
+                        ] as const
+                      ).map(([m, lbl]) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setLoanInPaymentMode(m)}
+                          className={`rounded-lg px-2 py-1.5 text-[10px] font-bold border transition ${
+                            loanInPaymentMode === m
+                              ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black"
+                              : "bg-white/60 dark:bg-[#090d0c] border-white/15 text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {loanInPaymentMode !== "CASH" && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-400">Bank / POS Terminal:</span>
+                    {(["SNB", "SAB", "AL_RAJHI"] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setLoanInTerminal(t)}
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold border transition ${
+                          loanInTerminal === t
+                            ? "bg-cyan-500/25 text-cyan-300 border-cyan-400"
+                            : "border-white/15 text-slate-400"
+                        }`}
+                      >
+                        {t.replace("_", " ")}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

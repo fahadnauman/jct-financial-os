@@ -32,6 +32,11 @@ import { SaudiLiveClock } from "../components/SaudiLiveClock";
 import { BrandLogo } from "../components/BrandLogo";
 import { TotalWholeSalesHeroCard } from "../components/TotalWholeSalesHeroCard";
 import { computeWholeSalesBreakdown } from "../lib/sales-metrics";
+import {
+  computeStaffAdvanceBalance,
+  buildStaffLoanTimeline,
+  stripTxnTag,
+} from "../lib/staff-loan-metrics";
 import { SalesReturnModal, type SalesReturnSubmitPayload } from "../components/SalesReturnModal";
 import { SalesReturnAuditView } from "../components/SalesReturnAuditView";
 import { ExpressQuickLogView, type QuickLogType } from "../components/ExpressQuickLogView";
@@ -825,6 +830,8 @@ export interface PreLoggedEntry {
   receiptNo?: string;
   staffId?: string;
   staffName?: string;
+  partyType?: "STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL";
+  loanDate?: string;
   paymentMode?: string;
   terminal?: "SAB" | "AL_RAJHI" | "SNB" | "BANK_TRANSFER";
   network?: "mada" | "visa" | "mastercard";
@@ -3364,13 +3371,14 @@ function DailyRegisterView({
     });
   };
 
-  // Active Branch Staff State for Outflows & Advances
+  // Active Branch Staff & Full Owner Staff Roster State for Outflows, Advances & Loans
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
+  const [allStaffList, setAllStaffList] = useState<StaffMember[]>([]);
   const [step4StaffId, setStep4StaffId] = useState<string>("");
 
-  useEffect(() => {
+  const refreshStaffRoster = useCallback(() => {
     const query = branchId && branchId !== "ALL" ? `?branch=${branchId}` : "";
-    fetch(`/api/staff${query}`)
+    fetch(`/api/staff${query}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data.staff)) {
@@ -3381,7 +3389,26 @@ function DailyRegisterView({
         }
       })
       .catch((err) => console.error("Error loading branch staff:", err));
+
+    fetch("/api/staff", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.staff)) {
+          const sorted = [...data.staff].sort((a: StaffMember, b: StaffMember) => {
+            const aMatch = normalizeBranch(a.branch) === normalizeBranch(branchId) ? 0 : 1;
+            const bMatch = normalizeBranch(b.branch) === normalizeBranch(branchId) ? 0 : 1;
+            if (aMatch !== bMatch) return aMatch - bMatch;
+            return a.name.localeCompare(b.name);
+          });
+          setAllStaffList(sorted);
+        }
+      })
+      .catch((err) => console.error("Error loading full owner staff roster:", err));
   }, [branchId]);
+
+  useEffect(() => {
+    refreshStaffRoster();
+  }, [refreshStaffRoster]);
 
   // Hub Quick-Logger Form State (Bank / POS)
   const [bankInvoiceInput, setBankInvoiceInput] = useState("");
@@ -3493,6 +3520,11 @@ function DailyRegisterView({
   const [step3Network, setStep3Network] = useState<"mada" | "visa">("mada");
   const [step3SplitEnabled, setStep3SplitEnabled] = useState(false);
   const [step3Title, setStep3Title] = useState("");
+  const [step3LoanPartyType, setStep3LoanPartyType] = useState<"STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL">("STAFF");
+  const [step3LoanStaffId, setStep3LoanStaffId] = useState("");
+  const [step3LoanStaffSearch, setStep3LoanStaffSearch] = useState("");
+  const [step3LoanDate, setStep3LoanDate] = useState(() => activeSessionDate || saudiSessionDate());
+  const [step3LoanNote, setStep3LoanNote] = useState("");
   const [step3FollowUpDate, setStep3FollowUpDate] = useState(() => addSaudiDays(7));
   const [step3OriginalDate, setStep3OriginalDate] = useState("");
   const [step3ReceiptNo, setStep3ReceiptNo] = useState("");
@@ -3514,6 +3546,9 @@ function DailyRegisterView({
   const [step4PurchaseAdvanceMode, setStep4PurchaseAdvanceMode] = useState<"CASH" | "BANK_TRANSFER" | "CARD">("CASH");
   const [step4PurchaseAdvanceTerminal, setStep4PurchaseAdvanceTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
   const [step4LoanSubType, setStep4LoanSubType] = useState<"GENERAL" | "LOAN_OUT_ADVANCE">("GENERAL");
+  const [step4LoanPartyType, setStep4LoanPartyType] = useState<"STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL">("STAFF");
+  const [step4LoanStaffSearch, setStep4LoanStaffSearch] = useState("");
+  const [step4LoanDate, setStep4LoanDate] = useState(() => activeSessionDate || saudiSessionDate());
   const [step4LoanRecipient, setStep4LoanRecipient] = useState("");
   const [step4LoanReturnDate, setStep4LoanReturnDate] = useState("");
   const [step4PaymentMode, setStep4PaymentMode] = useState<UniversalPaymentMode>("CASH");
@@ -5239,6 +5274,19 @@ function DailyRegisterView({
           })
         );
       }
+      if (
+        targetClientTxnId &&
+        (target.type === "LOAN_IN" ||
+          target.expenseCategory === "Loan Out" ||
+          target.expenseCategory === "Loan Out Advance" ||
+          target.expenseCategory === "Staff Advance")
+      ) {
+        void fetch(`/api/payroll?clientTxnId=${encodeURIComponent(targetClientTxnId)}`, {
+          method: "DELETE",
+        })
+          .then(() => refreshStaffRoster())
+          .catch(() => {});
+      }
     }
   };
 
@@ -5437,7 +5485,20 @@ function DailyRegisterView({
     }
 
     const val = parseFloat(step3Amount);
-    const cleanCustomer = (step3Title.trim() || matchedStep3Invoice?.customer || "").trim();
+    const isLoanIn = step3Kind === "LOAN_IN";
+    const selectedLoanStaff =
+      isLoanIn && step3LoanPartyType === "STAFF"
+        ? allStaffList.find((s) => s.id === (step3LoanStaffId || allStaffList[0]?.id)) || null
+        : null;
+    if (isLoanIn && step3LoanPartyType === "STAFF" && !selectedLoanStaff) {
+      alert("Please select a Staff Member from Owner Staff Profiles.");
+      return;
+    }
+    const cleanCustomer = (
+      isLoanIn && step3LoanPartyType === "STAFF" && selectedLoanStaff
+        ? selectedLoanStaff.name
+        : step3Title.trim() || matchedStep3Invoice?.customer || ""
+    ).trim();
     if (!cleanCustomer || Number.isNaN(val) || val <= 0) return;
 
     const isCredit =
@@ -5448,13 +5509,26 @@ function DailyRegisterView({
     const formattedReceiptNo = cleanInv
       ? `#${cleanInv}`
       : step3ReceiptNo.trim() || undefined;
+    const step3ClientTxnId = typeof crypto !== "undefined" ? crypto.randomUUID() : `in-${Date.now()}`;
+    const resolvedLoanDate = step3LoanDate || activeSessionDate || saudiSessionDate();
+    const entryTitle = isLoanIn
+      ? `Loan In — ${cleanCustomer}${step3LoanNote.trim() ? ` (${step3LoanNote.trim()})` : ""}`
+      : cleanCustomer;
 
     upsertEntry({
-      id: cleanInv
+      id: isLoanIn
+        ? `ple-loan_in-${selectedLoanStaff ? selectedLoanStaff.id : cleanCustomer.toLowerCase().replace(/\s+/g, "-")}-${Date.now().toString().slice(-5)}`
+        : cleanInv
         ? `ple-${step3Kind.toLowerCase()}-${cleanInv}`
         : `ple-${step3Kind.toLowerCase()}-${cleanCustomer.toLowerCase().replace(/\s+/g, "-")}`,
+      clientTxnId: step3ClientTxnId,
       type: step3Kind,
-      customerName: isCredit ? cleanCustomer : undefined,
+      customerName: isCredit ? cleanCustomer : step3LoanPartyType === "CUSTOMER" && isLoanIn ? cleanCustomer : undefined,
+      supplierName: step3LoanPartyType === "SUPPLIER" && isLoanIn ? cleanCustomer : undefined,
+      staffId: selectedLoanStaff ? selectedLoanStaff.id : undefined,
+      staffName: selectedLoanStaff ? selectedLoanStaff.name : undefined,
+      partyType: isLoanIn ? step3LoanPartyType : undefined,
+      loanDate: isLoanIn ? resolvedLoanDate : undefined,
       followUpDate: isCredit ? (step3Kind === "CREDIT_RECD" ? undefined : step3FollowUpDate) : undefined,
       receiptNo: formattedReceiptNo,
       invoiceNumber: cleanInv || undefined,
@@ -5463,10 +5537,39 @@ function DailyRegisterView({
       paymentMode: step3PaymentMode,
       terminal: (step3PaymentMode === "CARD" || step3PaymentMode === "BANK_TRANSFER") ? step3Terminal : undefined,
       network: step3PaymentMode === "CARD" ? step3Network : undefined,
-      title: cleanCustomer,
+      note: isLoanIn && step3LoanNote.trim() ? step3LoanNote.trim() : undefined,
+      title: entryTitle,
       amount: val,
       time: nowHHMM(),
     });
+
+    if (isLoanIn && step3LoanPartyType === "STAFF" && selectedLoanStaff) {
+      fetch("/api/payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          staffId: selectedLoanStaff.id,
+          type: "LOAN_IN",
+          amount: val,
+          branch: branchId || "JCT_HARDWARE_JOTUN",
+          date: normalizeSessionDateToIso(resolvedLoanDate) || saudiTodayIso(),
+          note: step3LoanNote.trim() || `Loan In (Repayment) — ${selectedLoanStaff.name}`,
+          source: step3PaymentMode === "CASH" ? "REGISTER_DRAWER" : "BANK_TRANSFER",
+          paymentMode: step3PaymentMode === "CASH" ? "CASH" : step3Terminal,
+          clientTxnId: step3ClientTxnId,
+          skipPocketSync: true,
+        }),
+      })
+        .then(() => refreshStaffRoster())
+        .catch((e) => console.warn("Failed to sync Loan In to Staff Profile:", e));
+
+      setSyncBannerMsg({
+        text: `Loan In: ${selectedLoanStaff.name} (SAR ${fmt(val)}) synced live to Owner Staff Profiles`,
+        targetTab: "payroll",
+        targetLabel: "View in Staff & Payroll →",
+      });
+      setStep3LoanNote("");
+    }
 
     if (step3Kind === "CUSTOMER_ADVANCE") {
       fetch("/api/advances", {
@@ -5622,7 +5725,15 @@ function DailyRegisterView({
       ? "Cash Purchase"
       : step4Category;
     const isLoanOut = step4Category === "Loan Out";
-    if (isLoanOut && !step4LoanRecipient.trim()) {
+    const selectedLoanOutStaff =
+      isLoanOut && step4LoanPartyType === "STAFF"
+        ? allStaffList.find((s) => s.id === (step4StaffId || allStaffList[0]?.id)) || null
+        : null;
+    if (isLoanOut && step4LoanPartyType === "STAFF" && !selectedLoanOutStaff) {
+      alert("Please select a Staff Member from Owner Staff Profiles.");
+      return;
+    }
+    if (isLoanOut && step4LoanPartyType !== "STAFF" && !step4LoanRecipient.trim()) {
       alert("Recipient / Party Name is required for Loan Out.");
       return;
     }
@@ -5632,14 +5743,22 @@ function DailyRegisterView({
         : "Loan Out"
       : resolvedPurchaseCategory;
     const isStaffExpense = step4Category === "Staff Advance" || step4Category === "Salary";
-    const selectedStaff = staffList.find((s) => s.id === step4StaffId);
+    const selectedStaff =
+      allStaffList.find((s) => s.id === step4StaffId) ||
+      staffList.find((s) => s.id === step4StaffId);
     const staffName = selectedStaff?.name || "";
+
+    const loanOutTargetName =
+      isLoanOut && step4LoanPartyType === "STAFF" && selectedLoanOutStaff
+        ? selectedLoanOutStaff.name
+        : step4LoanRecipient.trim();
+    const resolvedStep4LoanDate = step4LoanDate || activeSessionDate || saudiSessionDate();
 
     const cleanSupplier = step4SupplierName.trim() || "Jotun";
     const displayTitle = isSupplierPurchase
       ? `${isCreditPurchase ? "Credit Purchase" : "Purchase"} — ${cleanSupplier}${step4Note.trim() ? ` (${step4Note.trim()})` : ""}`
       : isLoanOut
-      ? `${resolvedStep4Category} — ${step4LoanRecipient.trim()}${step4LoanReturnDate ? ` (Return: ${step4LoanReturnDate})` : ""}${step4Note.trim() ? ` · ${step4Note.trim()}` : ""}`
+      ? `${resolvedStep4Category} — ${loanOutTargetName}${step4LoanReturnDate ? ` (Return: ${step4LoanReturnDate})` : ""}${step4Note.trim() ? ` · ${step4Note.trim()}` : ""}`
       : isStaffExpense && staffName
       ? `${step4Category} — ${staffName}${step4Note.trim() ? ` (${step4Note.trim()})` : ""}`
       : step4Note.trim()
@@ -5693,21 +5812,37 @@ function DailyRegisterView({
       clientTxnId,
       type: "EXPENSE",
       expenseCategory: resolvedStep4Category,
-      customerName: isLoanOut ? step4LoanRecipient.trim() : undefined,
+      customerName: isLoanOut && step4LoanPartyType !== "STAFF" ? loanOutTargetName : undefined,
+      supplierName: isSupplierPurchase
+        ? cleanSupplier
+        : isLoanOut && step4LoanPartyType === "SUPPLIER"
+        ? loanOutTargetName
+        : undefined,
       followUpDate: isCreditPurchase
         ? step4DueDate
         : isLoanOut && step4LoanReturnDate
         ? step4LoanReturnDate
         : undefined,
-      supplierName: isSupplierPurchase ? cleanSupplier : undefined,
       dueDate: isCreditPurchase ? step4DueDate : undefined,
       supplierInvoiceNum: step4SupplierInvoiceNum.trim() || undefined,
       hasBill: step4BillType === "WITH_BILL",
       billFileName: step4PdfFileName || undefined,
       billPdfUrl: step4BillPdfUrl || undefined,
       receiptUrl: step4BillPdfUrl || undefined,
-      staffId: isStaffExpense ? step4StaffId : undefined,
-      staffName: isStaffExpense ? staffName : undefined,
+      staffId:
+        isStaffExpense
+          ? step4StaffId
+          : isLoanOut && step4LoanPartyType === "STAFF" && selectedLoanOutStaff
+          ? selectedLoanOutStaff.id
+          : undefined,
+      staffName:
+        isStaffExpense
+          ? staffName
+          : isLoanOut && step4LoanPartyType === "STAFF" && selectedLoanOutStaff
+          ? selectedLoanOutStaff.name
+          : undefined,
+      partyType: isLoanOut ? step4LoanPartyType : undefined,
+      loanDate: isLoanOut ? resolvedStep4LoanDate : undefined,
       paymentMode: effectiveStep4Mode,
       terminal: (isStep4Card || isStep4Bank) ? activeStep4Terminal : undefined,
       network: isStep4Card ? step4Network : undefined,
@@ -5811,6 +5946,32 @@ function DailyRegisterView({
       setStep4PdfFileName(null);
     }
     if (isLoanOut) {
+      if (step4LoanPartyType === "STAFF" && selectedLoanOutStaff) {
+        fetch("/api/payroll", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            staffId: selectedLoanOutStaff.id,
+            type: "LOAN_OUT",
+            amount: val,
+            branch: branchId,
+            date: normalizeSessionDateToIso(resolvedStep4LoanDate) || saudiTodayIso(),
+            note: step4Note.trim() || `${resolvedStep4Category} — ${selectedLoanOutStaff.name}`,
+            source: effectiveStep4Mode === "CASH" ? "REGISTER_DRAWER" : "BANK_TRANSFER",
+            paymentMode: effectiveStep4Mode === "CASH" ? "CASH" : activeStep4Terminal,
+            clientTxnId,
+            skipPocketSync: true,
+          }),
+        })
+          .then(() => refreshStaffRoster())
+          .catch((e) => console.warn("Failed to sync Loan Out to Staff Profile:", e));
+
+        setSyncBannerMsg({
+          text: `${resolvedStep4Category}: ${selectedLoanOutStaff.name} (SAR ${fmt(val)}) synced live to Owner Staff Profiles`,
+          targetTab: "payroll",
+          targetLabel: "View in Staff & Payroll →",
+        });
+      }
       setStep4LoanRecipient("");
       setStep4LoanReturnDate("");
       setStep4LoanSubType("GENERAL");
@@ -10371,28 +10532,194 @@ function DailyRegisterView({
                       </div>
                     )}
 
-                    {/* 3. Customer / Contractor Name with Global Directory live selector */}
-                    <div className="space-y-1.5">
-                      <PartyDropdownSelector
-                        id="step3-customer-party"
-                        label={
-                          step3Kind === "CREDIT_RECD" || step3Kind === "CREDIT_SALE" || step3Kind === "CUSTOMER_ADVANCE" || step3SplitEnabled
-                            ? "Customer / Contractor Name"
-                            : "Source or Note"
-                        }
-                        value={step3Title}
-                        onChange={(name) => setStep3Title(name)}
-                        partyType="CUSTOMER"
-                        filterRole="CUSTOMER"
-                        branch={branchId}
-                        placeholder={
-                          step3Kind === "CREDIT_RECD" || step3Kind === "CREDIT_SALE" || step3Kind === "CUSTOMER_ADVANCE" || step3SplitEnabled
-                            ? "Select or search Customer / Contractor..."
-                            : "Source or Note"
-                        }
-                        liveParties={unifiedPartyDirectory}
-                      />
-                    </div>
+                    {/* 3. Customer / Contractor / Loan In Party Selector */}
+                    {step3Kind === "LOAN_IN" && !step3SplitEnabled ? (
+                      <div className="space-y-3 rounded-xl border border-emerald-500/35 bg-emerald-500/5 p-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-[#18d4ce]">
+                            📥 Loan In — Involved Party Type
+                          </span>
+                          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                            Updates Cash Drawer / Bank Inflows (Does not inflate Total Sales)
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                          {(
+                            [
+                              ["STAFF", "👤 Staff Member"],
+                              ["SUPPLIER", "📦 Supplier"],
+                              ["CUSTOMER", "🧾 Sale / Customer"],
+                              ["GENERAL", "📋 General / Other"],
+                            ] as const
+                          ).map(([pt, lbl]) => (
+                            <button
+                              key={pt}
+                              type="button"
+                              onClick={() => setStep3LoanPartyType(pt)}
+                              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold border transition ${
+                                step3LoanPartyType === pt
+                                  ? "bg-[#18d4ce] text-[#041413] border-[#18d4ce] font-black shadow-sm"
+                                  : "bg-white/70 dark:bg-[#090d0c] border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#18d4ce]/50"
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          ))}
+                        </div>
+
+                        {step3LoanPartyType === "STAFF" ? (() => {
+                          const filteredStaff = allStaffList.filter((st) =>
+                            !step3LoanStaffSearch.trim() ||
+                            st.name.toLowerCase().includes(step3LoanStaffSearch.trim().toLowerCase()) ||
+                            (st.role || "").toLowerCase().includes(step3LoanStaffSearch.trim().toLowerCase())
+                          );
+                          const activeStaffId = step3LoanStaffId || filteredStaff[0]?.id || allStaffList[0]?.id || "";
+                          const activeStaffObj = allStaffList.find((s) => s.id === activeStaffId) || null;
+                          const staffBal = activeStaffObj
+                            ? computeStaffAdvanceBalance(activeStaffObj.payrollLogs || []).netAdvanceBalance
+                            : 0;
+                          return (
+                            <div className="space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                  Owner Staff Roster ({allStaffList.length} Staff)
+                                </label>
+                                {activeStaffObj && (
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-mono font-black border ${
+                                        staffBal > 0
+                                          ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300"
+                                          : "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                                      }`}
+                                    >
+                                      Outstanding Balance: SAR {fmt(staffBal)}
+                                    </span>
+                                    {staffBal > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setStep3Amount(String(staffBal))}
+                                        className="rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-0.5 text-[10px] font-black transition shadow-sm"
+                                      >
+                                        ⚡ Full Balance
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input
+                                  type="text"
+                                  value={step3LoanStaffSearch}
+                                  onChange={(e) => setStep3LoanStaffSearch(e.target.value)}
+                                  placeholder="Search staff name..."
+                                  className="rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#090d0c] px-3 py-2 text-xs font-medium text-jct-charcoal dark:text-white outline-none focus:border-[#18d4ce]"
+                                />
+                                <select
+                                  value={activeStaffId}
+                                  onChange={(e) => setStep3LoanStaffId(e.target.value)}
+                                  className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#090d0c] px-3 py-2 text-xs font-bold text-jct-charcoal dark:text-white outline-none focus:border-[#18d4ce]"
+                                >
+                                  {filteredStaff.map((st) => {
+                                    const bal = computeStaffAdvanceBalance(st.payrollLogs || []).netAdvanceBalance;
+                                    return (
+                                      <option key={st.id} value={st.id} className="bg-white dark:bg-[#0d1211]">
+                                        {st.name} {st.role ? `(${st.role})` : ""} · Bal: SAR {fmt(bal)}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                                    Repayment Date
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={step3LoanDate}
+                                    onChange={(e) => setStep3LoanDate(e.target.value)}
+                                    placeholder={activeSessionDate || "DD-Month-YYYY"}
+                                    className="w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#090d0c] px-3 py-1.5 text-xs font-mono font-semibold text-jct-charcoal dark:text-white outline-none focus:border-[#18d4ce]"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                                    Optional Note / Reference
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={step3LoanNote}
+                                    onChange={(e) => setStep3LoanNote(e.target.value)}
+                                    placeholder="e.g., Cash repayment, Salary advance return..."
+                                    className="w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#090d0c] px-3 py-1.5 text-xs font-medium text-jct-charcoal dark:text-white outline-none focus:border-[#18d4ce]"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })() : step3LoanPartyType === "SUPPLIER" ? (
+                          <PartyDropdownSelector
+                            id="step3-loan-supplier"
+                            label="Supplier Name"
+                            value={step3Title}
+                            onChange={(name) => setStep3Title(name)}
+                            partyType="SUPPLIER"
+                            filterRole="SUPPLIER"
+                            branch={branchId}
+                            placeholder="Select or search Supplier..."
+                            liveParties={unifiedPartyDirectory}
+                          />
+                        ) : step3LoanPartyType === "CUSTOMER" ? (
+                          <PartyDropdownSelector
+                            id="step3-loan-customer"
+                            label="Customer / Sale Party"
+                            value={step3Title}
+                            onChange={(name) => setStep3Title(name)}
+                            partyType="CUSTOMER"
+                            filterRole="CUSTOMER"
+                            branch={branchId}
+                            placeholder="Select or search Customer..."
+                            liveParties={unifiedPartyDirectory}
+                          />
+                        ) : (
+                          <div>
+                            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                              Source / Party Name &amp; Note
+                            </label>
+                            <input
+                              type="text"
+                              value={step3Title}
+                              onChange={(e) => setStep3Title(e.target.value)}
+                              placeholder="Enter party name or Loan In source..."
+                              className="w-full rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#090d0c] px-3 py-2 text-xs font-medium text-jct-charcoal dark:text-white outline-none focus:border-[#18d4ce]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        <PartyDropdownSelector
+                          id="step3-customer-party"
+                          label={
+                            step3Kind === "CREDIT_RECD" || step3Kind === "CREDIT_SALE" || step3Kind === "CUSTOMER_ADVANCE" || step3SplitEnabled
+                              ? "Customer / Contractor Name"
+                              : "Source or Note"
+                          }
+                          value={step3Title}
+                          onChange={(name) => setStep3Title(name)}
+                          partyType="CUSTOMER"
+                          filterRole="CUSTOMER"
+                          branch={branchId}
+                          placeholder={
+                            step3Kind === "CREDIT_RECD" || step3Kind === "CREDIT_SALE" || step3Kind === "CUSTOMER_ADVANCE" || step3SplitEnabled
+                              ? "Select or search Customer / Contractor..."
+                              : "Source or Note"
+                          }
+                          liveParties={unifiedPartyDirectory}
+                        />
+                      </div>
+                    )}
 
                     {/* Follow-up Date Quick Buttons for Credit Sale & Customer Advance */}
                     {(step3Kind === "CREDIT_SALE" || step3Kind === "CUSTOMER_ADVANCE") && !step3SplitEnabled && (
@@ -11078,60 +11405,180 @@ function DailyRegisterView({
                     ) : (
                     <>
                     {step4Category === "Loan Out" && (
-                      <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3 space-y-2.5">
-                        <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                          🤝 Loan Out Sub-Option
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setStep4LoanSubType("GENERAL")}
-                            className={`py-1.5 px-2.5 rounded-lg text-xs font-bold border transition ${
-                              step4LoanSubType === "GENERAL"
-                                ? "bg-indigo-500 text-white border-indigo-400 font-black"
-                                : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
-                            }`}
-                          >
-                            Loan Out (General)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setStep4LoanSubType("LOAN_OUT_ADVANCE")}
-                            className={`py-1.5 px-2.5 rounded-lg text-xs font-bold border transition ${
-                              step4LoanSubType === "LOAN_OUT_ADVANCE"
-                                ? "bg-indigo-500 text-white border-indigo-400 font-black"
-                                : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
-                            }`}
-                          >
-                            Loan Out Advance
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
-                              Recipient / Party Name *
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              value={step4LoanRecipient}
-                              onChange={(e) => setStep4LoanRecipient(e.target.value)}
-                              placeholder="Enter recipient / party name..."
-                              className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-2.5 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
-                            />
+                      <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-3.5 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                            🤝 Loan Out — Recipient &amp; Type
                           </div>
-                          <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
-                              Expected Return Date (Optional)
-                            </label>
-                            <input
-                              type="date"
-                              value={step4LoanReturnDate}
-                              onChange={(e) => setStep4LoanReturnDate(e.target.value)}
-                              className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-2.5 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
-                            />
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setStep4LoanSubType("GENERAL")}
+                              className={`py-1 px-2 rounded-lg text-[10px] font-bold border transition ${
+                                step4LoanSubType === "GENERAL"
+                                  ? "bg-indigo-500 text-white border-indigo-400 font-black"
+                                  : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              Loan Out (General)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setStep4LoanSubType("LOAN_OUT_ADVANCE")}
+                              className={`py-1 px-2 rounded-lg text-[10px] font-bold border transition ${
+                                step4LoanSubType === "LOAN_OUT_ADVANCE"
+                                  ? "bg-indigo-500 text-white border-indigo-400 font-black"
+                                  : "bg-white/60 dark:bg-black/60 border-indigo-500/30 text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              Loan Out Advance
+                            </button>
                           </div>
                         </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                          {(
+                            [
+                              ["STAFF", "👤 Staff Member"],
+                              ["SUPPLIER", "📦 Supplier"],
+                              ["CUSTOMER", "🧾 Sale / Customer"],
+                              ["GENERAL", "📋 General / Other"],
+                            ] as const
+                          ).map(([pt, lbl]) => (
+                            <button
+                              key={pt}
+                              type="button"
+                              onClick={() => setStep4LoanPartyType(pt)}
+                              className={`rounded-lg px-2 py-1.5 text-[11px] font-bold border transition ${
+                                step4LoanPartyType === pt
+                                  ? "bg-amber-400 text-slate-950 border-amber-300 font-black shadow-sm"
+                                  : "bg-white/60 dark:bg-[#090d0c] border-indigo-500/30 text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          ))}
+                        </div>
+
+                        {step4LoanPartyType === "STAFF" ? (() => {
+                          const filteredStaff = allStaffList.filter((st) =>
+                            !step4LoanStaffSearch.trim() ||
+                            st.name.toLowerCase().includes(step4LoanStaffSearch.trim().toLowerCase()) ||
+                            (st.role || "").toLowerCase().includes(step4LoanStaffSearch.trim().toLowerCase())
+                          );
+                          const activeStaffId = step4StaffId || filteredStaff[0]?.id || allStaffList[0]?.id || "";
+                          const activeStaffObj = allStaffList.find((s) => s.id === activeStaffId) || null;
+                          const staffBal = activeStaffObj
+                            ? computeStaffAdvanceBalance(activeStaffObj.payrollLogs || []).netAdvanceBalance
+                            : 0;
+                          return (
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                                  Owner Staff Member *
+                                </label>
+                                {activeStaffObj && (
+                                  <span
+                                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-mono font-black border ${
+                                      staffBal > 0
+                                        ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300"
+                                        : "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                                    }`}
+                                  >
+                                    Current Advance Due: SAR {fmt(staffBal)}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input
+                                  type="text"
+                                  value={step4LoanStaffSearch}
+                                  onChange={(e) => setStep4LoanStaffSearch(e.target.value)}
+                                  placeholder="Search staff..."
+                                  className="rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-medium text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                                />
+                                <select
+                                  value={activeStaffId}
+                                  onChange={(e) => setStep4StaffId(e.target.value)}
+                                  className="sm:col-span-2 rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-bold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                                >
+                                  {filteredStaff.map((st) => {
+                                    const bal = computeStaffAdvanceBalance(st.payrollLogs || []).netAdvanceBalance;
+                                    return (
+                                      <option key={st.id} value={st.id} className="bg-white dark:bg-[#0d1211]">
+                                        {st.name} {st.role ? `(${st.role})` : ""} · Advance Due: SAR {fmt(bal)}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                    Date Given
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={step4LoanDate}
+                                    onChange={(e) => setStep4LoanDate(e.target.value)}
+                                    placeholder={activeSessionDate || "DD-Month-YYYY"}
+                                    className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-mono font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                    Expected Return Date (Optional)
+                                  </label>
+                                  <input
+                                    type="date"
+                                    value={step4LoanReturnDate}
+                                    onChange={(e) => setStep4LoanReturnDate(e.target.value)}
+                                    className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-[#090d0c] px-2.5 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })() : (
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                Recipient / Party Name *
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                value={step4LoanRecipient}
+                                onChange={(e) => setStep4LoanRecipient(e.target.value)}
+                                placeholder="Enter recipient / party name..."
+                                className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-2.5 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                Date Given
+                              </label>
+                              <input
+                                type="text"
+                                value={step4LoanDate}
+                                onChange={(e) => setStep4LoanDate(e.target.value)}
+                                placeholder={activeSessionDate || "DD-Month-YYYY"}
+                                className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-2.5 py-1.5 text-xs font-mono font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                                Expected Return Date (Optional)
+                              </label>
+                              <input
+                                type="date"
+                                value={step4LoanReturnDate}
+                                onChange={(e) => setStep4LoanReturnDate(e.target.value)}
+                                className="w-full rounded-lg border border-indigo-500/40 bg-white dark:bg-black px-2.5 py-1.5 text-xs font-semibold text-jct-charcoal dark:text-white outline-none focus:border-indigo-400"
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                     {/* Cascading Mode of Payment (Step 4 Outflows/Purchases) */}
@@ -22235,14 +22682,8 @@ function StaffPayrollView({
       .filter((l) => l.type === "ADVANCE" || l.type === "ADVANCE_SALARY")
       .reduce((sum, l) => sum + l.amount, 0);
 
-    // Outstanding Staff Loan Balance (All-time loans minus repayments/deductions)
-    const totalLoansEver = logs
-      .filter((l) => l.type === "STAFF_LOAN")
-      .reduce((sum, l) => sum + l.amount, 0);
-    const loanRepayments = logs
-      .filter((l) => (l.type === "DEDUCTION" && (l.note?.toLowerCase().includes("loan") || l.note?.toLowerCase().includes("recovery"))) || (l.deductionAmount && l.deductionAmount > 0))
-      .reduce((sum, l) => sum + (l.deductionAmount || (l.type === "DEDUCTION" ? l.amount : 0)), 0);
-    const outstandingLoan = Math.max(0, totalLoansEver - loanRepayments);
+    // Outstanding Staff Loan / Advance Balance (All-time LOAN_OUT + STAFF_LOAN minus LOAN_IN + loan repayments)
+    const { netAdvanceBalance: outstandingLoan } = computeStaffAdvanceBalance(logs);
 
     const payouts = monthLogs
       .filter((l) => l.type === "SALARY_PAYOUT" || l.type === "SALARY")
@@ -22793,14 +23234,16 @@ function StaffPayrollView({
                         )}
                       </td>
 
-                      {/* Outstanding Loan Balance */}
+                      {/* Outstanding Loan / Advance Balance */}
                       <td className="py-3.5 px-4 text-right font-mono whitespace-nowrap">
                         {stats.outstandingLoan > 0 ? (
-                          <span className="inline-block rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-bold text-amber-600 dark:text-amber-400">
-                            SAR {fmt(stats.outstandingLoan)}
+                          <span className="inline-block rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 font-black text-amber-700 dark:text-amber-300">
+                            Advance Due: SAR {fmt(stats.outstandingLoan)}
                           </span>
                         ) : (
-                          <span className="text-slate-500 dark:text-slate-400">SAR 0.00</span>
+                          <span className="inline-block rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">
+                            Settled (SAR 0.00)
+                          </span>
                         )}
                       </td>
 
@@ -23544,6 +23987,93 @@ function StaffPayrollView({
                 </form>
               )}
 
+              {/* Chronological Staff Loan & Advance Timeline */}
+              {!loadingLedgerLogs && (() => {
+                const timeline = buildStaffLoanTimeline(ledgerLogs);
+                if (timeline.length === 0) return null;
+                const { totalLoanOut, totalLoanIn, netAdvanceBalance } = computeStaffAdvanceBalance(ledgerLogs);
+                return (
+                  <div className="rounded-xl border border-amber-500/35 bg-[#0c1211]/95 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+                      <div>
+                        <h4 className="text-xs font-black uppercase tracking-wider text-amber-300">
+                          📜 Chronological Loan &amp; Advance Timeline
+                        </h4>
+                        <p className="text-[10px] text-slate-400 mt-0.5">
+                          Live synced with Track Sale (Loan In / Loan Out) &amp; Express Quick-Log across all branches
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                        <span className="rounded-md bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-rose-300 font-bold">
+                          ↗ Out: SAR {fmt(totalLoanOut)}
+                        </span>
+                        <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-emerald-300 font-bold">
+                          ↙ Repaid: SAR {fmt(totalLoanIn)}
+                        </span>
+                        <span
+                          className={`rounded-md px-2.5 py-0.5 font-black border ${
+                            netAdvanceBalance > 0
+                              ? "bg-amber-500/20 border-amber-400/50 text-amber-300"
+                              : "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                          }`}
+                        >
+                          {netAdvanceBalance > 0
+                            ? `Advance Due: SAR ${fmt(netAdvanceBalance)}`
+                            : "Settled (SAR 0.00)"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      {timeline.map((item) => {
+                        const isOut = item.kind === "LOAN_OUT";
+                        const brInfo = getBranchBadgeInfo(item.branch);
+                        const dispDate = isoToSessionDisplayDate(item.date) || item.date;
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#090d0c] px-3 py-2 text-xs"
+                          >
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-black border whitespace-nowrap ${
+                                  isOut
+                                    ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
+                                    : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                                }`}
+                              >
+                                {isOut ? "↗ LOAN OUT (Advance Given)" : "↙ LOAN IN (Repaid)"}
+                              </span>
+                              <span className="font-mono text-[11px] text-slate-300 whitespace-nowrap">
+                                {dispDate}
+                              </span>
+                              <span className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${brInfo.color}`}>
+                                {brInfo.name}
+                              </span>
+                              <span className="rounded bg-white/5 border border-white/10 px-1.5 py-0.5 text-[10px] font-mono text-slate-300">
+                                {item.paymentMode}
+                              </span>
+                              {item.note && (
+                                <span className="text-[11px] text-slate-400 truncate max-w-xs" title={item.note}>
+                                  · {item.note}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-3 font-mono shrink-0">
+                              <span className={`font-black ${isOut ? "text-amber-300" : "text-emerald-300"}`}>
+                                {isOut ? "+" : "-"}SAR {fmt(item.amount)}
+                              </span>
+                              <span className="rounded bg-white/5 px-2 py-0.5 text-[10px] text-slate-300 font-bold">
+                                Bal: SAR {fmt(item.runningBalance)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Itemized Logs Table */}
               <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d1211]/95 overflow-hidden">
                 {loadingLedgerLogs ? (
@@ -23558,7 +24088,8 @@ function StaffPayrollView({
                   <div className="divide-y divide-slate-200 dark:divide-[#1F1F1F]">
                     {ledgerLogs.map((log) => {
                       const isAdvance = log.type === "ADVANCE" || log.type === "ADVANCE_SALARY";
-                      const isLoan = log.type === "STAFF_LOAN";
+                      const isLoan = log.type === "STAFF_LOAN" || log.type === "LOAN_OUT";
+                      const isLoanIn = log.type === "LOAN_IN";
                       const isPayout = log.type === "SALARY_PAYOUT" || log.type === "SALARY";
                       const isBonus = log.type === "BONUS";
 
@@ -23567,6 +24098,10 @@ function StaffPayrollView({
                           ? "Advance Salary"
                           : log.type === "STAFF_LOAN"
                           ? "Staff Loan"
+                          : log.type === "LOAN_OUT"
+                          ? "↗ Loan Out (Advance)"
+                          : log.type === "LOAN_IN"
+                          ? "↙ Loan In (Repaid)"
                           : log.type === "SALARY" || log.type === "SALARY_PAYOUT"
                           ? "Salary"
                           : log.type;
@@ -23575,6 +24110,8 @@ function StaffPayrollView({
                         ? "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
                         : isLoan
                         ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                        : isLoanIn
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : isPayout
                         ? "bg-jct-turquoise text-jct-charcoal border-jct-turquoise"
                         : isBonus
@@ -26179,8 +26716,49 @@ export default function Page() {
             }
           : undefined
       );
+    } else if (type === "LOAN_IN") {
+      const staffId = typeof payload.staffId === "string" ? payload.staffId : undefined;
+      const staffName = typeof payload.staffName === "string" ? payload.staffName : undefined;
+      const partyType =
+        typeof payload.partyType === "string"
+          ? (payload.partyType as "STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL")
+          : "GENERAL";
+      const loanDate = typeof payload.loanDate === "string" ? payload.loanDate : activeSessionDate;
+      const term =
+        typeof payload.advanceTerminal === "string"
+          ? (payload.advanceTerminal as "SAB" | "AL_RAJHI" | "SNB")
+          : defaultTerminalForBranch;
+      const entry: PreLoggedEntry = {
+        id: clientTxnId || `ple-loan_in-${Date.now()}`,
+        clientTxnId,
+        type: "LOAN_IN",
+        staffId,
+        staffName,
+        partyType,
+        loanDate,
+        customerName: partyType === "CUSTOMER" ? customerName || staffName : undefined,
+        supplierName: partyType === "SUPPLIER" ? supplierName || customerName : undefined,
+        title: description || `Loan In — ${staffName || customerName || supplierName || "Party"}`,
+        paymentMode:
+          paymentMode === "BANK" || paymentMode === "BANK_TRANSFER"
+            ? "BANK_TRANSFER"
+            : paymentMode === "CARD"
+            ? "CARD"
+            : "CASH",
+        terminal: paymentMode !== "CASH" ? term : undefined,
+        amount,
+        time: nowHHMM(),
+      };
+      setPreLoggedEntries((prev) => deduplicatePreLoggedEntries([entry, ...prev]));
     } else if (type === "EXPENSE" || type === "PURCHASE" || type === "SALES_RETURN") {
       const isBusComm = category === "Business Commission";
+      const staffId = typeof payload.staffId === "string" ? payload.staffId : undefined;
+      const staffName = typeof payload.staffName === "string" ? payload.staffName : undefined;
+      const partyType =
+        typeof payload.partyType === "string"
+          ? (payload.partyType as "STAFF" | "SUPPLIER" | "CUSTOMER" | "GENERAL")
+          : undefined;
+      const loanDate = typeof payload.loanDate === "string" ? payload.loanDate : undefined;
       const entry: PreLoggedEntry = {
         id: clientTxnId || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         clientTxnId,
@@ -26189,6 +26767,10 @@ export default function Page() {
         expenseCategory:
           (category as any) ||
           (type === "PURCHASE" ? "Cash Purchase" : "Other Expenses"),
+        staffId,
+        staffName,
+        partyType,
+        loanDate,
         customerName: customerName || undefined,
         invoiceNumber: invoiceNo || undefined,
         linkedInvoiceNum: invoiceNo || undefined,
