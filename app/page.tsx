@@ -14893,6 +14893,8 @@ function DailyRegisterView({
             ];
 
             const step5StatusLabel = "TALLY";
+            const step5CashReceived = r2(Number(historicalEditTarget?.takeHomeAmount) || 0);
+            const step5ClosingAfterOwner = Math.max(0, r2(calculatedClosingBalance - step5CashReceived));
 
             return (
               <div className="hidden print:block print:w-full print:bg-white print:text-black print:p-0 print:m-0">
@@ -14901,8 +14903,10 @@ function DailyRegisterView({
                   branchName={getBranchBadgeInfo(branchId).name}
                   statusLabel={step5StatusLabel}
                   openingBalance={openingBalance}
-                  cashReceived={totalCashInSalesAndReceipts}
-                  closingBalance={calculatedClosingBalance}
+                  cashReceived={step5CashReceived}
+                  closingBalance={step5ClosingAfterOwner}
+                  expectedClosingBalance={step5ClosingAfterOwner}
+                  actualClosingBalance={step5ClosingAfterOwner}
                   totalSales={totalGrossSales}
                   cashSales={cashSalesTotal}
                   creditSales={totalCreditSalesAll}
@@ -22245,6 +22249,28 @@ function AuditLibraryView({
           selectedRecord.hasDiscrepancy && selectedRecord.varianceAmount
             ? `${selectedRecord.varianceType === "EXCESS" ? "EXCESS" : "SHORT"} (${selectedRecord.varianceType === "EXCESS" ? "+" : "-"}SAR ${fmt(selectedRecord.varianceAmount)})`
             : "TALLY";
+        const recTakeHome =
+          Number(selectedRecord.ownerTakeHomeAmount) ||
+          Number(selectedRecord.takeHomeAmount) ||
+          0;
+        const recNextFloat =
+          selectedRecord.remainingFloatForTomorrow !== null &&
+          selectedRecord.remainingFloatForTomorrow !== undefined
+            ? Number(selectedRecord.remainingFloatForTomorrow)
+            : selectedRecord.nextDayOpeningCash !== null &&
+              selectedRecord.nextDayOpeningCash !== undefined
+            ? Number(selectedRecord.nextDayOpeningCash)
+            : Math.max(0, r2(editClosingCash - recTakeHome));
+        const recExpectedBeforeOwner =
+          selectedRecord.hasDiscrepancy && selectedRecord.varianceAmount
+            ? r2(
+                editClosingCash +
+                  (selectedRecord.varianceType === "EXCESS"
+                    ? -Number(selectedRecord.varianceAmount)
+                    : Number(selectedRecord.varianceAmount))
+              )
+            : editClosingCash;
+        const recExpectedAfterOwner = Math.max(0, r2(recExpectedBeforeOwner - recTakeHome));
         return (
           <div className="hidden print:block print:w-full print:bg-white print:text-black print:p-0 print:m-0">
             <DatasheetPrintReport
@@ -22252,8 +22278,10 @@ function AuditLibraryView({
               branchName={bInfo.name}
               statusLabel={snapStatusLabel}
               openingBalance={editOpeningCash}
-              cashReceived={r2(editOpeningCash + editInflows)}
-              closingBalance={editClosingCash}
+              cashReceived={recTakeHome}
+              closingBalance={recNextFloat}
+              expectedClosingBalance={recExpectedAfterOwner}
+              actualClosingBalance={recNextFloat}
               totalSales={snapBreakdown.totalWholeSales}
               cashSales={snapBreakdown.cashSales}
               creditSales={snapBreakdown.totalCreditSales}
