@@ -162,5 +162,6 @@ export function normalizeBranch(
  * Exclusively "SNB" for DAMMAM_JOTUN; "SAB" for JCT_HARDWARE_JOTUN, HEMPEL, and SIGMA.
  */
 export function getDefaultBankForBranch(branch?: string | null): "SNB" | "SAB" {
+  if (String(branch || "").toUpperCase().includes("DAMMAM")) return "SNB";
   return normalizeBranch(branch) === "DAMMAM_JOTUN" ? "SNB" : "SAB";
 }

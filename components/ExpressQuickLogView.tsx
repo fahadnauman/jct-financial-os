@@ -920,6 +920,13 @@ export function ExpressQuickLogView({
         setLoanSubType("GENERAL");
         setLoanInPartyName("");
         setCustAdvCustomer("");
+        const defaultBankAfterReset = getDefaultBankForBranch(branchId);
+        setPurchaseTerminal(defaultBankAfterReset);
+        setPurchaseAdvanceTerminal(defaultBankAfterReset);
+        setLoanInTerminal(defaultBankAfterReset);
+        setCustAdvTerminal(defaultBankAfterReset);
+        setPosTerminal(defaultBankAfterReset);
+        setSalesTerminal(defaultBankAfterReset);
         setSalesAdvanceAmount("");
         setSalesAdvanceMode("CASH");
         setPurchaseSupplier("");

@@ -2065,10 +2065,12 @@ function CreditSaleModal({
   invoice,
   onClose,
   onSave,
+  defaultTerminal = "SAB",
 }: {
   invoice: ErpInvoiceItem;
   onClose: () => void;
   onSave: (cfg: CreditSaleModalConfig) => void;
+  defaultTerminal?: PosTerminalBank;
 }) {
   const existingDown = invoice.creditDownAmount || 0;
   const [settlement, setSettlement] = useState<"FULL" | "PARTIAL">(
@@ -2079,7 +2081,7 @@ function CreditSaleModal({
     invoice.creditDownMethod || "CASH"
   );
   const [terminal, setTerminal] = useState<PosTerminalBank>(
-    invoice.creditDownTerminal || "SAB"
+    invoice.creditDownTerminal || defaultTerminal
   );
   const [followUpDate, setFollowUpDate] = useState(
     invoice.creditFollowUpDate || addSaudiDays(7)
@@ -3421,7 +3423,7 @@ function DailyRegisterView({
   const [bankInvoiceInput, setBankInvoiceInput] = useState("");
   const [bankAmountInput, setBankAmountInput] = useState("");
   const [bankModeInput, setBankModeInput] = useState<"POS_SWIPE" | "BANK_TRANSFER">("POS_SWIPE");
-  const [bankTerminalInput, setBankTerminalInput] = useState<PosTerminalBank>("SAB");
+  const [bankTerminalInput, setBankTerminalInput] = useState<PosTerminalBank>(() => getDefaultBankForBranch(branchId));
 
   // Hub Quick-Logger Form State (Expenses & Cash-In & Split Payment)
   const [entryType, setEntryType] = useState<PreLoggedEntryType>("EXPENSE");
@@ -3563,11 +3565,13 @@ function DailyRegisterView({
 
   useEffect(() => {
     const bank: "SAB" | "SNB" = getDefaultBankForBranch(branchId);
+    setBankTerminalInput(bank);
     setHubSplitTerminal(bank);
     setStep3Terminal(bank);
     setStep3SplitTerminal(bank);
     setStep4Terminal(bank);
     setStep4PurchaseAdvanceTerminal(bank);
+    setEditModalTerminal(bank);
     setMissingInflowTerminal(bank);
     setMissingExpenseTerminal(bank);
   }, [branchId]);
@@ -3634,13 +3638,13 @@ function DailyRegisterView({
   const [editModalAmount, setEditModalAmount] = useState("");
   const [editModalPaymentMode, setEditModalPaymentMode] = useState<string>("CASH");
   const [editModalCategory, setEditModalCategory] = useState<StrictExpenseCategory>("Food");
-  const [editModalTerminal, setEditModalTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">("SAB");
+  const [editModalTerminal, setEditModalTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
   const [editModalNetwork, setEditModalNetwork] = useState<"mada" | "visa">("mada");
   const [missingInflowInvNo, setMissingInflowInvNo] = useState("");
   const [missingInflowTitle, setMissingInflowTitle] = useState("");
   const [missingInflowAmt, setMissingInflowAmt] = useState("");
   const [missingInflowMode, setMissingInflowMode] = useState<UniversalPaymentMode>("CASH");
-  const [missingInflowTerminal, setMissingInflowTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">("SAB");
+  const [missingInflowTerminal, setMissingInflowTerminal] = useState<"SAB" | "AL_RAJHI" | "SNB">(defaultBranchBank);
   const [missingInflowNetwork, setMissingInflowNetwork] = useState<"mada" | "visa">("mada");
   const [missingExpenseCat, setMissingExpenseCat] = useState<StrictExpenseCategory>("Food");
   const [missingExpenseSupplier, setMissingExpenseSupplier] = useState("");
@@ -4517,6 +4521,13 @@ function DailyRegisterView({
             ? inv.splitCashAmount
             : r2(inv.amount / 2);
         const defaultBank = r2(inv.amount - defaultCash);
+        const branchDefaultTerm: PosTerminalBank = getDefaultBankForBranch(branchId);
+        const switchingIntoBankOrCard =
+          (mode === "POS_SWIPE" || mode === "BANK_TRANSFER" || mode === "SPLIT") &&
+          inv.paymentMode !== mode;
+        const resolvedTerm: PosTerminalBank = switchingIntoBankOrCard
+          ? branchDefaultTerm
+          : inv.posTerminal || branchDefaultTerm;
         return {
           ...inv,
           paymentMode: mode,
@@ -4524,11 +4535,17 @@ function DailyRegisterView({
           splitCashAmount: mode === "SPLIT" ? defaultCash : inv.splitCashAmount,
           splitBankAmount: mode === "SPLIT" ? defaultBank : inv.splitBankAmount,
           splitBankMethod: inv.splitBankMethod || "POS_SWIPE",
-          splitPosTerminal: inv.splitPosTerminal || inv.posTerminal || "SAB",
+          splitPosTerminal: switchingIntoBankOrCard
+            ? branchDefaultTerm
+            : inv.splitPosTerminal || inv.posTerminal || branchDefaultTerm,
           splitBankChoice: mode === "SPLIT" && inv.paymentMode !== "SPLIT" ? undefined : inv.splitBankChoice,
           splitChoiceRequired:
             mode === "SPLIT" ? (inv.paymentMode !== "SPLIT" ? true : inv.splitChoiceRequired) : false,
-          posTerminal: inv.posTerminal || "SAB",
+          posTerminal: resolvedTerm,
+          posTerminalDevice:
+            mode === "POS_SWIPE"
+              ? (switchingIntoBankOrCard ? branchDefaultTerm : inv.posTerminalDevice || branchDefaultTerm)
+              : inv.posTerminalDevice,
           creditDownAmount: undefined,
           creditDownMethod: undefined,
           creditDownTerminal: undefined,
@@ -4877,6 +4894,7 @@ function DailyRegisterView({
     );
     setBankInvoiceInput("");
     setBankAmountInput("");
+    setBankTerminalInput(getDefaultBankForBranch(branchId));
   };
 
   const handleRemoveBankInvoice = (invoiceNo: string) => {
@@ -8526,7 +8544,13 @@ function DailyRegisterView({
 
                   <select
                     value={bankModeInput}
-                    onChange={(e) => setBankModeInput(e.target.value as "POS_SWIPE" | "BANK_TRANSFER")}
+                    onChange={(e) => {
+                      const nextMode = e.target.value as "POS_SWIPE" | "BANK_TRANSFER";
+                      setBankModeInput(nextMode);
+                      if (nextMode === "POS_SWIPE") {
+                        setBankTerminalInput(getDefaultBankForBranch(branchId));
+                      }
+                    }}
                     className="bg-transparent border border-slate-300 dark:border-white/[0.08] focus:border-jct-turquoise focus:ring-1 focus:ring-jct-turquoise text-jct-charcoal dark:text-jct-offwhite rounded-md text-xs font-semibold px-3 py-2 outline-none transition"
                   >
                     <option value="POS_SWIPE" className="bg-white dark:bg-[#0d1211]/95">Card</option>
@@ -9157,6 +9181,7 @@ function DailyRegisterView({
             <CreditSaleModal
               key={modalKey}
               invoice={modalInv}
+              defaultTerminal={getDefaultBankForBranch(branchId)}
               onClose={() => setCreditModalInvNo(null)}
               onSave={(cfg) => handleSaveCreditSale(modalKey, cfg)}
             />

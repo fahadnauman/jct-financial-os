@@ -86,6 +86,10 @@ export function RapidPosModal({
   onCloseRef.current = onClose;
   defaultTerminalRef.current = defaultTerminal;
 
+  useEffect(() => {
+    setTerminal(defaultTerminal);
+  }, [defaultTerminal]);
+
   // Initialize ONLY on false -> true transition of `open` (immune to parent re-renders & polling)
   useEffect(() => {
     if (!open) {
