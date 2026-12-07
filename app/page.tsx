@@ -30,6 +30,7 @@ import { PartyDropdownSelector, type PartyItem } from "../components/PartyDropdo
 import { ReturnBillModal } from "../components/ReturnBillModal";
 import { SaudiLiveClock } from "../components/SaudiLiveClock";
 import { BrandLogo } from "../components/BrandLogo";
+import { DatasheetPrintReport } from "../components/DatasheetPrintReport";
 import { TotalWholeSalesHeroCard } from "../components/TotalWholeSalesHeroCard";
 import { computeWholeSalesBreakdown } from "../lib/sales-metrics";
 import {
@@ -8170,6 +8171,7 @@ function DailyRegisterView({
             )}
           </div>
         </div>
+
       )}
 
       {/* Live Cross-Module Sync Toast Banner */}
@@ -14890,209 +14892,25 @@ function DailyRegisterView({
               },
             ];
 
+            const step5StatusLabel = "TALLY";
+
             return (
               <div className="hidden print:block print:w-full print:bg-white print:text-black print:p-0 print:m-0">
-                {/* Global Print CSS - locked to landscape A4 with 5mm margin */}
-                <style
-                  dangerouslySetInnerHTML={{
-                    __html: `
-                      @media print {
-                        @page { size: A4 landscape; margin: 5mm; }
-                        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background-color: white !important; color: black !important; }
-                        .print\\:break-after-page { page-break-after: always; break-after: page; }
-                        .print\\:break-before-page { page-break-before: always; break-before: page; }
-                        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-                      }
-                    `,
-                  }}
+                <DatasheetPrintReport
+                  date={activeSessionDate}
+                  branchName={getBranchBadgeInfo(branchId).name}
+                  statusLabel={step5StatusLabel}
+                  openingBalance={openingBalance}
+                  cashReceived={totalCashInSalesAndReceipts}
+                  closingBalance={calculatedClosingBalance}
+                  totalSales={totalGrossSales}
+                  cashSales={cashSalesTotal}
+                  creditSales={totalCreditSalesAll}
+                  bankTransferTotal={sessionPosBreakdown.bankTransferTotal}
+                  posSwipesTotal={sessionPosBreakdown.posSwipesTotal}
+                  invoices={activeErpList}
+                  entries={preLoggedEntries}
                 />
-
-                {/* 1. Sequential 19-Column Classic Physical Datasheets for all 3 Branches (Pages 1, 2, 3) */}
-                {branchesData.map((branch) => (
-                  <div key={branch.id} className="print:break-after-page print:w-full print:p-0 print:m-0">
-                    <ClassicDataSheetTable
-                      sheetRows={branch.sheetRows}
-                      activeErpList={branch.activeErpList}
-                      preLoggedEntries={branch.preLoggedEntries}
-                      openingBalance={branch.openingBalance}
-                      date={activeSessionDate}
-                      branchName={branch.name}
-                    />
-                  </div>
-                ))}
-
-                {/* 2. Page 4: Consolidated Executive Financial Summary Block */}
-                <div className="print:break-before-page p-8 border-4 border-black min-h-[92vh] flex flex-col justify-between text-black bg-white">
-                  <div>
-                    {/* Official Executive Header */}
-                    <div className="flex justify-between items-start border-b-4 border-black pb-4 mb-6">
-                      <div>
-                        <span className="font-mono text-xs font-black tracking-widest uppercase bg-black text-white px-2.5 py-1">
-                          CONSOLIDATED FINANCIAL REPORT
-                        </span>
-                        <h1 className="text-3xl font-black uppercase tracking-tight font-display mt-2 text-black">
-                          JUBAIL CORP. TRADING EST. — ALL 3 SHOPS
-                        </h1>
-                        <p className="font-mono text-xs text-slate-700 mt-1">
-                          Official Executive EOD Ledger · Jubail Main HQ · Hempel Jubail · Sigma / Jotun Dammam
-                        </p>
-                      </div>
-                      <div className="text-right font-mono text-xs space-y-1 text-black">
-                        <p className="font-bold">Date: {activeSessionDate}</p>
-                        <p>Locked By: {isOwner ? "Owner (Nazim & Nadeem)" : "Owner Verified"}</p>
-                        <p>Status: <span className="font-bold uppercase">AUDITED &amp; CLOSED</span></p>
-                      </div>
-                    </div>
-
-                    {/* Consolidated Metric Cards */}
-                    <div className="grid grid-cols-2 gap-4 mb-6">
-                      <div className="border-2 border-black p-4 bg-slate-50">
-                        <span className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                          TOTAL CASH IN DRAWER (ALL 3 SHOPS)
-                        </span>
-                        <span className="text-3xl lg:text-4xl font-black font-mono tracking-tight block text-black">
-                          SAR {fmt(consolidatedTotalCashInDrawer)}
-                        </span>
-                        <span className="text-[10px] text-slate-600 block mt-1 font-mono">
-                          Jubail: SAR {fmt(calculatedClosingBalance)} | Hempel: SAR 0.00 | Sigma: SAR 0.00
-                        </span>
-                      </div>
-
-                      <div className="border-2 border-black p-4 bg-slate-50">
-                        <span className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                          OWNER TAKE-HOME AMOUNT (TOTAL CASH DROP)
-                        </span>
-                        <span className="text-3xl lg:text-4xl font-black font-mono tracking-tight block text-black">
-                          SAR {fmt(consolidatedTotalTakeHome)}
-                        </span>
-                        <span className="text-[10px] text-slate-600 block mt-1 font-mono">
-                          Consolidated cash safe withdrawal across 3 retail outlets
-                        </span>
-                      </div>
-
-                      <div className="border-2 border-black p-4">
-                        <span className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                          TOMORROW&apos;S OPENING FLOAT (DRAWER CASH)
-                        </span>
-                        <span className="text-2xl lg:text-3xl font-black font-mono tracking-tight block text-black">
-                          SAR {fmt(consolidatedTotalOpeningFloat)}
-                        </span>
-                        <span className="text-[10px] text-slate-600 block mt-1 font-mono">
-                          Jubail: SAR {fmt(jubailNextDayOpening)} | Hempel: SAR 0.00 | Sigma: SAR 0.00
-                        </span>
-                      </div>
-
-                      <div className="border-2 border-black p-4">
-                        <span className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                          TOTAL CARD SWIPES (POS TERMINALS)
-                        </span>
-                        <span className="text-2xl lg:text-3xl font-black font-mono tracking-tight block text-black">
-                          SAR {fmt(consolidatedTotalCardSwipes)}
-                        </span>
-                        <span className="text-[10px] text-slate-600 block mt-1 font-mono">
-                          SAB, Al Rajhi, SNB &amp; Visa/Mada settlements
-                        </span>
-                      </div>
-
-                      <div className="border-2 border-black p-4">
-                        <span className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                          TOTAL BANK TRANSFERS
-                        </span>
-                        <span className="text-2xl lg:text-3xl font-black font-mono tracking-tight block text-black">
-                          SAR {fmt(consolidatedTotalBankTransfers)}
-                        </span>
-                        <span className="text-[10px] text-slate-600 block mt-1 font-mono">
-                          Direct customer wire inflows verified
-                        </span>
-                      </div>
-
-                      <div className="border-2 border-black p-4">
-                        <span className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                          TOTAL EXPENSES &amp; PAYOUTS
-                        </span>
-                        <span className="text-2xl lg:text-3xl font-black font-mono tracking-tight block text-black">
-                          SAR {fmt(consolidatedTotalExpenses)}
-                        </span>
-                        <span className="text-[10px] text-slate-600 block mt-1 font-mono">
-                          Jubail: SAR {fmt(totalPreLoggedExpenses)} | Hempel: SAR 0.00 | Sigma: SAR 0.00
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Consolidated Cross-Branch Comparison Table */}
-                    <div className="border-2 border-black overflow-hidden mb-6">
-                      <table className="w-full text-left text-xs font-mono border-collapse">
-                        <thead>
-                          <tr className="bg-black text-white font-bold uppercase text-[11px]">
-                            <th className="p-2.5 border-r border-white/30">Branch Name</th>
-                            <th className="p-2.5 text-right border-r border-white/30">Opening Float</th>
-                            <th className="p-2.5 text-right border-r border-white/30">Cash Sales</th>
-                            <th className="p-2.5 text-right border-r border-white/30">POS Card Swipes</th>
-                            <th className="p-2.5 text-right border-r border-white/30">Bank Transfers</th>
-                            <th className="p-2.5 text-right border-r border-white/30">Expenses</th>
-                            <th className="p-2.5 text-right border-r border-white/30">Take-Home (Drop)</th>
-                            <th className="p-2.5 text-right">Closing Cash</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-black/20 text-black">
-                          <tr>
-                            <td className="p-2.5 font-bold border-r border-black/20">1. Jubail Main HQ (Live)</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(openingBalance)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(cashSalesTotal)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(bankSwipeGrossTotal)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(jubailBankTransfers)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(totalPreLoggedExpenses)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20 font-bold">SAR {fmt(jubailTakeHome)}</td>
-                            <td className="p-2.5 text-right font-black">SAR {fmt(calculatedClosingBalance)}</td>
-                          </tr>
-                          <tr>
-                            <td className="p-2.5 font-bold border-r border-black/20">2. Hempel - Jubail Franchise</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20 font-bold">SAR 0.00</td>
-                            <td className="p-2.5 text-right font-black">SAR 0.00</td>
-                          </tr>
-                          <tr>
-                            <td className="p-2.5 font-bold border-r border-black/20">3. Sigma / Jotun - Dammam</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR 0.00</td>
-                            <td className="p-2.5 text-right border-r border-black/20 font-bold">SAR 0.00</td>
-                            <td className="p-2.5 text-right font-black">SAR 0.00</td>
-                          </tr>
-                          <tr className="bg-black/5 font-black text-black border-t-2 border-black">
-                            <td className="p-2.5 uppercase border-r border-black/20">TOTAL CONSOLIDATED</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(consolidatedTotalOpeningFloat)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(cashSalesTotal)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(consolidatedTotalCardSwipes)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(consolidatedTotalBankTransfers)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20">SAR {fmt(consolidatedTotalExpenses)}</td>
-                            <td className="p-2.5 text-right border-r border-black/20 font-black">SAR {fmt(consolidatedTotalTakeHome)}</td>
-                            <td className="p-2.5 text-right font-black text-sm">SAR {fmt(consolidatedTotalCashInDrawer)}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  {/* Official Executive Sign-off Block */}
-                  <div className="pt-4 border-t-2 border-black flex justify-between items-end text-xs font-mono text-black">
-                    <div className="space-y-1">
-                      <p className="font-bold">REGISTER VERIFIED &amp; AUDITED</p>
-                      <p className="text-slate-600">Jubail Commercial Trading Est. (JCT)</p>
-                      <p className="text-[10px] text-slate-500">System Generated Document · Neon Cloud Verified</p>
-                    </div>
-                    <div className="text-center w-56 border-t border-black pt-1">
-                      <p className="font-bold uppercase">Owner Signature / Approval</p>
-                      <p className="text-[10px] text-slate-600">BONGSI (Nazim &amp; Nadeem)</p>
-                    </div>
-                  </div>
-                </div>
               </div>
             );
           })()}
@@ -18881,6 +18699,7 @@ function FinancialPulseView({
           </div>
         </div>
 
+
         {/* Section A (POS Card Swipes) & Section B (Direct Bank Transfers) */}
         {(!activePosBreakdown || (activePosBreakdown.posTerminalList.length === 0 && activePosBreakdown.bankTransferTotal <= 0)) ? (
           <div className="rounded-xl border border-dashed border-slate-200 dark:border-white/10 p-8 text-center flex flex-col items-center justify-center gap-2">
@@ -21198,13 +21017,8 @@ function AuditLibraryView({
     const displayBankTotal = settlementMode === "NET" ? r2(editBankSwipes - estFees) : editBankSwipes;
 
     return (
-      <div className="flex flex-col h-full overflow-y-auto p-4 md:p-6 lg:p-8 w-full gap-6 print:overflow-visible print:h-auto print:w-full print:p-0 print:m-0 print:bg-white print:text-black">
-        {/* Print-Only Report Header */}
-        <PrintReportHeader
-          branch={bInfo.name}
-          date={selectedRecord.date}
-        />
-
+      <>
+      <div className="flex flex-col h-full overflow-y-auto p-4 md:p-6 lg:p-8 w-full gap-6 print:hidden">
         {/* Top Header & Role Banner */}
         <div className="flex flex-col gap-3 print:hidden">
           <div className="flex items-center justify-between gap-4">
@@ -22025,6 +21839,7 @@ function AuditLibraryView({
           </div>
         </div>
 
+
         {/* Modal: Add or Edit Inflow */}
         {inflowModalOpen && isOwner && (
           <ModalPortal isOpen={inflowModalOpen}>
@@ -22400,6 +22215,57 @@ function AuditLibraryView({
         {/* Print-Only Report Footer */}
         <PrintReportFooter />
       </div>
+
+      {/* Print-Only Owner Datasheet Report for Audit Library Snapshot */}
+      {(() => {
+        const snapAllEntries = [
+          ...editInflowItems.map((i) => ({
+            ...i,
+            type: (i as { type?: string; entryType?: string }).type || (i as { entryType?: string }).entryType || "OTHER_IN",
+          })),
+          ...editExpenses.map((e) => ({ ...e, type: "EXPENSE" })),
+        ];
+        const snapBreakdown = computeWholeSalesBreakdown({
+          ...selectedRecord,
+          cashSales: editInflows,
+          totalBankSales: displayBankTotal,
+          erpInvoices: editErpInvoices,
+          preLoggedEntries: snapAllEntries,
+        });
+        const snapBankTransfers = r2(
+          editErpInvoices
+            .filter((i) => {
+              const pm = String(i.paymentMode || "").toUpperCase();
+              return !i.isReturned && (pm === "BANK_TRANSFER" || pm === "BANK");
+            })
+            .reduce((s, i) => s + (Number(i.amount) || 0), 0)
+        );
+        const snapPosSwipes = Math.max(0, r2(displayBankTotal - snapBankTransfers));
+        const snapStatusLabel =
+          selectedRecord.hasDiscrepancy && selectedRecord.varianceAmount
+            ? `${selectedRecord.varianceType === "EXCESS" ? "EXCESS" : "SHORT"} (${selectedRecord.varianceType === "EXCESS" ? "+" : "-"}SAR ${fmt(selectedRecord.varianceAmount)})`
+            : "TALLY";
+        return (
+          <div className="hidden print:block print:w-full print:bg-white print:text-black print:p-0 print:m-0">
+            <DatasheetPrintReport
+              date={selectedRecord.date}
+              branchName={bInfo.name}
+              statusLabel={snapStatusLabel}
+              openingBalance={editOpeningCash}
+              cashReceived={r2(editOpeningCash + editInflows)}
+              closingBalance={editClosingCash}
+              totalSales={snapBreakdown.totalWholeSales}
+              cashSales={snapBreakdown.cashSales}
+              creditSales={snapBreakdown.totalCreditSales}
+              bankTransferTotal={snapBankTransfers}
+              posSwipesTotal={snapPosSwipes}
+              invoices={editErpInvoices}
+              entries={snapAllEntries}
+            />
+          </div>
+        );
+      })()}
+      </>
     );
   }
 

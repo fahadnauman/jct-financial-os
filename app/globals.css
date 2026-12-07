@@ -224,8 +224,8 @@ input[type="number"] { -moz-appearance: textfield; }
 /* Clean Financial Print Styles */
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 10mm;
+    size: A4 landscape;
+    margin: 6mm;
   }
   body, html, .dark body {
     background: #ffffff !important;
@@ -233,6 +233,8 @@ input[type="number"] { -moz-appearance: textfield; }
     color: #000000 !important;
     overflow: visible !important;
     height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
